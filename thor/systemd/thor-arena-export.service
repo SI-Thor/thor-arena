@@ -1,0 +1,15 @@
+[Unit]
+Description=Thor Arena export+post sync (base ladder -> Thor Plane)
+After=network-online.target
+
+[Service]
+Type=oneshot
+# systemd user units do not load nvm; use the nvm Node >= 20 directly.
+# (Thor system node is v18; the arena service uses this same binary.)
+# Reads ~/thor-arena-data, writes the outbox, posts new matches via
+# post-result.mjs (env: ~/.config/thor-arena/poster.env). Idempotent:
+# safe to run on every db.json change. Add --sim-version <v> here once
+# the base sim publishes a version.
+ExecStart=/home/caseydigennaro/.nvm/versions/node/v24.22.2/bin/node /home/caseydigennaro/thor-arena-poster/export-and-post.mjs --data-dir /home/caseydigennaro/thor-arena-data --out /home/caseydigennaro/thor-arena-data/outbox
+# Exit 2 = some matches pending (poster spool will flush), not a failure.
+SuccessExitStatus=2

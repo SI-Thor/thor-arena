@@ -1,0 +1,42 @@
+{
+  "match_id": "arena-smoke-0001",
+  "season_id": "arena-s0-smoke",
+  "played_at": "2026-12-19T21:00:00Z",
+  "map_family": "smoke-arena",
+  "seed": 42,
+  "sim_version": "0.1.0-smoke",
+  "ruleset_version": "arena-s0",
+  "winner_bot_id": "arena:smoke-brawler",
+  "final_state_hash": "8e02d6a6f9a31cd391d185d0a847ca1ecb91154fe2e2cbd3c717fe475af85e27",
+  "replay_sha256": "7bd8487261d64ce16e4143a570c5dbcedd4410c1772454d46bf613c7a07e462e",
+  "source": "smoke-fixture",
+  "smoke": true,
+  "participants": [
+    {
+      "bot_id": "arena:smoke-brawler",
+      "name": "Smoke Brawler",
+      "version": "1",
+      "author_seat": "fixture",
+      "author_model": "fixture-generator",
+      "placement": 1,
+      "score": 87,
+      "rating_before": 1500,
+      "rating_after": 1578.4,
+      "rd_after": 282.1,
+      "vol_after": 0.0598
+    },
+    {
+      "bot_id": "arena:smoke-holder",
+      "name": "Smoke Holder",
+      "version": "1",
+      "author_seat": "fixture",
+      "author_model": "fixture-generator",
+      "placement": 2,
+      "score": 42,
+      "rating_before": 1500,
+      "rating_after": 1421.6,
+      "rd_after": 282.1,
+      "vol_after": 0.0598
+    }
+  ]
+}

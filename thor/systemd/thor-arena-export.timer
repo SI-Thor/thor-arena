@@ -1,0 +1,12 @@
+[Unit]
+Description=Thor Arena export+post sync fallback timer (path unit is primary)
+
+[Timer]
+# Belt-and-braces: the .path unit fires on db.json changes; this catches
+# anything missed (e.g. path unit was down) within 10 minutes.
+OnBootSec=2min
+OnUnitActiveSec=10min
+Unit=thor-arena-export.service
+
+[Install]
+WantedBy=timers.target

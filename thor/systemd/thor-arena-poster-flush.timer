@@ -1,0 +1,11 @@
+[Unit]
+Description=Retry spooled Thor Arena poster posts every 5 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+Persistent=true
+Unit=thor-arena-poster-flush.service
+
+[Install]
+WantedBy=timers.target

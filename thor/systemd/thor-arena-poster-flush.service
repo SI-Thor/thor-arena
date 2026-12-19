@@ -1,0 +1,11 @@
+[Unit]
+Description=Thor Arena poster spool flush (retry spooled match posts)
+After=network-online.target
+
+[Service]
+Type=oneshot
+# systemd user units do not load nvm; use the nvm Node >= 20 directly.
+# (Thor system node is v18; the arena service uses this same binary.)
+ExecStart=/home/caseydigennaro/.nvm/versions/node/v24.22.2/bin/node /home/caseydigennaro/thor-arena-poster/post-result.mjs --flush-spool
+# Exit 2 = still spooled (transient), not a unit failure worth alerting on.
+SuccessExitStatus=2

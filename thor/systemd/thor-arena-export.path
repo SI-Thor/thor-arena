@@ -1,0 +1,10 @@
+[Unit]
+Description=Watch Thor Arena db.json for new matches
+
+[Path]
+# The base server rewrites db.json after every match (save()).
+PathChanged=/home/caseydigennaro/thor-arena-data/db.json
+Unit=thor-arena-export.service
+
+[Install]
+WantedBy=default.target

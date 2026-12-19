@@ -1,0 +1,39 @@
+# Thor Plane — one Cloudflare Worker, two tenants (arena + neon-brass).
+# Slice 1: public Arena ladder read pages (Worker + D1), Thor-posted ingest,
+# R2 replays. See ../CONTRACT.md for the binding contract.
+#
+# PLACEHOLDERS (replaced at provision time by provision.mjs --live --write-config):
+#   - d1_databases.ARENA_DB.database_id  -> "REPLACE_AT_PROVISION"
+#   - kv_namespaces.THOR_PLANE_KV.id     -> "REPLACE_AT_PROVISION"
+# Everything else below is final. INGEST_SECRET is a Workers secret, set via
+# the secrets API at provision time — it never appears in this file.
+
+name = "thor-plane"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Local development defaults. `wrangler dev --local` uses miniflare-backed
+# D1/R2/KV under the --persist-to directory; no Cloudflare auth needed.
+[vars]
+ENVIRONMENT = "production"
+
+# Per-game D1 databases (contract: one DB per tenant, shared schema
+# conventions). Slice 1 wires only the Arena database; Neon Brass onboards
+# by adding a second [[d1_databases]] block (NEON_DB / neon-brass-db).
+[[d1_databases]]
+binding = "ARENA_DB"
+database_name = "thor-arena-db"
+database_id = "REPLACE_AT_PROVISION" # PLACEHOLDER — provision.mjs fills this in
+migrations_dir = "migrations"
+
+# ONE R2 bucket for the whole plane, tenant prefixes inside
+# (arena/replays/, neon-brass/replays/, ...). Public reads go through the
+# Worker only; the bucket itself stays private.
+[[r2_buckets]]
+binding = "REPLAYS"
+bucket_name = "si-thor-plane"
+
+# One KV namespace for the plane; keys are prefixed <game>:<season>:...
+[[kv_namespaces]]
+binding = "THOR_PLANE_KV"
+id = "REPLACE_AT_PROVISION" # PLACEHOLDER — provision.mjs fills this in

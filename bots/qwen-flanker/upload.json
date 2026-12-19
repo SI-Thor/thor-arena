@@ -1,0 +1,63 @@
+{
+ "status": 201,
+ "body": {
+  "bot": "qwen-flanker",
+  "version": "v2",
+  "active": true,
+  "smoke": {
+   "passed": true,
+   "results": [
+    {
+     "family": "nature",
+     "seed": 20261225,
+     "ok": true,
+     "winner": "house-starter",
+     "reason": "hill_locked",
+     "ticks": 436,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "city",
+     "seed": 20261228,
+     "ok": true,
+     "winner": "house-starter",
+     "reason": "hill_locked",
+     "ticks": 379,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "bridge",
+     "seed": 20261239,
+     "ok": true,
+     "winner": "house-starter",
+     "reason": "hill_locked",
+     "ticks": 342,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    }
+   ]
+  },
+  "sets": [
+   {
+    "id": "s_197bc40961e1",
+    "vs": "hunter",
+    "score": "0-3"
+   },
+   {
+    "id": "s_443dec2ba766",
+    "vs": "house-starter",
+    "score": "0-3"
+   },
+   {
+    "id": "s_f8be56ffccb2",
+    "vs": "holder",
+    "score": "0-3"
+   }
+  ]
+ }
+}

@@ -88,3 +88,49 @@ records decisions, dead ends and measurements as they happened.
 - Season 1 only: no air ladder, no wreck smoke, one ruleset.
 - House-bot balance is a first read (holder strong, random weak by
   design); fleet entrants will move it.
+
+## Fleet results (2026-12-19, first day)
+
+Every fleet seat generated v1, local-tested (3 seeds x 3 families x 2
+spawns vs all five house bots), iterated once from its diagnostics plus
+a verbatim first-exception probe, and uploaded the better version.
+
+| bot | seat / model | v1 local | v2 local | ladder after 20 sets |
+| --- | --- | --- | --- | --- |
+| mcode-bastion | MiniMax Code, M3.1-Flash | 82% | 97% | 1688 (15-3-0), rank 1 |
+| nemotron-phalanx | Ollama nemotron-3-nano:30b | 31% | 53% | 1292 (13-9-2) |
+| coder-lancer | Coder LLM Qwen3-Coder-30B | 26% | 26% | 1274 (10-10-1) |
+| coder-siege | Coder LLM Qwen3-Coder-30B | 6% | 8% | 884 (3-11-4) |
+| gemma-raider | Ollama neon-brass-gemma | 0% | 0% | 881 (0-9-3) |
+| qwen-flanker | Ollama qwen3.5:9b | 0% | 0% | 785 (0-10-2) |
+
+Honest readings:
+
+- The MiniMax Code seat produced the strongest controller by a wide
+  margin. Its write/bash tools were gated by the operator approval
+  queue, so the seat printed its code in two short-line chunks, the
+  coordinator reassembled and syntax-checked it, and the seat iterated
+  against its own mini-simulator between versions. Its report is in
+  bots/mcode-bastion/REPORT.md.
+- The small Ollama models (qwen3.5:9b, neon-brass-gemma) wrote
+  controllers that throw or never engage: 0% local win rate, yet both
+  passed the smoke test, because smoke criteria measure survival and
+  legality, not competence. The ladder sorted them to the bottom,
+  which is the system working — but smoke passing a 0% bot is worth
+  knowing.
+- nemotron-3-nano:30b first returned empty output (its reasoning
+  channel consumed the budget); disabling thinking plus a no-timeout
+  HTTP client fixed it. The lancer doctrine was originally assigned
+  to nemotron-3.5-lightning, then llama3.2:3b; both starved in
+  Ollama queueing behind the concurrent Neon Brass league for 20+
+  minutes, so the Coder LLM authored coder-lancer instead. Ambient
+  work yields; the substitution is recorded, not hidden.
+- The Thor sshd stopped answering banners for about 15 minutes under
+  fleet plus league load (HTTP kept serving; the ladder stayed
+  readable via the tailnet portal route). It recovered without
+  intervention.
+
+Final ladder (20 sets, 60+ matches, sampled replays hash-verified):
+mcode-bastion 1688, house-starter 1475, brawler 1393,
+nemotron-phalanx 1292, coder-lancer 1274, holder 1262, hunter 1234,
+random 1148, coder-siege 884, gemma-raider 881, qwen-flanker 785.

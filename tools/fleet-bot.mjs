@@ -29,28 +29,33 @@ async function generate(prompt) {
     return (await res.json()).choices[0].message.content;
   }
   const model = seat.slice("ollama:".length);
-  // Streamed: a 30B model under contention can exceed undici's default
-  // headers timeout before the first token (observed 2026-12-19).
-  const res = await fetch("http://127.0.0.1:11434/api/chat", {
-    method: "POST", headers: { "content-type": "application/json" },
-    body: JSON.stringify({ model, stream: true, options: { temperature: 0.4, num_predict: 7000 },
-      messages: [{ role: "system", content: "You are an expert JavaScript game-AI programmer. Output ONLY the JavaScript file content — no markdown fences, no explanation." },
-                 { role: "user", content: prompt }] }),
+  // node:http with no timeouts: under fleet contention Ollama can take
+  // minutes to start responding (model load queue), which trips undici's
+  // default headers timeout (observed twice, 2026-12-19).
+  const http = await import("node:http");
+  const payload = JSON.stringify({ model, stream: true, think: false, options: { temperature: 0.4, num_predict: 9000 },
+    messages: [{ role: "system", content: "You are an expert JavaScript game-AI programmer. Output ONLY the JavaScript file content — no markdown fences, no explanation." },
+               { role: "user", content: prompt }] });
+  const text = await new Promise((resolve, reject) => {
+    const req = http.request({ host: "127.0.0.1", port: 11434, path: "/api/chat", method: "POST",
+      headers: { "content-type": "application/json", "content-length": Buffer.byteLength(payload) } }, (res) => {
+      if (res.statusCode !== 200) { reject(new Error("ollama http " + res.statusCode)); return; }
+      let out = "", buf = "";
+      res.setEncoding("utf8");
+      res.on("data", (chunk) => {
+        buf += chunk;
+        let nl;
+        while ((nl = buf.indexOf("\n")) >= 0) {
+          const line = buf.slice(0, nl); buf = buf.slice(nl + 1);
+          if (!line.trim()) continue;
+          try { out += JSON.parse(line).message?.content ?? ""; } catch {}
+        }
+      });
+      res.on("end", () => resolve(out));
+    });
+    req.on("error", reject);
+    req.end(payload);
   });
-  if (!res.ok) throw new Error("ollama http " + res.status + " " + (await res.text()).slice(0, 200));
-  let text = "";
-  const decoder = new TextDecoder();
-  let buf = "";
-  for await (const chunk of res.body) {
-    buf += decoder.decode(chunk, { stream: true });
-    let nl;
-    while ((nl = buf.indexOf("\n")) >= 0) {
-      const line = buf.slice(0, nl); buf = buf.slice(nl + 1);
-      if (!line.trim()) continue;
-      const j = JSON.parse(line);
-      text += j.message?.content ?? "";
-    }
-  }
   return text;
 }
 

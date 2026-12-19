@@ -1,0 +1,63 @@
+{
+ "status": 201,
+ "body": {
+  "bot": "nemotron-phalanx",
+  "version": "v2",
+  "active": true,
+  "smoke": {
+   "passed": true,
+   "results": [
+    {
+     "family": "nature",
+     "seed": 20261225,
+     "ok": true,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 485,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "city",
+     "seed": 20261228,
+     "ok": true,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 368,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "bridge",
+     "seed": 20261239,
+     "ok": true,
+     "winner": "house-starter",
+     "reason": "elimination",
+     "ticks": 343,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    }
+   ]
+  },
+  "sets": [
+   {
+    "id": "s_52753191fe7f",
+    "vs": "holder",
+    "score": "2-1"
+   },
+   {
+    "id": "s_a180dde0944f",
+    "vs": "random",
+    "score": "3-0"
+   },
+   {
+    "id": "s_cb29f8219011",
+    "vs": "brawler",
+    "score": "1-2"
+   }
+  ]
+ }
+}

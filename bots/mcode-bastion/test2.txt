@@ -1,0 +1,10 @@
+Testing /home/caseydigennaro/arena-seat-mcode/mcode-bastion-v2.js — 3 seeds × 3 families × 2 spawns per opponent
+
+vs house-starter  100%  W18 L0 D0  avg blocked_share 0%  timeouts 0  exceptions 0
+vs brawler         83%  W15 L3 D0  avg blocked_share 1%  timeouts 0  exceptions 0
+vs holder         100%  W18 L0 D0  avg blocked_share 0%  timeouts 0  exceptions 0
+vs random         100%  W18 L0 D0  avg blocked_share 0%  timeouts 0  exceptions 0
+vs hunter         100%  W18 L0 D0  avg blocked_share 0%  timeouts 0  exceptions 0
+
+overall win rate: 97% over 90 games
+targets: >60% vs brawler, >50% vs hunter before uploading.

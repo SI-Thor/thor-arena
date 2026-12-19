@@ -1,0 +1,63 @@
+{
+ "status": 201,
+ "body": {
+  "bot": "coder-lancer",
+  "version": "v2",
+  "active": true,
+  "smoke": {
+   "passed": true,
+   "results": [
+    {
+     "family": "nature",
+     "seed": 20261225,
+     "ok": true,
+     "winner": "house-starter",
+     "reason": "hill_locked",
+     "ticks": 708,
+     "blocked_share": 2,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "city",
+     "seed": 20261228,
+     "ok": true,
+     "winner": "house-starter",
+     "reason": "hill_locked",
+     "ticks": 1333,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "bridge",
+     "seed": 20261239,
+     "ok": true,
+     "winner": "house-starter",
+     "reason": "hill_locked",
+     "ticks": 463,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    }
+   ]
+  },
+  "sets": [
+   {
+    "id": "s_c1ba8aa2bb3d",
+    "vs": "holder",
+    "score": "1-2"
+   },
+   {
+    "id": "s_ea0aec5b3883",
+    "vs": "random",
+    "score": "1-2"
+   },
+   {
+    "id": "s_d64b94e263ad",
+    "vs": "nemotron-phalanx",
+    "score": "3-0"
+   }
+  ]
+ }
+}

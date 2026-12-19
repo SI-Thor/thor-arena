@@ -1,0 +1,63 @@
+{
+ "status": 201,
+ "body": {
+  "bot": "mcode-bastion",
+  "version": "v2",
+  "active": true,
+  "smoke": {
+   "passed": true,
+   "results": [
+    {
+     "family": "nature",
+     "seed": 20261225,
+     "ok": true,
+     "winner": "you",
+     "reason": "hill_locked",
+     "ticks": 472,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "city",
+     "seed": 20261228,
+     "ok": true,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 274,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "bridge",
+     "seed": 20261239,
+     "ok": true,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 326,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    }
+   ]
+  },
+  "sets": [
+   {
+    "id": "s_93524caedd85",
+    "vs": "holder",
+    "score": "2-1"
+   },
+   {
+    "id": "s_a03f6aaafabe",
+    "vs": "random",
+    "score": "3-0"
+   },
+   {
+    "id": "s_75799f46d8ed",
+    "vs": "brawler",
+    "score": "2-1"
+   }
+  ]
+ }
+}

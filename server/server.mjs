@@ -4,15 +4,19 @@
 // → active ranked controller → automatic sets → Glicko-2 ratings.
 // Open data: ladder, bot pages, matches and replays are public reads.
 // State lives in ARENA_DATA (default ~/thor-arena-data), never in the repo.
+// Matches execute on a worker thread behind a FIFO queue (match-runner.mjs);
+// this thread only does HTTP, persistence and ratings, so reads stay fast
+// while sets run.
 
 import { createServer } from "node:http";
-import { readFileSync, writeFileSync, existsSync, mkdirSync, createReadStream } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync, createReadStream, statSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { randomBytes, createHash } from "node:crypto";
-import { runMatch, loadController, verifyReplay } from "../sim/arena-sim.mjs";
 import { MAP_FAMILIES } from "../sim/maps.mjs";
 import { glicko2 } from "./glicko.mjs";
+import { MatchRunner } from "./match-runner.mjs";
+import { runFloor, isProvisional } from "./competence-floor.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DATA = process.env.ARENA_DATA || join(process.env.HOME, "thor-arena-data");
@@ -32,6 +36,29 @@ const now = () => new Date().toISOString();
 const houseSource = (name) => readFileSync(join(ROOT, "sdk", "house", name + ".js"), "utf8");
 const HOUSE_BOTS = ["brawler", "holder", "random", "hunter", "house-starter"];
 
+// Matches run on a worker thread (server/match-worker.mjs) behind a FIFO
+// queue (server/match-runner.mjs), so HTTP reads never queue behind a
+// running match. One worker, serial execution: games are computed and
+// applied in exactly the order the synchronous server played them, which
+// keeps rating history reproducible. Ratings and db writes stay here on
+// the main thread — db.json keeps a single writer.
+const runner = new MatchRunner({
+  timeoutMs: parseInt(process.env.ARENA_MATCH_TIMEOUT_MS || "120000", 10),
+});
+
+// Serializes ladder-mutating operations (version submission incl. its
+// smoke test + matchmaking, and set requests). The synchronous server got
+// this atomicity for free by blocking the event loop; with matches async,
+// this lock is what preserves it: opponent selection and botSource reads
+// always see a quiescent ladder, never a half-applied set. Read endpoints
+// do not take the lock — staying responsive during matches is the point.
+let arenaChain = Promise.resolve();
+function withArenaLock(fn) {
+  const run = arenaChain.then(fn, fn);
+  arenaChain = run.then(() => {}, () => {});
+  return run;
+}
+
 function ensureHouseBots() {
   for (const name of HOUSE_BOTS) {
     if (!db.bots[name]) {
@@ -49,11 +76,18 @@ function botSource(bot) {
   return readFileSync(join(DATA, "controllers", bot.name, bot.activeVersion + ".js"), "utf8");
 }
 
-function playGame(aName, bName, seed, family) {
+async function playGame(aName, bName, seed, family) {
   const a = db.bots[aName], b = db.bots[bName];
-  const ctrlA = loadController(botSource(a), { seed, side: 0 });
-  const ctrlB = loadController(botSource(b), { seed, side: 1 });
-  const r = runMatch(ctrlA, ctrlB, { seed, family, recordStates: true });
+  // Sources are read and the job is enqueued synchronously, before the
+  // first await — so a game's seed (assigned by playSet just before this
+  // call) and its queue position are bound atomically, in play order.
+  // If the worker job rejects (load error, timeout, crash), nothing below
+  // runs: no replay files, no rating change, no save. The rejection
+  // propagates to the HTTP handler as a 500, as a throw did before.
+  const r = await runner.run({
+    ctrlSourceA: botSource(a), ctrlSourceB: botSource(b),
+    seed, family, recordStates: true,
+  });
   const mid = id("m_");
   writeFileSync(join(DATA, "replays", mid + ".jsonl"), r.replay);
   writeFileSync(join(DATA, "states", mid + ".json"), JSON.stringify({ map: JSON.parse(r.replay.split("\n")[0]).map, states: r.states }));
@@ -74,12 +108,17 @@ function playGame(aName, bName, seed, family) {
   return match;
 }
 
-function playSet(aName, bName) {
+async function playSet(aName, bName) {
   const games = [];
-  MAP_FAMILIES.forEach((family, i) => {
+  // Sequential awaits, same seed derivation and side alternation as the
+  // synchronous version. If a game rejects, the set aborts here: games
+  // already played stay saved (each playGame saves itself), no set record
+  // is appended — identical failure semantics to the synchronous throw.
+  for (let i = 0; i < MAP_FAMILIES.length; i++) {
+    const family = MAP_FAMILIES[i];
     const seed = 500000 + (++db.matchCounter) * 7919 + i;
-    games.push(i % 2 === 0 ? playGame(aName, bName, seed, family) : playGame(bName, aName, seed, family));
-  });
+    games.push(i % 2 === 0 ? await playGame(aName, bName, seed, family) : await playGame(bName, aName, seed, family));
+  }
   const wins = (n) => games.filter((g) => g.winner === n).length;
   const set = { id: id("s_"), a: aName, b: bName, games: games.map((g) => g.id),
     score: `${wins(aName)}-${wins(bName)}`, at: now() };
@@ -87,37 +126,71 @@ function playSet(aName, bName) {
   return set;
 }
 
-function matchmake(botName) {
+async function matchmake(botName) {
   const bot = db.bots[botName];
   const opponents = Object.values(db.bots)
     .filter((b) => b.name !== botName && b.activeVersion)
     .sort((x, y) => Math.abs(x.rating - bot.rating) - Math.abs(y.rating - bot.rating));
   const sets = [];
-  for (const opp of opponents.slice(0, 3)) sets.push(playSet(botName, opp.name));
+  for (const opp of opponents.slice(0, 3)) sets.push(await playSet(botName, opp.name));
   return sets;
 }
 
 const SMOKE = [ { family: "nature", seed: 20261225 }, { family: "city", seed: 20261228 }, { family: "bridge", seed: 20261239 } ];
-function smokeTest(source) {
+// Version gate = Tier 0 legality (the original 3-game smoke: exceptions 0,
+// timeouts <= max(5, 5% of ticks), not eliminated before 300 ticks) AND the
+// competence floor (draft sweep + 60-game engagement battery, see
+// server/competence-floor.mjs). `passed` requires both; `results` keeps the
+// Tier-0 shape existing clients read, `floor` carries the floor verdict
+// with metrics and per-bar failures for the author.
+async function smokeTest(source) {
   const results = [];
-  let passed = true;
+  let tier0Passed = true;
   for (const { family, seed } of SMOKE) {
     try {
-      const ctrl = loadController(source, { seed, side: 0 });
-      const foe = loadController(houseSource("house-starter"), { seed, side: 1 });
-      const r = runMatch(ctrl, foe, { seed, family });
+      // Same pairing and seeds as before (candidate side 0 vs house-starter
+      // side 1), computed on the worker. A load failure rejects the job and
+      // lands in the catch below with the same message the synchronous
+      // loadController throw produced.
+      const r = await runner.run({
+        ctrlSourceA: source, ctrlSourceB: houseSource("house-starter"),
+        seed, family, recordStates: false,
+      });
       const d = r.diagnostics[0];
       const survived = !(r.winner === 1 && r.reason === "elimination" && r.ticks < 300);
       const ok = d.exceptions === 0 && d.timeouts <= Math.max(5, r.ticks * 0.05) && survived;
-      if (!ok) passed = false;
+      if (!ok) tier0Passed = false;
       results.push({ family, seed, ok, winner: r.winner === 0 ? "you" : r.winner === 1 ? "house-starter" : "draw",
         reason: r.reason, ticks: r.ticks, blocked_share: d.blocked_share, timeouts: d.timeouts, exceptions: d.exceptions });
     } catch (e) {
-      passed = false;
+      tier0Passed = false;
       results.push({ family, seed, ok: false, error: String(e.message || e) });
     }
   }
-  return { passed, results };
+  const f = await runFloor(source, {
+    runner,
+    opponents: { random: houseSource("random"), "house-starter": houseSource("house-starter") },
+  });
+  const floor = { passed: f.passed, tiers: f.tiers, metrics: f.metrics, failures: f.failures, batteryMs: f.batteryMs };
+  return { passed: tier0Passed && floor.passed, tier0Passed, results, floor };
+}
+
+// Latest competence-floor audit (tools/floor-audit.mjs writes
+// DATA/floor-audit.json). Cached by mtime so ladder reads stay cheap and a
+// fresh audit takes effect without a server restart. Missing/unreadable
+// audit = no provisional flags.
+let auditCache = { mtimeMs: -1, data: {} };
+function floorAudit() {
+  const p = join(DATA, "floor-audit.json");
+  try {
+    const st = statSync(p);
+    if (st.mtimeMs !== auditCache.mtimeMs) {
+      auditCache = { mtimeMs: st.mtimeMs, data: JSON.parse(readFileSync(p, "utf8")) };
+    }
+  } catch {
+    auditCache = { mtimeMs: -1, data: {} };
+  }
+  return auditCache.data;
 }
 
 // ---------- HTTP ----------
@@ -173,17 +246,21 @@ const server = createServer(async (req, res) => {
       const { label, source } = await readBody(req);
       if (!label || !/^[a-z0-9._-]{1,40}$/i.test(label)) return send(res, 400, { error: "label required [a-z0-9._-]" });
       if (!source || typeof source !== "string") return send(res, 400, { error: "source required" });
-      const smoke = smokeTest(source);
-      bot.versions.push({ label, at: now(), smoke });
-      if (smoke.passed) {
-        mkdirSync(join(DATA, "controllers", bot.name), { recursive: true });
-        writeFileSync(join(DATA, "controllers", bot.name, label + ".js"), source);
-        bot.activeVersion = label; save();
-        const sets = matchmake(bot.name);
-        return send(res, 201, { bot: bot.name, version: label, active: true, smoke, sets: sets.map((s) => ({ id: s.id, vs: s.b, score: s.score })) });
-      }
-      save();
-      return send(res, 422, { bot: bot.name, version: label, active: false, smoke });
+      // Smoke + activation + matchmaking run under the arena lock so a
+      // concurrent submission cannot swap the active version mid-set.
+      return await withArenaLock(async () => {
+        const smoke = await smokeTest(source);
+        bot.versions.push({ label, at: now(), smoke });
+        if (smoke.passed) {
+          mkdirSync(join(DATA, "controllers", bot.name), { recursive: true });
+          writeFileSync(join(DATA, "controllers", bot.name, label + ".js"), source);
+          bot.activeVersion = label; save();
+          const sets = await matchmake(bot.name);
+          return send(res, 201, { bot: bot.name, version: label, active: true, smoke, sets: sets.map((s) => ({ id: s.id, vs: s.b, score: s.score })) });
+        }
+        save();
+        return send(res, 422, { bot: bot.name, version: label, active: false, smoke });
+      });
     }
     const setMatch = path.match(/^\/api\/bots\/([a-z0-9-]+)\/sets$/);
     if (req.method === "POST" && setMatch) {
@@ -191,13 +268,22 @@ const server = createServer(async (req, res) => {
       const bot = db.bots[setMatch[1]];
       if (!bot?.activeVersion) return send(res, 404, { error: "bot has no active version" });
       if (bot.owner !== acct.handle) return send(res, 403, { error: "not your bot" });
-      const sets = matchmake(bot.name);
-      return send(res, 201, { sets: sets.map((s) => ({ id: s.id, vs: s.b, score: s.score })) });
+      return await withArenaLock(async () => {
+        if (!bot.activeVersion) return send(res, 404, { error: "bot has no active version" });
+        const sets = await matchmake(bot.name);
+        return send(res, 201, { sets: sets.map((s) => ({ id: s.id, vs: s.b, score: s.score })) });
+      });
     }
     if (req.method === "GET" && path === "/api/ladders/public") {
+      const audit = floorAudit();
       const ladder = Object.values(db.bots).filter((b) => b.activeVersion)
         .sort((a, b) => b.rating - a.rating)
-        .map((b, i) => ({ rank: i + 1, name: b.name, rating: b.rating, rd: b.rd, wins: b.wins, losses: b.losses, draws: b.draws, games: b.games, agent: b.agent, model: b.model, house: !!b.house, version: b.activeVersion }));
+        .map((b, i) => ({ rank: i + 1, name: b.name, rating: b.rating, rd: b.rd, wins: b.wins, losses: b.losses, draws: b.draws, games: b.games, agent: b.agent, model: b.model, house: !!b.house, version: b.activeVersion,
+          // Provisional: failed the latest floor audit without a
+          // floor-passing active version (round-1 holdovers). Ratings and
+          // history are untouched; the flag clears when a floor-passing
+          // version activates. Absent when not provisional.
+          ...(isProvisional(b, audit) ? { provisional: true } : {}) }));
       return send(res, 200, { ladder, sets: db.sets.slice(-20).reverse() });
     }
     const botMatch = path.match(/^\/api\/bots\/([a-z0-9-]+)$/);
@@ -205,7 +291,8 @@ const server = createServer(async (req, res) => {
       const bot = db.bots[botMatch[1]];
       if (!bot) return send(res, 404, { error: "no such bot" });
       const recent = Object.values(db.matches).filter((m) => m.a === bot.name || m.b === bot.name).slice(-20).reverse();
-      return send(res, 200, { ...bot, keyHash: undefined, recentMatches: recent });
+      return send(res, 200, { ...bot, keyHash: undefined,
+        ...(isProvisional(bot, floorAudit()) ? { provisional: true } : {}), recentMatches: recent });
     }
     const histMatch = path.match(/^\/api\/bots\/([a-z0-9-]+)\/history$/);
     if (req.method === "GET" && histMatch) return send(res, 200, { history: db.history[histMatch[1]] || [] });
@@ -233,7 +320,8 @@ const server = createServer(async (req, res) => {
     if (req.method === "GET" && verifyMatch) {
       const p = join(DATA, "replays", verifyMatch[1] + ".jsonl");
       if (!existsSync(p)) return send(res, 404, { error: "no replay" });
-      return send(res, 200, verifyReplay(readFileSync(p, "utf8")));
+      // Re-simulation runs on the match worker, not the HTTP thread.
+      return send(res, 200, await runner.runVerify(readFileSync(p, "utf8")));
     }
     if (req.method === "GET" && path === "/api/me") {
       const acct = auth(req); if (!acct) return send(res, 401, { error: "unauthorized" });
@@ -273,3 +361,13 @@ function dashboardHtml() {
 
 ensureHouseBots();
 server.listen(PORT, "0.0.0.0", () => console.log(`thor-arena ladder on :${PORT} (data ${DATA})`));
+
+// Terminate the match worker on shutdown so the process exits cleanly
+// (an in-flight job is abandoned; nothing was saved for it yet).
+for (const sig of ["SIGTERM", "SIGINT"]) {
+  process.on(sig, async () => {
+    server.close();
+    await runner.close().catch(() => {});
+    process.exit(0);
+  });
+}

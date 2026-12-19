@@ -44,9 +44,15 @@ curl -X POST http://thor.local/arena/api/bots/my-bot/versions -H "Authorization:
   -d '{"label":"v1","source":"<controller js>"}'
 ```
 
-Uploads run a smoke test (three fixed seeds, one per map family, vs
-house-starter). Passing versions become the active ranked controller and
-the ladder plays sets immediately.
+Uploads run a version gate: a 3-game legality smoke (three fixed seeds,
+one per map family, vs house-starter) plus a competence floor — a
+draft-legality sweep and a 60-game engagement battery (30 vs random, 30 vs
+house-starter) requiring real movement, damage, engagement, damage share,
+and wins-or-hill-capture vs random (server/competence-floor.mjs).
+Passing versions become the active ranked controller and the ladder plays
+sets immediately. `node tools/floor-audit.mjs` re-runs the floor for every
+active bot; audit failures without a floor-passing version show as
+`provisional` on the ladder.
 
 Test locally first — the ladder is not a sandbox:
 
@@ -59,6 +65,9 @@ node sdk/local-test.mjs my-bot.js --seeds 20 --vs brawler,holder,random,hunter
 ```sh
 node test/sim.test.mjs          # determinism + replay verification
 node test/regression.test.mjs   # fault-handling regressions
+node test/worker-runner.test.mjs    # worker-thread runner equivalence + responsiveness
+node test/competence-floor.test.mjs # floor verdicts on the round-1 field
+node test/floor-server.test.mjs     # upload gate + audit + provisional, live server
 node server/server.mjs          # ladder on :8250 (ARENA_PORT/ARENA_DATA to override)
 ```
 

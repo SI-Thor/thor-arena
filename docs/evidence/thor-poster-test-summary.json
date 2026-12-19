@@ -1,0 +1,135 @@
+{
+  "test": "thor-poster-test",
+  "started_at": "2026-12-19T21:12:15.075Z",
+  "finished_at": "2026-12-19T21:12:16.241Z",
+  "poster": "thor/post-result.mjs",
+  "fixture_match_id": "arena-smoke-0001",
+  "fixture_replay_sha256": "7bd8487261d64ce16e4143a570c5dbcedd4410c1772454d46bf613c7a07e462e",
+  "fixture_final_state_hash": "8e02d6a6f9a31cd391d185d0a847ca1ecb91154fe2e2cbd3c717fe475af85e27",
+  "checks_total": 24,
+  "checks_passed": 24,
+  "checks_failed": 0,
+  "all_passed": true,
+  "checks": [
+    {
+      "name": "fixture: result replay_sha256 equals replay file hash",
+      "ok": true,
+      "detail": "7bd8487261d64ce16e4143a570c5dbcedd4410c1772454d46bf613c7a07e462e"
+    },
+    {
+      "name": "fixture: final_state_hash equals sha256 of embedded canonical string",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fixture: replay has ~40 lines",
+      "ok": true,
+      "detail": "40 lines"
+    },
+    {
+      "name": "(a) happy path: poster exits 0",
+      "ok": true,
+      "detail": "exit 0"
+    },
+    {
+      "name": "(a) happy path: stub stored replay bytes identical to fixture",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "(a) happy path: stub stored match with fixture fields",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "(a) happy path: poster output contains no secret",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "(a) happy path: spool empty",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "(f) replay-missing recovery: poster exits 0 after re-posting replay",
+      "ok": true,
+      "detail": "exit 0"
+    },
+    {
+      "name": "(b) wrong secret: poster exits 1",
+      "ok": true,
+      "detail": "exit 1"
+    },
+    {
+      "name": "(b) wrong secret: nothing spooled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "(b) wrong secret: stub stored nothing for the match",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "(c) stub 500s: poster exits 2",
+      "ok": true,
+      "detail": "exit 2"
+    },
+    {
+      "name": "(c) stub 500s: match spooled",
+      "ok": true,
+      "detail": "spool: [arena-smoke-0004]"
+    },
+    {
+      "name": "(c) stub 500s: spool error.json records no secret",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "(c) stub 500s: spool has result+replay+error.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "(c) stub 500s: error.json records HTTP 500",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "(d) flush-spool: poster exits 0",
+      "ok": true,
+      "detail": "exit 0"
+    },
+    {
+      "name": "(d) flush-spool: spool emptied",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "(d) flush-spool: stub now holds the spooled match",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "(e) dry-run: poster exits 0",
+      "ok": true,
+      "detail": "exit 0"
+    },
+    {
+      "name": "(e) dry-run: output contains no secret string",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "(e) dry-run: output shows redacted auth + sha + both endpoints",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "(e) dry-run: no requests reached the stub",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

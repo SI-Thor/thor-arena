@@ -1,0 +1,166 @@
+{
+  "test": "thor-exporter-test",
+  "started_at": "2026-12-19T21:12:16.361Z",
+  "finished_at": "2026-12-19T21:12:21.310Z",
+  "exporter": "thor/export-results.mjs",
+  "poster": "thor/post-result.mjs",
+  "probe_dir": "/tmp/thor-arena-export-probe",
+  "probe_db_sha256": "e133219eb306f23e836f3378deff0868ccbe16135eb7094b2dd5c6ee9ae9780c",
+  "matches_in_db": 18,
+  "exported": 18,
+  "validation_errors": 0,
+  "poster_e2e_ok": true,
+  "driver_e2e_ok": true,
+  "poster_e2e_match_id": "m_bffd45c40dff",
+  "poster_e2e_replay_sha256": "711a5cc2d3b594aa79389bde2ae5235aa7d7590380a63634d057b812d633f8f5",
+  "poster_e2e_final_state_hash": "d619b88627dcb4380937e3547476bf8b334c367c9cd4a122ac550a7373d24aae",
+  "glicko_mode": "recomputed-exact",
+  "derived_fields": [
+    "participants.brawler.placement",
+    "participants.brawler.rating_before",
+    "participants.brawler.rd_after/vol_after",
+    "participants.brawler.version",
+    "participants.coder-siege.placement",
+    "participants.coder-siege.rating_before",
+    "participants.coder-siege.rd_after/vol_after",
+    "participants.coder-siege.version",
+    "participants.holder.placement",
+    "participants.holder.rating_before",
+    "participants.holder.rd_after/vol_after",
+    "participants.holder.version",
+    "participants.house-starter.placement",
+    "participants.house-starter.rating_before",
+    "participants.house-starter.rd_after/vol_after",
+    "participants.house-starter.version",
+    "participants.hunter.placement",
+    "participants.hunter.rating_before",
+    "participants.hunter.rd_after/vol_after",
+    "participants.hunter.version",
+    "participants.qwen-flanker.placement",
+    "participants.qwen-flanker.rating_before",
+    "participants.qwen-flanker.rd_after/vol_after",
+    "participants.qwen-flanker.version",
+    "participants.random.placement",
+    "participants.random.rating_before",
+    "participants.random.rd_after/vol_after",
+    "participants.random.version",
+    "season_id",
+    "sim_version"
+  ],
+  "checks_total": 22,
+  "checks_passed": 22,
+  "checks_failed": 0,
+  "all_passed": true,
+  "checks": [
+    {
+      "name": "exporter run1 exits 0",
+      "ok": true,
+      "detail": "exit 0"
+    },
+    {
+      "name": "report: matches_in_db matches probe",
+      "ok": true,
+      "detail": "18"
+    },
+    {
+      "name": "report: all matches exported",
+      "ok": true,
+      "detail": "18"
+    },
+    {
+      "name": "report: glicko recomputed-exact (0 mismatches)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "report: no warnings",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "report: no errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "manifest: one entry per match with spec keys",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "validation: every result passes CONTRACT + Worker + source cross-checks",
+      "ok": true,
+      "detail": "0 errors over 18 results"
+    },
+    {
+      "name": "validation: season arena-s1 + ruleset t1.0.0 + sim flagged unknown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ratings: rating_before chain is continuous (prev rating_after, seed 1200)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ratings: final rd/vol/rating equal stored bot records (7/7)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "idempotency: second run exports 0, skips all unchanged",
+      "ok": true,
+      "detail": "exported 0, unchanged 18"
+    },
+    {
+      "name": "idempotency: --only-unposted skips all posted",
+      "ok": true,
+      "detail": "exported 0, posted-skipped 18"
+    },
+    {
+      "name": "poster E2E: real poster exits 0 on real exported match",
+      "ok": true,
+      "detail": "exit 0 "
+    },
+    {
+      "name": "poster E2E: stub stored replay bytes identical to Thor replay",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "poster E2E: stub stored real match (winner, hashes, participants, ratings)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "poster E2E: poster output contains no secret",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "poster E2E: re-post dedups (exit 0, still one stored match)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "driver E2E: first run exits 0 and posts all 18 real matches",
+      "ok": true,
+      "detail": "exit 0, stored 18/18"
+    },
+    {
+      "name": "driver E2E: every stored replay byte-identical to Thor replay",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "driver E2E: driver output contains no secret",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "driver E2E: second run posts nothing new (posted-state idempotent)",
+      "ok": true,
+      "detail": "exit 0, requests 36 -> 36"
+    }
+  ]
+}

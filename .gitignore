@@ -1,2 +1,4 @@
 node_modules/
 *.log
+.r2data/
+.r2work/

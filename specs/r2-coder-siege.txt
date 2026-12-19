@@ -1,0 +1,69 @@
+You are fixing a Thor Arena tank-bot controller. Output ONLY the complete JavaScript file. No markdown fences, no explanation.
+
+=== CONTROLLER API CONTRACT (authoritative, sim-verified) ===
+File defines: const controller = { hello(h){}, draft(h){return [...]}, tick(obs){return [orders]} }
+No require/import/Date/setTimeout/network. Use obs.rng() or Math.random. tick must finish <50ms (VM hard timeout 60ms; 50 exceptions=forfeit). File <=64KB.
+
+Grid 40x28. 20 ticks/sec, max 6000 ticks. Win by elimination, hill capture 1000, or score (capture+damage/10) at cap. Families: nature, city, bridge.
+
+draft(h): h={rules,side,seed,family}. Return 3-6 kinds, total cost <=100. Costs: mbt30 scout12 artillery28 engineer18 drone14 support20 aa22. Current siege draft: ["artillery","artillery","scout","mbt"]=98. You MAY revise (e.g. swap one artillery for engineer+scout for capture/mines: artillery+scout+scout+mbt+engineer=28+12+12+30+18=100 — strong option) but keep artillery-standoff identity (at least 1 artillery, prefer 2 unless tests say otherwise). Draft must be legal at ALL seeds.
+
+tick(obs):
+- obs.tick, obs.side (0=left,1=right)
+- obs.rules: {terrainSpeed, kinds:{kind:{range,minRange,sight,damage,cooldown,air,canCapture,indirect,...}}}. READ ranges from rules.kinds. NEVER read sight/range from unit views.
+- obs.map {w,h,terrain}; ground passable iff terrainSpeed[class]>0.
+- obs.hill {x,y,w,h,capture:[s0,s1],target:1000}. Zone tiles x..x+w-1,y..y+h-1; unit captures iff position x in [hill.x,hill.x+hill.w), y in [hill.y,hill.y+hill.h) and kind canCapture (artillery CAN capture, drone cannot). 1pt/tick per capturer, only while uncontested. hill.x,hill.y=(18,12) is CORNER — never target it; target in-zone tile centres [tx+0.5,ty+0.5], centre (20,14).
+- obs.me.units [{id,kind,x,y,hp,maxHp,air,cooldown,stun,minesLeft}] id NUMERIC, no side/range/sight fields.
+- obs.enemies: ALREADY the fog-filtered VISIBLE enemy list {id,kind,x,y,hp,maxHp,air}. NO sight field. `enemies.filter(e=>e.sight>0)` is ALWAYS EMPTY — this was the fatal bug. Use `const visibleEnemies = enemies;` (or enemies||[]).
+- obs.myMines, obs.events, obs.rng()
+
+Orders (max 64; combine per unit: {id,move:[x,y],fireAt:[tx,ty]} etc.):
+- {id, move:[x,y]} persistent; greedy steering+wall-slide; congestion 0.55; arrival 0.15.
+- {id, hold:true}
+- {id, fire: enemyId} direct fire; sim checks range/minRange/cooldown; buildings block; friendly in lane hit instead. ARTILLERY IGNORES fire (indirect: returns unless fireAt array). Artillery must NEVER use fire.
+- {id, fireAt:[tileX,tileY]} artillery only; tile indices clamped; dist measured from tile centre (tx+0.5,ty+0.5) to unit; fires ONLY if 4<=dist<=11 (rules minRange/range); shell lands after ~round(dist) ticks (lead moving targets slightly: aim at enemy tile, splash forgiving); splash ~1.5 tiles, full dmg <=0.6, half beyond; cannot hit air (skip air targets for artillery); friendly splash damage possible — avoid firing on tiles adjacent to own units when possible.
+- {id, mine:true} engineer; mineCooldown 100t, 6 mines.
+Numeric ids only; strings silently ignored.
+
+Pathfinding: BFS over passable tiles to tile centres, per-unit state, cached per (unit,targetTile), re-path on waypoint-reached/target-change/20t. Efficient BFS (index pointer, no shift(), no per-node path copying). Starter pattern: parent-map BFS 4-dir, move to path[min(2,len-1)] centre.
+
+Kinds: artillery hp65 spd2.4 sight6 rng11 min4 dmg22 cd50 splash1 indirect; mbt hp130 rng6 dmg16; scout hp45 spd5.6 sight10 rng4 dmg6; engineer hp70 rng4 mines6; drone air sight11 rng5 no-capture.
+
+=== CURRENT v2 SOURCE (fatal bugs) ===
+draft: ["artillery","artillery","scout","mbt"]
+tick key lines:
+  state.pathCache.clear(); // every tick — recompute BFS from scratch
+  for (enemy of enemies) state.lastEnemyPositions.set(enemy.id,{x,y});
+  const visibleEnemies = enemies.filter(e => e.sight > 0); // ALWAYS []
+  // scout: if distToHill>10 move toward (hill.x,hill.y) via BFS else hold:true // holds 10 short, corner target
+  // artillery: if visibleEnemies.length>0 { if dist 4..11 fire:closest (WRONG: artillery ignores fire) else if >=11 fireAt else retreat } else { fireAt lastKnown[0] } // from spawn, out of range, discarded
+  // mbt: if visible fire/move else move toward (hill.x,hill.y) step 2
+  // capture: if visibleEnemies.length===0 && capture<1000 && tick-lastHillCapture>100 { scout+mbt move toward (hill.x,hill.y) } // corner; lastHillCapture never updated
+findPath: BFS with queue.shift() + [...path] copying per node, called up to 3x/tick.
+
+=== DIAGNOSED BUGS (probe-verified; ladder 3-11-4 but INERT in combat) ===
+1. NEVER SEES ENEMIES: e.sight filter -> visibleEnemies always []. 0 shots, 0 damage in 18/18 ladder games. Battery avg dmg 3.2 (stray shells). Artillery fireAt stale positions 766x in probe from spawn (1.5,10.7), ~18 tiles from hill, range 11 -> all discarded before shot count.
+2. ARTILLERY NEVER ADVANCES + WRONG ORDER: no move branch except too-close (unreachable); both guns (56/98 pts) sit at spawn. Even if visible, 4..11 branch uses fire: which indirect sim ignores. Scout holds when distToHill<=10 (never captures properly), capture branch targets corner (18,12) parking outside (probe scout dies (17.34,13.62), capture 23). Capture 0 in 11/18 games; never-engaged 13/18. 3 wins = 2 timeouts vs inert bots + 1 vs non-engaging holder. Rating 884 is artifact.
+3. BFS TIMEOUT RISK: shift()+copying, cache cleared/tick, up to 3 BFS/tick. Serial timeouts 0 but parallel battery 41 timeouts +2 exceptions/90 games. Must cache + efficient queue.
+Battery vs random 0-30 (dmg 0, capture 55); vs brawler dmg 1.1; vs house-starter dmg 8.4. Treat as inert-with-working-movement.
+
+=== TASK: WRITE ROUND-2 SIEGE — artillery standoff done right ===
+Doctrine: scout (and/or drone) spots from hill/forward position; artillery advances to standoff ring 8-11 from visible enemies / hill zone and bombards CURRENT positions; mbt screens + captures; engineer (if drafted) mines approaches. Win by shelling contester off hill + capturing with ground units.
+
+HARD REQUIREMENTS:
+- `const visibleEnemies = enemies || [];` NO sight filter anywhere. Numeric ids. One combined order per unit.
+- Artillery: ALWAYS fireAt (never fire). Target selection: lowest-hp visible NON-AIR enemy (prefer enemies in/near hill zone, then lowest hp). Fire ONLY if dist(tileCentre(targetTile), art) in [minRange, range] from rules (4..11) — compute with target tile = [floor(e.x), floor(e.y)], centre +0.5. Lead: if enemy moving (track last pos per enemy id), aim 1 tile ahead in movement dir when dist>=8 (shell flight ~dist ticks; enemy speed ~0.16-0.28 t/tick... actually tiles/tick = speed/20 ≈0.16 mbt; flight 8-11 ticks => ~1.5 tiles — lead by velocity*flight, clamped 2 tiles). Keep simple velocity lead from last-seen delta.
+- Artillery movement: firing position = ring around hill centre / visible enemies. Compute desired standoff: if visible enemies exist, position at distance 9 from focus enemy on own-side approach (vector from enemy toward own spawn side / artillery current pos, length 9, clamped in-map + passable tile, BFS move). If dist>11 move closer; if dist<5 (inside minRange+buffer) kite back away from nearest enemy to dist 7-9. If no visible enemies: advance to 8-9 tiles from hill centre on own side (side0: x≈hillCentreX-9, side1: +9, y≈centreY, adjust to passable), hold there ready. Never sit at spawn. Two artillery: offset positions (y ±2) so lanes/splash don't overlap and one shell doesn't... (splash friendly: keep guns >=3 tiles apart).
+- Last-known fire: if no visible enemies but last-known enemy pos <150 ticks old AND artillery in range 4..11 of it, fireAt last-known tile (suppression). Otherwise move to standoff, do NOT fireAt out-of-range (wasted orders fine but movement matters — prioritise move order; combined move+fireAt allowed only if in range).
+- Scout: move via BFS to zone centre slot (in-zone tile centre) and STAY capturing + spotting (sight10 covers zone+approaches). Fire lowest-hp in range4. If hp<30% pull to zone edge own-side, keep spotting. Never hold 10 short. If second scout/drone: drone hovers over zone/enemy approach for vision; second scout takes another zone slot.
+- MBT screen+capture: move to zone slot (in-zone centre tile distinct from scout). Engage: if enemy in range6 fire lowest-hp (prioritise in-zone contester, then enemy threatening artillery within 6 of a gun). If enemy closes on artillery (<7 from gun) and mbt out of range, mbt moves to intercept point between enemy and gun. Otherwise hold zone slot capturing. Do not chase across map.
+- Engineer (if in draft): move to zone-entry tile on own side / zone slot, mine:true when in position (entry tiles + zone tiles, spread via myMines), fire in range, capture as extra ground unit.
+- Capture logic always-on (not gated on visibleEnemies empty): ground units (scout/mbt/engineer, and artillery only late if zone empty & safe & needed) occupy distinct in-zone slots. Artillery normally stays on ring OUTSIDE zone shelling in; if no enemies visible for >300 ticks and zone uncontested and capture needed, one artillery may step to zone-edge slot to add capture — optional, keep simple: artillery captures only if it's the only ground unit left.
+- Contested zone: artillery priority = shell in-zone enemies (fireAt their tiles) to break contest; mbt/scout focus-fire contester.
+- BFS efficient + cached per unit/targetTile; re-path 20t/waypoint/target-change. Fallback direct move.
+- hello() resets state (lastEnemy Map id->{x,y,tick,vx,vy}, per-unit path state). Defensive coding, no throws, bounded loops.
+- Draft choice: recommend ["artillery","artillery","scout","mbt"] (98, pure) OR ["artillery","scout","scout","mbt","engineer"] (100, more capture/mines/vision, half shell output). Pick one; code must handle either (loop over units by kind, don't assume counts). Prefer keeping 2 artillery for identity unless you add engineer by dropping... 2art+scout+mbt+engineer=116 illegal. So choose: 2-gun pure vs 1-gun combined. Write code generically by kind counts.
+
+Acceptance (local test): shots>0 and damage>100 in >=80% games vs house-starter; vs random damage avg >=150, engaged>=80%; 0 timeouts serial; capture materially >55 avg vs random.
+
+Output ONLY the JavaScript file.

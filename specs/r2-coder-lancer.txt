@@ -1,0 +1,101 @@
+You are fixing a Thor Arena tank-bot controller. Output ONLY the complete JavaScript file. No markdown fences, no explanation.
+
+=== CONTROLLER API CONTRACT (authoritative, sim-verified) ===
+File defines: const controller = { hello(h){}, draft(h){return [...]}, tick(obs){return [orders]} }
+No require/import/Date/setTimeout/network. Use obs.rng() or Math.random. tick must finish <50ms. File <=64KB.
+
+Grid 40x28. 20 ticks/sec, max 6000 ticks. Win by elimination, hill capture 1000, or score (capture+damage/10) at cap. Families: nature, city, bridge. Maps mirror-symmetric.
+
+draft(h): h={rules,side,seed,family}. Return 3-6 kinds, total cost <=100. Costs: mbt30 scout12 artillery28 engineer18 drone14 support20 aa22. Current lancer draft: ["scout","scout","drone","mbt","engineer"] =86. You may keep or improve within budget (e.g. add support/scout to spend closer to 100) but keep mobile hill-taker identity. Any draft must be legal at ALL seeds — never use seed as budget.
+
+tick(obs):
+- obs.tick, obs.side (0=left spawn,1=right spawn)
+- obs.rules: {terrainSpeed:{class:speed}, kinds:{kind:{cost,hp,speed,sight,range,minRange,damage,cooldown,air,canCapture,indirect,...}}, ...}
+  READ range/sight/minRange/cooldown FROM rules.kinds[kind]. NEVER read range/sight from unit views — views do not have those fields.
+- obs.map: {w:40,h:28,terrain} terrain[y][x]=class. Passable for ground iff rules.terrainSpeed[class]>0. Air ignores terrain.
+- obs.hill: {x,y,w,h,capture:[side0,side1],target:1000}. Zone is tiles x..x+w-1, y..y+h-1. A unit captures iff its POSITION satisfies x>=hill.x && x<hill.x+hill.w && y>=hill.y && y<hill.y+hill.h (sim checks float position, and kind canCapture; drone canCapture=false). Capture: 1 pt/tick per capturing ground unit in zone, ONLY while no enemy ground unit is in zone (contested pauses both).
+  CRITICAL: hill.x,hill.y is the zone CORNER (18,12). Moving to [hill.x,hill.y] parks OUTSIDE (sim stops within 0.15 of target). Always target TILE CENTRES inside zone: [tileX+0.5, tileY+0.5] with tileX in [hill.x, hill.x+hill.w), tileY in [hill.y, hill.y+hill.h). Centre is [hill.x+hill.w/2, hill.y+hill.h/2] = (20,14).
+- obs.me.units: [{id,kind,x,y,hp,maxHp,air,cooldown,stun,minesLeft}]. id is NUMERIC. NO side field on units — use obs.side. NO range/sight fields.
+- obs.enemies: VISIBLE enemy units only (fog-filtered by sim sight+line-of-sight). Shape {id,kind,x,y,hp,maxHp,air}. NO sight/range fields. obs.enemies IS the visible list — do NOT filter it further (e.g. e.sight>0 is always false).
+- obs.myMines: [{x,y}], obs.events, obs.rng()
+
+Orders (array, max 64, one object each; combine fields in ONE object per unit per tick, e.g. {id,move:[x,y],fire:enemyId}):
+- {id: numericUnitId, move:[x,y]} — persistent target. Movement is greedy steering + wall-sliding (offsets tried); congestion: ground unit cannot move within 0.55 of another ground unit. Sim clears target within 0.15.
+- {id, hold:true}
+- {id, fire: enemyNumericId} — direct fire. Sim checks range (rules.kinds), minRange, cooldown, stun; building blocks; friendly ground unit in lane takes hit instead. Artillery IGNORES fire orders (indirect kind returns unless fireAt is array).
+- {id, fireAt:[tileX,tileY]} — artillery only. Sim clamps to tile indices, computes dist from (tile+0.5) to unit; fires only if minRange(4)<=dist<=range(11); shell lands after ~dist ticks, splash radius ~1.5 tiles, cannot hit air, damages friendlies too.
+- {id, mine:true} — engineer only; lays mine on floor(x),floor(y) if minesLeft>0 and mineCd<=0 (mineCooldown 100 ticks, 6 mines, 45dmg+60tick stun). Engineer view has minesLeft but NOT mineCd — just order mine:true repeatedly when in position; sim rate-limits.
+All ids numeric. String ids are silently ignored (0 orders applied).
+
+Movement/pathfinding: greedy steering fails on city (buildings). Use BFS over passable tiles (terrainSpeed>0) to tile centres, per-unit state keyed by unit.id, re-path when waypoint reached (<0.35) or every ~15 ticks or target tile changed. Cache paths per (unitId,targetTile) — do NOT recompute full BFS every tick for every unit (timeout risk; VM hard timeout 60ms/tick, 50 exceptions=forfeit). Starter pattern (reuse/adapt): BFS with queue + index pointer (not shift()), parent map, 4-dir, then move to path[min(2,len-1)] centre. Drone (air) flies direct.
+
+Kinds table (from rules): mbt hp130 spd3.2 sight7 rng6 dmg16 cd20 heavy; scout hp45 spd5.6 sight10 rng4 dmg6 cd16; artillery hp65 spd2.4 sight6 rng11 min4 dmg22 cd50 indirect splash; engineer hp70 spd3.4 sight7 rng4 dmg5 mines6; drone hp30 spd7 sight11 rng5 dmg7 air no-capture; support hp90 heal6/range3; aa hp80 rng7 vsAir2.2. Damage vs heavy x0.6 except mbt/artillery; non-aa vs air x0.5.
+
+=== CURRENT v2 SOURCE (has the bugs below) ===
+const controller = {
+  state: null,
+  hello(h) { this.state = { pathCache: new Map(), unitState: new Map() }; },
+  draft(h) { return ["scout", "scout", "drone", "mbt", "engineer"]; },
+  findPath(obs, fromX, fromY, toX, toY) { /* BFS with queue.shift(), path copying; cache keyed by from/to floor — present but tick() never calls it */ },
+  tick(obs) {
+    const orders = []; const { me, enemies, hill, map, rules } = obs;
+    for (const unit of me.units) { if (!this.state.unitState.has(unit.id)) this.state.unitState.set(unit.id, { path: [], waypoint: null, lastMoveTick: 0, lastTarget: null }); }
+    let target = null; let minHp = Infinity;
+    for (const enemy of enemies) { if (enemy.hp < minHp) { minHp = enemy.hp; target = enemy; } }
+    for (const unit of me.units) {
+      const unitState = this.state.unitState.get(unit.id);
+      if (unit.hp < unit.maxHp * 0.4) {
+        const direction = unit.side === 0 ? 1 : -1; // BUG: unit.side undefined
+        const targetX = unit.x - direction * 3; const targetY = unit.y;
+        orders.push({ id: unit.id, move: [targetX, targetY] });
+        if (target) orders.push({ id: unit.id, fire: target.id });
+        continue;
+      }
+      if (unit.kind === "engineer" && target) {
+        const inHill = Math.abs(unit.x - hill.x) < hill.w/2 && Math.abs(unit.y - hill.y) < hill.h/2; // BUG: wrong zone test
+        if (inHill && unit.minesLeft > 0) orders.push({ id: unit.id, mine: true });
+      }
+      if (unit.kind === "scout" || unit.kind === "drone") {
+        const targetX = hill.x; const targetY = hill.y; // BUG: corner
+        orders.push({ id: unit.id, move: [targetX, targetY] });
+        if (target) orders.push({ id: unit.id, fire: target.id });
+        continue;
+      }
+      if (unit.kind === "mbt") {
+        const targetX = hill.x; const targetY = hill.y; // BUG: corner
+        orders.push({ id: unit.id, move: [targetX, targetY] });
+        if (target) orders.push({ id: unit.id, fire: target.id });
+        continue;
+      }
+      if (target) orders.push({ id: unit.id, fire: target.id }); // engineer fallthrough: fire only, never moves
+    }
+    return orders;
+  }
+};
+
+=== DIAGNOSED BUGS (probe-verified, round-1 ladder 10-10-1) ===
+1. CORNER PARKING: scout/drone/mbt move to [hill.x,hill.y]=(18,12). Probe ends scout (17.90,11.99), MBT (18.22,11.48) — both OUTSIDE zone; drone in-zone but cannot capture. 9/10 losses hill_locked, capture 9-262 vs 1000+. Even wins take 707-1555 ticks.
+2. ENGINEER NEVER MOVES: no branch gives engineer a move order; fallthrough only fires. minesLaid=0 in 21 games; probe engineer ends at spawn (1.5,18.4) full HP. 18pts dead; effective capturers = 2 scouts+1 mbt.
+3. KITE WRONG WAY: reads unit.side (undefined) so direction always -1, retreat target always unit.x+3 (east). As side1 hurt units retreat INTO enemy (probe: 12HP scout ends (39.5,11.98) enemy edge). Retreat also abandons zone pausing capture. Lancer out-damages opponents in hill losses (368 vs 238) yet loses capture 118-1000.
+4. FIRE WITHOUT RANGE CHECK: fires at global lowest-hp enemy regardless of distance/LOS; sim discards out-of-range but friendly-fire lane risk + no positioning to bring guns in range. BFS exists but tick never uses it (city steering untested by luck: blocked_share 0% because open maps; city needs BFS).
+Battery (30g vs random): 11W-19L, avg dmg 280, avg capture 298, dmg share 0.64. Vs brawler 0-30, vs house-starter 0-30. Competent but hill-weak.
+
+=== TASK: WRITE ROUND-2 LANCER — mobile hill-taker, fixed ===
+Doctrine: race to hill, occupy zone properly with multiple capturers, hold with focus fire + mines, kite without surrendering zone.
+
+HARD REQUIREMENTS:
+- Numeric ids only. One combined order object per unit per tick where possible.
+- Ranges from rules.kinds[unit.kind].range/minRange. Focus fire: lowest-hp enemy WITHIN that unit's range (per-unit check); if none in range, move to close distance (do not just fire into void).
+- Hill slots: assign each ground capturer a DISTINCT tile-centre slot inside zone (e.g. centre tile, centre±1 in x/y, corners-inset). Slots: compute from hill.x/y/w/h. E.g. mbt->centre, scout1->(x+1,y+1) centre, scout2->(x+2,y+2) centre, engineer->(x+1,y+2) centre (adjust by index among ground units; ensure slot tile passable, else nearest passable in-zone tile). Move via BFS waypoints to slot centre. Once in zone (position test above), hold position (hold or move to slot centre if drifted >0.6) and fire.
+- Engineer MUST move to its zone slot from tick 0 (same BFS move as others) and mine: when in zone (or on zone-entry tile on own side) and minesLeft>0, include mine:true in its order (sim rate-limits). Also mine while retreating. Spread mines: after laying one, step to adjacent in-zone/entry tile before next mine if possible (avoid stacking all mines on one tile — track myMines).
+- Drone (air, no capture): hover over/near zone centre offset toward enemy side for vision + fire support; never counts as capturer; keep it firing lowest-hp in range; pull back if hp<40%.
+- Kite fix: direction from obs.side. Retreat target = own spawn side: side0 -> x-3 (clamp >=1.5), side1 -> x+3 (clamp <=38.5), y unchanged — OR retreat toward own zone slot edge. Do NOT retreat a unit currently capturing (in zone, zone uncontested or contested-by-us-winning) unless hp<25%. Hurt units outside zone retreat while firing. Never end near enemy spawn edge.
+- Combat positioning: if enemy visible and unit out of range, move toward enemy until in range (but ground capturers already in zone should not chase out of zone more than ~2 tiles; mbt may step to zone edge to engage). If zone contested (enemy ground in zone), ALL ground units converge into zone slots and focus-fire the in-zone enemy first (kill the contester to restart capture). Prioritise in-zone enemies, then lowest-hp in range.
+- Arrive together-ish: scouts/drone fast — they go straight to slots; mbt/engineer follow. If a scout arrives alone and enemy ground already in zone with superior force, scout holds at zone edge firing rather than suiciding centre — simple rule ok: if enemiesInZone>=2 and friendlyGroundInZone==0 and unit is scout, move to slot but keep firing; do not over-engineer.
+- BFS: implement efficient BFS (index-pointer queue, parent Int32Array or Map, 4-dir). Per-unit state {wp,lastPathTick,targetKey}. Re-path if no wp, wp reached, target tile changed, or 20 ticks elapsed. Air units direct-move. Fallback: direct move to target centre if BFS fails.
+- State in hello(): reset all maps. Guard every obs field (enemies may be [], hill always present). No throws: wrap risky code defensively (optional chaining). Bounded loops only.
+- Draft: keep ["scout","scout","drone","mbt","engineer"] OR improve: consider adding "support" (20) -> total 106 too much; swap drone->support? Drone vision is valuable. Consider ["scout","scout","drone","mbt","engineer","scout"] =98 (6 units, extra capturer+eyes) — allowed. Choose what wins; justify by play. Any draft legal always.
+
+Success criteria (local test): vs random capture avg >>298 and time-to-lock <500t uncontested; minesLaid>0 most games; beat holder sometimes (crack mined hill by focus fire + numbers, don't trickle); improve vs brawler/house-starter from 0%.
+
+Output ONLY the JavaScript file.

@@ -1,0 +1,91 @@
+{
+  "pass": true,
+  "generated_at": "2026-12-19T21:13:18.993Z",
+  "assertions": [
+    {
+      "name": "migrations apply cleanly",
+      "ok": true,
+      "detail": "exit code 0"
+    },
+    {
+      "name": "health reports ok with neon-brass registered-but-disabled",
+      "ok": true,
+      "detail": "status=200 ok=true neon-brass enabled=false"
+    },
+    {
+      "name": "neon-brass route returns 501 with onboarding pointer",
+      "ok": true,
+      "detail": "status=501 error=tenant_not_onboarded"
+    },
+    {
+      "name": "(a) replay ingest with wrong secret -> 401",
+      "ok": true,
+      "detail": "status=401"
+    },
+    {
+      "name": "(b) replay ingest with bad hash -> 422",
+      "ok": true,
+      "detail": "status=422"
+    },
+    {
+      "name": "(c1) replay ingest -> 200 stored",
+      "ok": true,
+      "detail": "status=200 dedup=false r2_key=arena/replays/arena-smoke-0001.jsonl"
+    },
+    {
+      "name": "(c2) match ingest -> 200 stored (smoke)",
+      "ok": true,
+      "detail": "status=200 dedup=false smoke=true participants=2"
+    },
+    {
+      "name": "(d) re-ingest replay+match -> dedup 200",
+      "ok": true,
+      "detail": "replay status=200 dedup=true; match status=200 dedup=true"
+    },
+    {
+      "name": "(e) GET /arena/ HTML has both bots, smoke label, replay sha + final hash",
+      "ok": true,
+      "detail": "status=200 brawler=true holder=true sha=true final=true"
+    },
+    {
+      "name": "(f) replay download returns exact bytes with x-replay-sha256 header",
+      "ok": true,
+      "detail": "status=200 bytes_equal=true header_sha_match=true content-type=application/x-ndjson"
+    },
+    {
+      "name": "(g) stats counts bots=2 matches=1 replays=1",
+      "ok": true,
+      "detail": "status=200 bots=2 matches=1 replays=1 ingest_ok=4 ingest_fail=2"
+    },
+    {
+      "name": "(h) headline ladder JSON excludes smoke bots",
+      "ok": true,
+      "detail": "status=200 season=arena-s1 standings=[]"
+    },
+    {
+      "name": "smoke-season ladder includes both bots (brawler first)",
+      "ok": true,
+      "detail": "status=200 standings=[\"arena:smoke-brawler\",\"arena:smoke-holder\"]"
+    },
+    {
+      "name": "match JSON carries replay_sha256 + final_state_hash + 2 participants",
+      "ok": true,
+      "detail": "status=200 participants=2 smoke=true"
+    },
+    {
+      "name": "bot page and match page render with hashes",
+      "ok": true,
+      "detail": "bot status=200 match status=200"
+    },
+    {
+      "name": "match ingest without prior replay -> 409",
+      "ok": true,
+      "detail": "status=409"
+    },
+    {
+      "name": "replay conflict (same match_id, different hash) -> 409",
+      "ok": true,
+      "detail": "status=409"
+    }
+  ]
+}

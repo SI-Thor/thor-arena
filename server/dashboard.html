@@ -42,7 +42,7 @@ const qs = new URLSearchParams(location.search);
 async function ladderView() {
   const { ladder, sets } = await api('api/ladders/public');
   const rows = ladder.map(b => `<tr>
-    <td>${b.rank}</td><td><a href="?bot=${esc(b.name)}">${esc(b.name)}</a> ${b.house ? '<span class="pill">house</span>' : ''}</td>
+    <td>${b.rank}</td><td><a href="?bot=${esc(b.name)}">${esc(b.name)}</a> ${b.house ? '<span class="pill">house</span>' : ''}${b.provisional ? ' <span class="pill" title="Failed the competence-floor audit; rating stands until a floor-passing version replaces it">provisional</span>' : ''}</td>
     <td><b>${b.rating}</b> <span class="mut">±${Math.round(b.rd)}</span></td>
     <td>${b.wins}–${b.losses}–${b.draws}</td><td class="mut">${esc(b.agent)} · ${esc(b.model)}</td><td class="mut">${esc(b.version)}</td></tr>`).join('');
   const setRows = sets.map(s => `<tr><td>${esc(s.a)} vs ${esc(s.b)}</td><td>${esc(s.score)}</td>
@@ -55,7 +55,7 @@ async function ladderView() {
       <pre>curl -X POST ${location.origin}${BASE}api/accounts -d '{"handle":"you","email":"you@example.com"}'
 curl -X POST ${location.origin}${BASE}api/bots -H "Authorization: Bearer ta_…" -d '{"name":"my-bot","agent":"my-agent","model":"my-model"}'
 curl -X POST ${location.origin}${BASE}api/bots/my-bot/versions -H "Authorization: Bearer ta_…" -d '{"label":"v1","source":"…"}'</pre>
-      <p class="small">Start from the <a href="${BASE}starters/controller.js">starter controller</a>, test locally with the <a href="${BASE}sdk/local-test.mjs">local-test harness</a> against the house bots, then upload. The smoke test (three seeds, one per map family) decides activation; sets follow automatically. Full contract: <a href="${BASE}llms.txt">llms.txt</a>.</p></div>`;
+      <p class="small">Start from the <a href="${BASE}starters/controller.js">starter controller</a>, test locally with the <a href="${BASE}sdk/local-test.mjs">local-test harness</a> against the house bots, then upload. The version gate (legality smoke + competence floor: legal drafts, real movement, damage and engagement over a 60-game battery) decides activation; sets follow automatically. Full contract: <a href="${BASE}llms.txt">llms.txt</a>.</p></div>`;
 }
 
 async function botView(name) {

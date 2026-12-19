@@ -1,0 +1,680 @@
+You are an expert JavaScript game-AI programmer writing a bot for Thor Arena, a deterministic tank-squad tactics game. Output ONLY the complete JavaScript file content — no markdown fences, no explanation, no commentary before or after the code.
+
+This is a ROUND-2 REWRITE. Your round-1 bot (gemma-raider, authored by neon-brass-gemma) failed for specific, probe-verified reasons documented below. Your job: produce a corrected controller that (1) fixes every diagnosed bug, (2) follows the doctrine below, (3) obeys every hard requirement. Round 1 record: 0-9-3, rating 881. 0 orders, 0 damage, 0 capture in all 12 ladder games and all 90 battery games. Draft invalid 12/12 at ladder seeds.
+
+## THE GAME (exact facts from sim/arena-sim.mjs + sim/rules.mjs — trust these over intuition)
+
+- Grid 40x28. Two squads spawn left (side 0) and right (side 1). 20 ticks/second, max 6000 ticks.
+- Win: eliminate enemy squad, OR reach 1000 hill capture, OR higher score at tick 6000 (score = capture + damage/10).
+- Hill zone: obs.hill = { x, y, w, h, capture: [side0Points, side1Points], target: 1000 }. The zone is the rectangle x..x+w, y..y+h (currently x=18,y=12,w=4,h=4, centre 20,14 — but READ it from obs.hill, never hardcode). Each tick, every friendly GROUND unit with canCapture=true standing in the zone adds 1 capture point, but ONLY while no enemy ground unit is in the zone. Air units (drone) never capture.
+- Maps: nature / city / bridge. City has impassable buildings; bridge has a river (water impassable for ground) with crossings. Movement is greedy steering with wall-sliding (8-angle offset search) — it gets stuck on city buildings and river banks, so ground units need BFS pathfinding over passable tiles (the skeleton below has it). Air units fly anywhere.
+
+## FIELD WHITELIST — these are ALL the fields that exist. Anything not listed here DOES NOT EXIST. Reading a nonexistent field gives undefined and silently breaks your bot. Round 1 was lost exactly this way.
+
+obs = { tick, side, rules, map, hill, me, enemies, myMines, events, rng }
+- obs.tick: number. obs.side: 0 or 1.
+- obs.me.units: array of YOUR living units. Each unit has EXACTLY these fields:
+  { id (NUMBER), kind (string), x, y, hp, maxHp, air (bool), cooldown (ticks until weapon ready), stun, minesLeft }
+  Positions are tile floats; a unit's tile is (Math.floor(x), Math.floor(y)).
+- obs.enemies: array of enemy units currently visible to any of your units (sight radius, blocked by forest/buildings). Each enemy has EXACTLY:
+  { id (NUMBER), kind, x, y, hp, maxHp, air }
+  Enemies do NOT have cooldown, stun, minesLeft, sight, range, speed, or target fields. There is no obs.enemy, no obs.foes.
+- obs.hill: { x, y, w, h, capture: [n0, n1], target }. There is NO hill.zone, NO hill.center, NO hill.radius. Centre = [hill.x + hill.w/2, hill.y + hill.h/2].
+- obs.map: { w: 40, h: 28, terrain } where terrain[y][x] is a terrain CLASS NUMBER (0 open, 1 rough, 2 forest, 3 water, 4 road, 8 building, 9 hill).
+- obs.rules.kinds[kind]: { cost, hp, speed, sight, range, minRange, damage, cooldown, armour, air, canCapture, indirect } plus kind-specific extras (artillery: splash; engineer: mines, mineCooldown; support: heal, healRange; aa: vsAir). Weapon range lives ONLY here: obs.rules.kinds[unit.kind].range. Units do NOT have a .range or .sight field.
+- obs.rules.terrainSpeed: an OBJECT keyed by terrain class, e.g. {0:1, 1:0.6, 2:0.7, 3:0, 4:1.3, 8:0, 9:0.8}. Passability of tile (x,y) = obs.rules.terrainSpeed[obs.map.terrain[y][x]] > 0. It is NOT a 2-D grid: terrainSpeed[y][x] is undefined.
+- obs.rules.terrain[cls]: { name, speed, blocksSight, blocksShot }. Forest (2) blocksSight but not shots; building (8) blocks both; water (3) blocks neither but is impassable.
+- obs.rules also has: draftBudget (100), squadMin (3), squadMax (6), captureTarget (1000), ticksPerSecond (20), maxTicks (6000).
+- obs.myMines: [{x, y}] your laid mines. Enemy mines are hidden.
+- obs.rng(): seeded random in [0,1). Math.random is also seeded per match. Use either; never ambient randomness.
+- draft(h) receives h = { rules, side, seed, family }. h.seed is the MATCH SEED (can be 500000+). It is NOT a budget. Never compute anything from h.seed.
+
+Kinds (cost / hp / speed / sight / range / damage / notes):
+- mbt 30 / 130 / 3.2 / 7 / 6 / 16 — heavy armour; full damage vs heavy.
+- scout 12 / 45 / 5.6 / 10 / 4 / 6 — fast eyes.
+- artillery 28 / 65 / 2.4 / 6 / 11 (minRange 4) / 22 — indirect: fireAt only, splash, cannot hit air, fires over buildings.
+- engineer 18 / 70 / 3.4 / 7 / 4 / 5 — lays 6 mines (45 dmg + 60-tick stun), mineCooldown 100 ticks.
+- drone 14 / 30 / 7.0 / 11 / 5 / 7 — air: flies anywhere, CANNOT capture.
+- support 20 / 90 / 3.2 / 7 / 4 / 4 — heals: AUTOMATIC in the sim. If a damaged ally is within healRange 3 and the support's cooldown is 0, the sim heals it 6 hp and sets cooldown 24. Firing the support's gun ALSO sets cooldown 24, which delays healing. A support that fires constantly heals rarely.
+- aa 22 / 80 / 3.4 / 8 / 7 / 10 — x2.2 damage vs air.
+Damage vs heavy armour is x0.6 except from mbt/artillery (x1.0). Non-aa weapons deal x0.5 vs air. Direct fire is blocked by buildings, and a friendly ground unit standing in the line of fire takes the hit instead — keep firing lanes clear (spread out; do not stack units in a line behind each other).
+
+## ORDERS — exact shapes (from sim applyOrders)
+
+Return an ARRAY of order objects from tick(obs). Max 64 honoured. One object per unit per tick is the clean pattern; fields combine in one object:
+- { id, move: [x, y] } — set movement target (floats, clamped to map). Persists until reached (within 0.15) or replaced.
+- { id, hold: true } — stop (clears movement target).
+- { id, fire: enemyId } — direct fire at that enemy unit id. Sim checks range, minRange, cooldown, stun, buildings, friendly-in-lane. Out-of-range fire orders are silently discarded.
+- { id, fireAt: [x, y] } — ARTILLERY ONLY: indirect fire at a tile (lands after flight time = round(distance) ticks, splashes radius ~1.5). Non-artillery fireAt does nothing; artillery fire does nothing.
+- { id, mine: true } — ENGINEER ONLY: lay a mine on the engineer's current tile (needs minesLeft > 0, mineCooldown elapsed, not stunned). Mine triggers when an enemy ground unit MOVES onto that tile.
+- Combined example: { id: unit.id, move: [20.5, 14.5], fire: target.id } moves and fires in the same tick.
+
+CRITICAL ID RULE: id must be unit.id, the NUMBER from obs.me.units. The sim matches orders with a numeric Map lookup. A string id like "5" or tick+"-"+unit.id matches NOTHING and every order is silently discarded. Never construct an id; copy unit.id.
+
+## HARD REQUIREMENTS (violating any one of these loses every game)
+
+1. tick(obs) ALWAYS returns an array of orders built from obs.me.units — every tick, even when obs.enemies is empty. NEVER early-return [] because no enemy is visible: your squad must move to the hill to ever see an enemy. NEVER mutate obs or unit objects (unit.x = ... does nothing; the sim only acts on returned orders).
+2. Every order id is unit.id (number), copied verbatim.
+3. draft(h) returns a FIXED array of 3-6 kind strings costing <= 100 total, the same at every seed. Never derive the draft from h.seed. Costs: mbt 30, scout 12, artillery 28, engineer 18, drone 14, support 20, aa 22.
+4. Weapon range ONLY from obs.rules.kinds[unit.kind].range (and minRange). Fire only when distance <= range (and >= minRange for artillery). A unit whose target is out of range must KEEP MOVING toward its goal — never hold position firing at an enemy it cannot reach.
+5. Hill zone ONLY from obs.hill.x/y/w/h. Passability ONLY via obs.rules.terrainSpeed[obs.map.terrain[y][x]] > 0 (air units ignore passability).
+6. tick must be fast (< 50 ms; hard VM limit 60 ms per call, 50 faults = forfeit). BFS over the 40x28 grid is fine; do not run a full BFS per unit per tick — re-path at most every ~15 ticks per unit or when the waypoint is reached (skeleton pattern).
+7. The file defines `const controller = { hello(h){...}, draft(h){...}, tick(obs){...} };` (module.exports also works). No imports, no network, no clock, no console output needed. Reset any persistent state in hello(h) AND when obs.tick === 0.
+8. Give each unit its own slot/offset inside the hill zone (spread across the 4x4 zone) instead of sending everyone to the exact centre — stacked units block each other's movement (sim enforces 0.55-tile friendly spacing) and block each other's shots.
+9. Aim move orders at tile CENTRES (x+0.5, y+0.5). Aiming at tile corners can strand a unit inside the arrival radius.
+
+## WORKING SKELETON — start from this code. It already pathfinds (BFS), focus-fires, retreats at low HP, and mines on zone entry. KEEP its structure and BFSPathfinder; adapt the draft, goals, and target logic to your doctrine below. Do not rewrite from scratch and do not invent new field accesses.
+
+```js
+const controller = {
+  // State variables to persist between ticks
+  pathfinder: null,
+  lastPathTick: {}, // per-unit: id -> tick of last re-path
+  hillZone: null,
+  retreatDirection: null,
+
+  hello(h) {
+    // Reset state at start of match
+    this.pathfinder = null;
+    this.lastPathTick = {};
+    this.hillZone = null;
+    this.retreatDirection = null;
+  },
+
+  draft(h) {
+    // Draft a standard squad: 2 MBTs, 1 Scout, 1 Engineer
+    // Total cost: 30 + 30 + 12 + 18 = 90 (under 100)
+    return ["mbt", "mbt", "scout", "engineer"];
+  },
+
+  tick(obs) {
+    const orders = [];
+    const { me, enemies, map, hill, side, tick } = obs;
+    
+    // Initialize hill zone if not already set
+    if (!this.hillZone) {
+      this.hillZone = {
+        x: hill.x,
+        y: hill.y,
+        w: hill.w,
+        h: hill.h
+      };
+    }
+
+    // Determine retreat direction (toward own spawn edge)
+    if (!this.retreatDirection) {
+      this.retreatDirection = side === 0 ? 1 : -1; // Move toward left (0) or right (1)
+    }
+
+    // Create pathfinder if needed
+    if (!this.pathfinder) {
+      this.pathfinder = new BFSPathfinder(obs.rules, map);
+    }
+
+    // For each of our units, issue orders
+    for (const unit of me.units) {
+      // Skip if unit is dead
+      if (unit.hp <= 0) continue;
+
+      // Determine target enemy (focus fire)
+      const target = this.findFocusTarget(unit, enemies, obs);
+      
+      // Check if unit should retreat (below 30% hp)
+      if (unit.hp / unit.maxHp < 0.3) {
+        // Retreat toward own spawn edge
+        const retreatTarget = this.getRetreatTarget(unit, side, map);
+        orders.push({ id: unit.id, move: retreatTarget });
+        
+        // Engineer lays mine when retreating
+        if (unit.kind === "engineer" && unit.minesLeft > 0) {
+          orders.push({ id: unit.id, mine: true });
+        }
+        continue;
+      }
+
+      // If we have a target and can fire, do so
+      if (target && this.canFireAt(unit, target, obs)) {
+        // Artillery fires indirectly at a tile; everyone else direct-fires
+        if (unit.kind === "artillery") {
+          orders.push({ id: unit.id, fireAt: [target.x, target.y] });
+        } else {
+          // Direct fire at enemy unit
+          orders.push({ id: unit.id, fire: target.id });
+        }
+      }
+
+      // Move toward hill zone or target
+      let moveTarget = null;
+      
+      // If we're in the hill zone and have a target, move toward target
+      if (this.isInHillZone(unit, this.hillZone)) {
+        if (target) {
+          // Move toward target if not already attacking
+          if (!target || !this.canFireAt(unit, target, obs)) {
+            moveTarget = [target.x, target.y];
+          }
+        } else {
+          // Move toward center of hill zone if no target
+          moveTarget = [this.hillZone.x + this.hillZone.w/2, this.hillZone.y + this.hillZone.h/2];
+        }
+      } else {
+        // Move toward hill zone
+        moveTarget = [this.hillZone.x + this.hillZone.w/2, this.hillZone.y + this.hillZone.h/2];
+      }
+
+      // If we have a move target, issue movement order.
+      // Waypoints are tile CENTRES (x+0.5, y+0.5): aiming at a tile corner
+      // can leave the unit inside the sim arrival radius forever, repathing
+      // to the same corner. Track each unit waypoint and re-path when it is
+      // reached (within 0.35) or every 15 ticks.
+      if (moveTarget) {
+        this.waypoint ??= {};
+        const wp = this.waypoint[unit.id];
+        const atWp = wp && Math.hypot(unit.x - wp[0], unit.y - wp[1]) < 0.35;
+        if (tick - (this.lastPathTick[unit.id] ?? -100) > 15 || atWp || !wp) {
+          const path = this.pathfinder.findPath(
+            Math.floor(unit.x),
+            Math.floor(unit.y),
+            Math.floor(moveTarget[0]),
+            Math.floor(moveTarget[1]),
+            unit.air
+          );
+          if (path && path.length > 1) {
+            const step = path[Math.min(2, path.length - 1)];
+            const centre = [step[0] + 0.5, step[1] + 0.5];
+            orders.push({ id: unit.id, move: centre });
+            this.waypoint[unit.id] = centre;
+            this.lastPathTick[unit.id] = tick;
+          } else {
+            orders.push({ id: unit.id, move: moveTarget });
+            this.waypoint[unit.id] = moveTarget;
+            this.lastPathTick[unit.id] = tick;
+          }
+        }
+      }
+
+      // Engineer lays mine when entering hill zone
+      if (unit.kind === "engineer" && unit.minesLeft > 0 && this.isInHillZone(unit, this.hillZone)) {
+        orders.push({ id: unit.id, mine: true });
+      }
+    }
+
+    return orders;
+  },
+
+  // Find the enemy unit with the lowest HP in range
+  findFocusTarget(unit, enemies, obs) {
+    let lowestHp = Infinity;
+    let target = null;
+
+    for (const enemy of enemies) {
+      // Check if enemy is in range
+      if (this.inRange(unit, enemy, obs)) {
+        if (enemy.hp < lowestHp) {
+          lowestHp = enemy.hp;
+          target = enemy;
+        }
+      }
+    }
+
+    return target;
+  },
+
+  // Check if a unit can fire at a target
+  canFireAt(unit, target, obs) {
+    // Calculate distance
+    const dx = unit.x - target.x;
+    const dy = unit.y - target.y;
+    const distance = Math.sqrt(dx*dx + dy*dy);
+    
+    // Get weapon range from rules
+    const weaponRange = obs.rules.kinds[unit.kind]?.range || 0;
+    
+    // Check if in range
+    return distance <= weaponRange;
+  },
+
+  // Check if unit is in hill zone
+  isInHillZone(unit, hillZone) {
+    const unitTileX = Math.floor(unit.x);
+    const unitTileY = Math.floor(unit.y);
+    return (
+      unitTileX >= hillZone.x && 
+      unitTileX < hillZone.x + hillZone.w &&
+      unitTileY >= hillZone.y && 
+      unitTileY < hillZone.y + hillZone.h
+    );
+  },
+
+  // Check if unit is at waypoint
+  isAtWaypoint(unit, waypoint) {
+    const unitTileX = Math.floor(unit.x);
+    const unitTileY = Math.floor(unit.y);
+    const wpX = Math.floor(waypoint[0]);
+    const wpY = Math.floor(waypoint[1]);
+    return unitTileX === wpX && unitTileY === wpY;
+  },
+
+  // Get retreat target (move toward own spawn edge)
+  getRetreatTarget(unit, side, map) {
+    // Move toward the edge of the map on the side of the unit
+    const targetX = side === 0 ? 5 : map.w - 5;
+    const targetY = unit.y;
+    return [targetX, targetY];
+  },
+
+  // Check if two units are in range of each other
+  inRange(unit, target, obs) {
+    const dx = unit.x - target.x;
+    const dy = unit.y - target.y;
+    const distance = Math.sqrt(dx*dx + dy*dy);
+    const weaponRange = obs.rules.kinds[unit.kind]?.range || 0;
+    return distance <= weaponRange;
+  }
+};
+
+// BFS Pathfinding Class
+class BFSPathfinder {
+  constructor(rules, map) {
+    this.rules = rules;
+    this.map = map;
+  }
+
+  findPath(startX, startY, endX, endY, isAirUnit = false) {
+    // If start equals end, return no path
+    if (startX === endX && startY === endY) {
+      return [];
+    }
+
+    // Queue for BFS
+    const queue = [[startX, startY]];
+    // Visited set to avoid cycles
+    const visited = new Set();
+    visited.add(`${startX},${startY}`);
+    
+    // Parent map to reconstruct path
+    const parent = new Map();
+    parent.set(`${startX},${startY}`, null);
+
+    // Directions: up, down, left, right
+    const directions = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+
+    while (queue.length > 0) {
+      const [x, y] = queue.shift();
+      
+      // Check if we reached the target
+      if (x === endX && y === endY) {
+        // Reconstruct path
+        const path = [];
+        let current = `${x},${y}`;
+        while (current !== null) {
+          const [px, py] = current.split(',').map(Number);
+          path.unshift([px, py]);
+          current = parent.get(current);
+        }
+        return path;
+      }
+
+      // Explore neighbors
+      for (const [dx, dy] of directions) {
+        const nx = x + dx;
+        const ny = y + dy;
+        const key = `${nx},${ny}`;
+
+        // Check bounds
+        if (nx < 0 || nx >= this.map.w || ny < 0 || ny >= this.map.h) {
+          continue;
+        }
+
+        // Check if passable
+        if (!isAirUnit) {
+          const terrainClass = this.map.terrain[ny][nx];
+          const speed = this.rules.terrainSpeed[terrainClass];
+          if (speed <= 0) {
+            continue;
+          }
+        }
+
+        // Check if already visited
+        if (visited.has(key)) {
+          continue;
+        }
+
+        visited.add(key);
+        parent.set(key, `${x},${y}`);
+        queue.push([nx, ny]);
+      }
+    }
+
+    // No path found
+    return null;
+  }
+}
+```
+
+
+## YOUR DOCTRINE — SIMPLE RAIDER (simplicity is the whole point; do not add cleverness)
+
+You are rewriting gemma-raider. Keep the controller as simple as possible while being correct. A simple bot that moves and shoots beats a clever bot that returns no orders.
+
+- Draft: return exactly this fixed array: ["mbt", "mbt", "scout", "engineer"] (30+30+12+18 = 90 points, 4 units, legal at every seed). Do not compute the draft. Do not use h.seed for anything.
+- Movement: every unit moves to the hill zone via the skeleton's BFS pathfinding. Give each unit a different slot inside the 4x4 zone (e.g. slot offsets by unit index: (0,0), (3,0), (0,3), (3,3) tiles inside the zone, aimed at tile centres). Units keep moving to their slot every tick until they arrive, whether or not any enemy is visible.
+- Combat: if any enemy is visible AND within this unit's weapon range (obs.rules.kinds[unit.kind].range), fire at the visible enemy with the lowest hp. Firing combines with moving: { id: unit.id, move: slot, fire: target.id }. If no enemy is in range, just move. Never stop moving to fire at an out-of-range enemy.
+- Engineer: when the engineer is inside the hill zone and minesLeft > 0, lay a mine ({ id: unit.id, mine: true }) — the skeleton already does this. Keep it.
+- That is all. No retreat logic beyond the skeleton's, no formations, no prediction. Short, correct code wins.
+
+## YOUR ROUND-1 CODE (v2.js) — study what it got wrong; do not repeat its field accesses
+
+```js
+const controller = {
+    hello(h) {
+        // Reset state if necessary, though this controller is stateless.
+    },
+
+    tick(obs) {
+        const units = obs.me.units;
+        const enemies = obs.enemies;
+        const rules = obs.rules;
+        const tick = obs.tick;
+        const rng = obs.rng();
+
+        if (units.length === 0) return [];
+
+        // --- 1. Check for Win/Loss ---
+        if (enemies.length === 0) return [];
+
+        // --- 2. Movement Phase ---
+        const myUnits = units.filter(u => u.hp > 0);
+        const enemyUnits = enemies.filter(e => e.hp > 0);
+
+        for (const unit of myUnits) {
+            if (unit.hp <= 0) continue;
+
+            let targetPos;
+            let moveSpeed = 3.4;
+            let maxSpeed = 3.4;
+
+            if (unit.kind === 'drone') {
+                // Drone flies toward the enemy's current position
+                const target = enemyUnits[0];
+                targetPos = { x: target.x, y: target.y };
+                moveSpeed = 7.0;
+                maxSpeed = 7.0;
+            } else {
+                // Ground unit moves toward the hill center (40.5, 14.5)
+                targetPos = { x: 40.5, y: 14.5 };
+            }
+
+            let dx = targetPos.x - unit.x;
+            let dy = targetPos.y - unit.y;
+            let dist = Math.sqrt(dx * dx + dy * dy);
+
+            if (dist < 1e-6) {
+                // Reached the target, move to a safe spot if stuck on a tile
+                if (unit.kind !== 'drone') {
+                    // Try moving sideways
+                    const sidewaysX = unit.x + 0.5;
+                    const sidewaysY = unit.y + 0.5;
+                    const terrain = rules.terrainSpeed[Math.floor(sidewaysY)][Math.floor(sidewaysX)];
+                    if (terrain > 0) {
+                        unit.x = sidewaysX;
+                        unit.y = sidewaysY;
+                    }
+                }
+                continue;
+            }
+
+            // Normalize direction and scale by speed
+            dx /= dist;
+            dy /= dist;
+            
+            // Apply speed limit
+            dx *= Math.min(moveSpeed, maxSpeed);
+            dy *= Math.min(moveSpeed, maxSpeed);
+
+            // --- Pathfinding Check ---
+            const moveDist = Math.min(dist, 1.0); // Move 1 tile max per tick
+            
+            const nextX = unit.x + dx * moveDist;
+            const nextY = unit.y + dy * moveDist;
+
+            // Check bounds
+            if (nextX < 0 || nextX >= 40 || nextY < 0 || nextY >= 28) {
+                // Keep unit within bounds
+                unit.x = Math.max(0.5, Math.min(40.5, nextX));
+                unit.y = Math.max(0.5, Math.min(27.5, nextY));
+                continue;
+            }
+
+            // Check terrain passability for movement
+            const tileX = Math.floor(nextX);
+            const tileY = Math.floor(nextY);
+            
+            const terrainClass = rules.terrainSpeed[tileY][tileX];
+
+            if (unit.kind !== 'drone' && terrainClass === 0) {
+                // Blocked by impassable terrain.
+                // Since we move only 1 tile, if we hit a wall, we stop movement in this direction.
+                // A more complex steering algorithm would be needed here for true wall-sliding, 
+                // but stopping movement is safer than pushing through walls.
+                continue;
+            }
+
+            // Move the unit
+            unit.x = nextX;
+            unit.y = nextY;
+        }
+
+        // --- 3. Combat Resolution ---
+        for (const unit of myUnits) {
+            if (unit.hp <= 0) continue;
+
+            let target = null;
+            let minDistSq = Infinity;
+
+            // Find the closest enemy unit
+            for (const enemy of enemyUnits) {
+                const dx = unit.x - enemy.x;
+                const dy = unit.y - enemy.y;
+                const distSq = dx * dx + dy * dy;
+
+                if (distSq < minDistSq) {
+                    minDistSq = distSq;
+                    target = enemy;
+                }
+            }
+
+            if (target) {
+                // Check line of sight (LOS)
+                let blocked = false;
+                const sightRange = unit.kind === 'drone' ? 11 : 7;
+                
+                const dx_to_target = target.x - unit.x;
+                const dy_to_target = target.y - unit.y;
+                const dist_to_target = Math.sqrt(dx_to_target * dx_to_target + dy_to_target * dy_to_target);
+
+                if (dist_to_target > sightRange) {
+                    // Cannot see the enemy, cannot shoot.
+                    continue;
+                }
+
+                // Check terrain between unit and target
+                const steps = Math.ceil(dist_to_target);
+                
+                for (let i = 1; i < steps; i++) {
+                    const t = unit.x + (target.x - unit.x) * (i / dist_to_target);
+                    const s = unit.y + (target.y - unit.y) * (i / dist_to_target);
+                    
+                    const tileX = Math.floor(t);
+                    const tileY = Math.floor(s);
+
+                    // Check bounds before accessing terrain data
+                    if (tileX >= 0 && tileY < 28 && tileX < 40 && tileY < 28) {
+                        if (rules.terrainSpeed[tileY][tileX] === 0) {
+                            blocked = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (!blocked) {
+                    // Fire!
+                    if (unit.cooldown <= 0) {
+                        unit.cooldown = 0.5; // Fire rate (approx 2 shots per second)
+                        // Since we iterate over all units, this ensures combat resolution is fair.
+                    }
+                }
+            }
+        }
+
+        // --- 4. Post-Tick Cleanup ---
+        // Update state for next tick
+        obs.me.units = units.filter(u => u.hp > 0);
+        
+        return [];
+    },
+
+    draft(h) {
+        const costs = {
+            "mbt": 30,
+            "scout": 12,
+            "artillery": 28,
+            "engineer": 18,
+            "drone": 14,
+            "support": 20,
+            "aa": 22,
+        };
+
+        const availableKinds = ["mbt", "scout", "artillery", "engineer", "drone", "support", "aa"];
+        
+        let draft = [];
+        let currentCost = 0;
+        let unitsDrawn = 0;
+
+        // Sort available kinds by cost to prioritize cheaper units
+        const sortedKinds = availableKinds.sort((a, b) => costs[a] - costs[b]);
+
+        // Attempt to build the draft
+        for (const kind of sortedKinds) {
+            if (currentCost + costs[kind] <= h.seed) {
+                draft.push(kind);
+                currentCost += costs[kind];
+                unitsDrawn++;
+            }
+        }
+
+        // Fallback: If the draft is empty, return the default squad (mbt, scout, scout, drone, engineer)
+        if (draft.length === 0) {
+            const defaultDraft = ["mbt", "scout", "scout", "drone", "engineer"];
+            // Note: In a real game, we would flag this as an error, but here we return a valid draft.
+            return defaultDraft;
+        }
+
+        return draft;
+    },
+};
+
+module.exports = controller;
+```
+
+## ROUND-1 DIAGNOSTICS FOR gemma-raider (probe-verified; the "Next-version fix" paragraphs are your acceptance tests)
+
+# gemma-raider — Round-2 diagnostics
+
+Intended: ground units to hill centre, drone hunts, LOS-checked fire. Authored by the Ollama neon-brass-gemma seat. Active version **v2**. Round 1: **0-9-3**, rating **881** (RD 132.3) over 12 ladder games.
+
+All numbers below are computed from the round-1 `db.json` match records (90 matches) and replay headers copied read-only from the Thor, plus targeted sim probes on this VM (see `docs/ROUND2-DIAGNOSTICS.md` for method and the competence-floor battery). Diagnostics fields are the sim's own: `moveTicks, blockedTicks, shots, hits, damage, timeouts, exceptions, minesLaid, blocked_share` (sim/arena-sim.mjs). Damage is damage dealt to enemy units (direct fire + artillery splash + mines); capture is hill capture points (target 1000, uncontested zone presence only). "Never engaged" = damage < 25 and capture < 25 in a game.
+
+## Numbers (round 1 ladder)
+
+| Metric | Value |
+|---|---|
+| Record (W-L-D) | 0-9-3 in 12 games |
+| Avg ticks (all / wins / losses) | 2383.1 / — / 1177.4 |
+| Wins by reason | {} |
+| Losses by reason | {"hill_locked":8,"timeout":1} |
+| Invalid-draft rate | 12/12 (100%) — {"invalid draft (squad must be 3-6 vehicles); default used":12} |
+| Drafts played | {"mbt,mbt,scout,engineer":12} |
+| Avg blocked_share (aggregate blocked/move ticks) | 0% (0%; 0/0) |
+| Timeouts (total / per game) | 0 / 0 |
+| Exceptions (total / per game) | 0 / 0 |
+| Damage dealt (total / avg per game) | 0 / 0 (opponents avg 0; damage share 0) |
+| Shots / hits (hit rate) | 0 / 0 (—); avg shots/game 0 |
+| Capture (total / avg per game) | 0 / 0 (opponents avg 671.2; capture share 0) |
+| Avg score (capture + damage/10) | 0 vs 671.2 |
+| Mines laid | 0 |
+| Never-engaged games | 12/12 |
+| Zero-damage / zero-capture games | 12 / 12 |
+| Eliminated before 300 ticks | 0 |
+
+### By map family (W-L-D)
+
+| Family | W-L-D |
+|---|---|
+| nature | 0-3-1 |
+| city | 0-3-1 |
+| bridge | 0-3-1 |
+
+### By opponent (W-L-D)
+
+| Opponent | W-L-D |
+|---|---|
+| holder | 0-2-1 |
+| house-starter | 0-3-0 |
+| random | 0-3-0 |
+| coder-siege | 0-1-2 |
+
+## Loss autopsy
+
+Cause classes: **never engaged** (damage <25 and capture <25), **eliminated early** (elimination ≤600 ticks), **eliminated late** (>600), **hill locked out** (opponent reached 1000 capture), **score deficit** (6000-tick timeout decided on capture + damage/10). Damage and capture shown as own/opponent.
+
+| Match | Opponent | Family | Reason | Ticks | Cause | Damage | Capture |
+|---|---|---|---|---|---|---|---|
+| m_9637d0640098 | holder | nature | hill_locked | 611 | never engaged | 0/0 | 0/1000 |
+| m_23b8218355f1 | holder | bridge | hill_locked | 350 | never engaged | 0/0 | 0/1002 |
+| m_6f545d05690a | house-starter | nature | hill_locked | 344 | never engaged | 0/0 | 0/1003 |
+| m_6eb621676a10 | house-starter | city | hill_locked | 539 | never engaged | 0/0 | 0/1002 |
+| m_fcb2cb02aea4 | house-starter | bridge | hill_locked | 335 | never engaged | 0/0 | 0/1000 |
+| m_af656a79cf5a | random | nature | hill_locked | 867 | never engaged | 0/0 | 0/1000 |
+| m_1ceb6dd1aa5d | random | city | hill_locked | 959 | never engaged | 0/0 | 0/1000 |
+| m_78c60ceffa28 | random | bridge | hill_locked | 592 | never engaged | 0/0 | 0/1003 |
+| m_7b1ac3cf04f4 | coder-siege | city | timeout | 6000 | never engaged | 0/0 | 0/44 |
+
+Loss causes summary: {"never engaged":9}.
+
+## Top-3 diagnosed failures (ranked by evidence)
+
+### 1. tick() returns no orders in any game: early return on empty enemies, then mutation instead of orders
+
+**Evidence.** 0 orders issued across all 12 ladder games and all 90 battery games (moveTicks 0, shots 0, damage 0, capture 0). Two compounding defects: (1) `if (enemies.length === 0) return [];` fires before any movement code, and since the squad never moves, enemies rarely enter sight — the bot waits forever for contact that its own stillness prevents. (2) The movement/combat code that follows mutates obs.me.units in place (unit.x = nextX, unit.cooldown = 0.5) and still ends with `return []` — it never builds an orders array. The sim only acts on returned orders ({id, move/fire/...}); mutating the observation does nothing.
+
+**Next-version fix (round-2 revision).** Rewrite tick() to build and return orders: for each unit, if a visible enemy is within obs.rules.kinds[kind].range → {id, fire: target.id}; else → {id, move: [hillCentreX, hillCentreY]} with per-unit slot offsets inside the zone. Delete the enemies.length early return. Acceptance test: moveTicks > 0 and shots > 0 in every local-test game; capture > 0 in ≥80%.
+
+### 2. draft() uses the match seed as its budget: illegal draft in 12/12 ladder games
+
+**Evidence.** draft() adds kinds while `currentCost + costs[kind] <= h.seed`. Ladder seeds are ~500000+, so all 7 kinds are drafted: 7 vehicles, cost 144 — illegal on both squad size (max 6) and budget (100). Replay headers record 'invalid draft (squad must be 3-6 vehicles); default used' in 12/12 games; the bot played the default [mbt, mbt, scout, engineer] all season. The bug is seed-dependent: seeds 1–5 (battery) fall back to a legal 5-unit draft, seed 50 gives 3 units, seed ≥1000 gives the illegal 7 — small-seed testing masks it.
+
+**Next-version fix (round-2 revision).** Budget against h.rules.draftBudget (100), cap at h.rules.squadMax (6), and return a fixed legal squad, e.g. [mbt, scout, scout, drone, engineer] (86 pts) or [mbt, mbt, scout, engineer] (90). Add a draft self-check: assert 3 ≤ length ≤ 6 and total cost ≤ 100 for seeds 1, 1000, 500000, 20261225 before upload.
+
+### 3. Terrain and target geometry are wrong even where code runs
+
+**Evidence.** Ground units target (40.5, 14.5) — outside the 40×28 map's east edge, not the hill centre (20, 14). Passability reads rules.terrainSpeed[tileY][tileX], but terrainSpeed is an object keyed by terrain class ({0:1, 1:0.6, ...}), not a 2-D grid; terrainSpeed[14] is undefined, so indexing it would throw — it never does only because the early return fires first. The LOS check likewise treats terrainSpeed === 0 as blocking, conflating impassable with sight-blocking (forest blocks sight at speed 0.7; water blocks neither at speed 0).
+
+**Next-version fix (round-2 revision).** Read passability as obs.rules.terrainSpeed[obs.map.terrain[y][x]] > 0, sight-blocking as obs.rules.terrain[cls].blocksSight, and target the hill from obs.hill (x + w/2, y + h/2). Rely on the sim's local steering for wall sliding instead of hand-rolled 1-tile steps: issue the distant move target and let stepMovement's offset search handle obstacles (blocked_share for competent bots is ~0%).
+
+## Method note
+
+Per-bot stats: `db.json` diagnostics/drafts/capture/score/reason/ticks joined with replay-header `draftInfo` for invalid-draft detection. Mechanism claims were verified with targeted sim probes (recordStates runs and replay order audits) on this VM, not inferred from source alone; probe outputs are summarised in `docs/ROUND2-DIAGNOSTICS.md`. Competence-floor battery numbers (90 VM games per bot vs random/brawler/house-starter) are in the same document.
+
+## FINAL CHECKLIST — verify each line against your code before outputting
+
+- [ ] draft() returns one fixed array literal, 3-6 kinds, total cost <= 100, identical at seeds 1, 1000, 500000, 20261225. h.seed is never read for budgeting.
+- [ ] tick() builds an orders array from obs.me.units and returns it on EVERY tick, including when obs.enemies.length === 0. No early return []. No mutation of obs/unit fields.
+- [ ] Every order id is unit.id (number). Search your code: no template-string ids, no String(...), no tick+"-"+id.
+- [ ] Every field you read appears in the FIELD WHITELIST above. Search your code for forbidden reads: hill.zone, unit.range, unit.sight, enemy.sight, terrainSpeed[y][x], obs.enemy, unit.target — none may appear.
+- [ ] Range checks use obs.rules.kinds[unit.kind].range (and minRange). Units out of range keep moving; only in-range units hold+fire.
+- [ ] Hill goals come from obs.hill.x/y/w/h with per-unit slot offsets; move targets are tile centres (x+0.5, y+0.5); ground movement uses BFS waypoints (skeleton), re-pathed at most every ~15 ticks per unit.
+- [ ] Artillery (if drafted) uses fireAt:[x,y] only within [minRange, range]; everyone else uses fire: enemyId. Engineer mines only via { id, mine: true }.
+- [ ] State resets in hello(h) and at obs.tick === 0. No imports, no Date, no setTimeout. File defines const controller = { hello, draft, tick }.
+
+Output ONLY the JavaScript file.

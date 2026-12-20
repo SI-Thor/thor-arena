@@ -33,7 +33,7 @@ migrations_dir = "migrations"
 [[d1_databases]]
 binding = "NEON_DB"
 database_name = "neon-brass-db"
-database_id = "REPLACE_AT_PROVISION" # provision.mjs --live --write-config fills this in
+database_id = "2ba377d0-dc02-4882-a207-c6e6b9b5c40b" # provision.mjs --live --write-config fills this in
 migrations_dir = "migrations-neon"
 
 # ONE R2 bucket for the whole plane, tenant prefixes inside

@@ -108,7 +108,17 @@ async function ensureR2(token, accountId) {
     return;
   }
   const created = await cfRequest(token, "POST", `/accounts/${accountId}/r2/buckets`, { body: { name: BUCKET } });
-  if (!created.ok) throw new Error(`R2 create failed: ${cfErrorSummary(created)}`);
+  if (!created.ok) {
+    // The bucket list is paginated; on accounts with many buckets ours can
+    // sit past the first page and look absent. Create then 409s with
+    // 10004 "already exists, and you own it" — that is existence proof.
+    const codes = (created.json?.errors ?? []).map((e) => e.code);
+    if (created.status === 409 && codes.includes(10004)) {
+      console.log(`R2 ${BUCKET}: exists (create 409/10004; list page missed it)`);
+      return;
+    }
+    throw new Error(`R2 create failed: ${cfErrorSummary(created)}`);
+  }
   console.log(`R2 ${BUCKET}: created`);
 }
 

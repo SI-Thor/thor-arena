@@ -268,7 +268,7 @@ async function getMatch(db, matchId) {
 // Ingest handlers
 // ---------------------------------------------------------------------------
 
-async function ingestReplay(request, env, tenant, matchId) {
+async function ingestReplay(request, env, ctx, tenant, matchId) {
   const db = dbFor(env, tenant);
   const auth = checkIngestAuth(request, env, tenant);
   if (!auth.ok) {
@@ -313,6 +313,7 @@ async function ingestReplay(request, env, tenant, matchId) {
           customMetadata: { sha256: actual, match_id: matchId, game: tenant.game },
         });
         await logIngest(db, tenant.game, matchId, true, "replay: dedup, R2 object repaired");
+        invalidateReads(request, env, ctx, tenant, { matchId });
         return jsonResponse({ ok: true, dedup: true, repaired: true, match_id: matchId, sha256: actual, bytes: body.byteLength, r2_key: existing.r2_key });
       }
       await logIngest(db, tenant.game, matchId, true, "replay: dedup (same sha)");
@@ -334,10 +335,11 @@ async function ingestReplay(request, env, tenant, matchId) {
     .bind(matchId, r2Key, actual, body.byteLength, nowIso())
     .run();
   await logIngest(db, tenant.game, matchId, true, "replay: stored");
+  invalidateReads(request, env, ctx, tenant, { matchId });
   return jsonResponse({ ok: true, dedup: false, match_id: matchId, sha256: actual, bytes: body.byteLength, r2_key: r2Key });
 }
 
-async function ingestMatch(request, env, tenant) {
+async function ingestMatch(request, env, ctx, tenant) {
   const db = dbFor(env, tenant);
   const auth = checkIngestAuth(request, env, tenant);
   if (!auth.ok) {
@@ -540,6 +542,11 @@ async function ingestMatch(request, env, tenant) {
   );
 
   await db.batch(statements);
+  invalidateReads(request, env, ctx, tenant, {
+    matchId,
+    seasonId: payload.season_id,
+    botIds: payload.participants.map((p) => p.bot_id),
+  });
   return jsonResponse({ ok: true, dedup: false, match_id: matchId, smoke: smoke === 1, participants: payload.participants.length });
 }
 
@@ -1082,6 +1089,101 @@ async function replayDownload(env, tenant, matchId) {
 }
 
 // ---------------------------------------------------------------------------
+// Read cache (maintenance round 1 CPU trim)
+//
+// Page renders are the plane's CPU tail (standings fold + HTML build:
+// p99 ~36 ms measured 2026-12-20, vs ingest p99 10-14 ms). Public reads
+// change only when the Thor posts, so GET responses for ladder/match/
+// stats surfaces are cached in KV (THOR_PLANE_KV, 60 s TTL — KV's
+// minimum; cross-colo, unlike the per-colo Cache API, which measured
+// near-useless from a colo-rotating client). Repeat reads then cost a
+// KV get instead of D1 folds + rendering. Ingest deletes the tenant's
+// main read keys (KV deletes propagate in seconds; unlisted query
+// variants converge within the TTL). Ingest, health, and replay
+// downloads are never cached.
+// ---------------------------------------------------------------------------
+
+const READ_CACHE_FRESH_MS = 30_000; // serve as HIT below this age
+const READ_CACHE_TTL = 300; // KV expiration; stale entries refresh in background
+
+function readCacheKey(url) {
+  return `readcache:${url.pathname}${url.search}`;
+}
+
+async function storeReadCache(kv, key, res) {
+  const body = await res.clone().text();
+  await kv
+    .put(
+      key,
+      JSON.stringify({
+        contentType: res.headers.get("content-type") ?? "text/plain",
+        body,
+        storedAt: Date.now(),
+      }),
+      { expirationTtl: READ_CACHE_TTL }
+    )
+    .catch(() => {});
+}
+
+async function cachedRead(request, env, ctx, producer) {
+  const kv = env.THOR_PLANE_KV;
+  const key = readCacheKey(new URL(request.url));
+  if (kv) {
+    const hit = await kv.get(key, "json").catch(() => null);
+    if (hit && typeof hit.body === "string") {
+      const age = Date.now() - (hit.storedAt ?? 0);
+      if (age > READ_CACHE_FRESH_MS) {
+        // Stale-while-revalidate: serve the stale body now, refresh in
+        // the background so no reader pays the render tail.
+        ctx.waitUntil(
+          (async () => {
+            const fresh = await producer();
+            if (fresh.status === 200) await storeReadCache(kv, key, fresh);
+          })()
+        );
+      }
+      return new Response(hit.body, {
+        status: 200,
+        headers: { "content-type": hit.contentType, "x-plane-cache": age > READ_CACHE_FRESH_MS ? "HIT-STALE" : "HIT" },
+      });
+    }
+  }
+  const res = await producer();
+  if (kv && res.status === 200) ctx.waitUntil(storeReadCache(kv, key, res));
+  const out = new Response(res.body, res);
+  out.headers.set("x-plane-cache", "MISS");
+  return out;
+}
+
+// Best-effort invalidation after a successful ingest: delete the main
+// read surfaces for this tenant. Fire-and-forget via waitUntil; never
+// blocks the ingest response.
+function invalidateReads(request, env, ctx, tenant, { matchId, seasonId, botIds } = {}) {
+  const kv = env.THOR_PLANE_KV;
+  if (!kv) return;
+  const paths = [
+    `${tenant.htmlBase}/`,
+    `${tenant.apiBase}/ladder`,
+    `${tenant.apiBase}/stats`,
+    `${tenant.apiBase}/matches`,
+    `${tenant.apiBase}/matches?include_smoke=1`,
+  ];
+  if (seasonId) {
+    paths.push(`${tenant.apiBase}/ladder?season=${encodeURIComponent(seasonId)}`);
+    paths.push(`${tenant.apiBase}/matches?season=${encodeURIComponent(seasonId)}`);
+    paths.push(`${tenant.apiBase}/matches?season=${encodeURIComponent(seasonId)}&include_smoke=1`);
+  }
+  if (matchId) {
+    paths.push(`${tenant.htmlBase}/matches/${encodeURIComponent(matchId)}`);
+    paths.push(`${tenant.apiBase}/matches/${encodeURIComponent(matchId)}`);
+  }
+  for (const botId of botIds ?? []) {
+    paths.push(`${tenant.htmlBase}/bots/${encodeURIComponent(botId)}`);
+  }
+  ctx.waitUntil(Promise.all(paths.map((p) => kv.delete(`readcache:${p}`).catch(() => {}))));
+}
+
+// ---------------------------------------------------------------------------
 // Router
 // ---------------------------------------------------------------------------
 
@@ -1099,7 +1201,7 @@ function tenantDisabledResponse(tenant) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
     const method = request.method.toUpperCase();
@@ -1147,37 +1249,37 @@ export default {
         // POST /api/<game>/ingest/replay/:match_id
         if (rest[0] === "ingest" && rest[1] === "replay" && rest[2]) {
           if (method !== "POST") return jsonResponse({ ok: false, error: "method not allowed" }, 405);
-          return ingestReplay(request, env, tenant, rest[2]);
+          return ingestReplay(request, env, ctx, tenant, rest[2]);
         }
         // POST /api/<game>/ingest/match
         if (rest[0] === "ingest" && rest[1] === "match" && rest.length === 2) {
           if (method !== "POST") return jsonResponse({ ok: false, error: "method not allowed" }, 405);
-          return ingestMatch(request, env, tenant);
+          return ingestMatch(request, env, ctx, tenant);
         }
         if (rest[0] === "ladder" && rest.length === 1) {
           if (method !== "GET") return jsonResponse({ ok: false, error: "method not allowed" }, 405);
-          return ladderApi(env, tenant, url);
+          return cachedRead(request, env, ctx, () => ladderApi(env, tenant, url));
         }
         if (rest[0] === "matches" && rest.length === 1) {
           if (method !== "GET") return jsonResponse({ ok: false, error: "method not allowed" }, 405);
-          return matchesListApi(env, tenant, url);
+          return cachedRead(request, env, ctx, () => matchesListApi(env, tenant, url));
         }
         if (rest[0] === "matches" && rest[1]) {
           if (method !== "GET") return jsonResponse({ ok: false, error: "method not allowed" }, 405);
-          return matchApi(env, tenant, rest[1]);
+          return cachedRead(request, env, ctx, () => matchApi(env, tenant, rest[1]));
         }
         if (rest[0] === "stats" && rest.length === 1) {
           if (method !== "GET") return jsonResponse({ ok: false, error: "method not allowed" }, 405);
-          return statsApi(env, tenant);
+          return cachedRead(request, env, ctx, () => statsApi(env, tenant));
         }
         return jsonResponse({ ok: false, error: "not found", path }, 404);
       }
 
       // HTML tenant routes.
       if (method !== "GET") return jsonResponse({ ok: false, error: "method not allowed" }, 405);
-      if (rest.length === 0) return ladderPage(env, tenant);
-      if (rest[0] === "bots" && rest[1]) return botPage(env, tenant, rest[1]);
-      if (rest[0] === "matches" && rest[1]) return matchPage(env, tenant, rest[1]);
+      if (rest.length === 0) return cachedRead(request, env, ctx, () => ladderPage(env, tenant));
+      if (rest[0] === "bots" && rest[1]) return cachedRead(request, env, ctx, () => botPage(env, tenant, rest[1]));
+      if (rest[0] === "matches" && rest[1]) return cachedRead(request, env, ctx, () => matchPage(env, tenant, rest[1]));
       if (rest[0] === "replays" && rest[1]) {
         const file = rest[1];
         const matchId = file.endsWith(".jsonl") ? file.slice(0, -".jsonl".length) : file;

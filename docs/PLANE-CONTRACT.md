@@ -118,6 +118,14 @@ leak or rotation cannot write or break the other's ladder.
 - `GET /api/health` — `{ ok, tenants: [...] }`.
 - `GET /api/arena/stats` — row counts (bots, matches, replays, ingest ok/fail).
 
+Public GET surfaces (ladder/bot/match HTML; ladder/matches/stats JSON)
+are KV-cached with stale-while-revalidate (fresh <30 s; stale served
+with background refresh; ingest deletes the tenant's main read keys;
+`x-plane-cache: HIT|HIT-STALE|MISS` header). A fresh post is visible
+immediately in the ingesting colo's key set and within ~30 s
+elsewhere. Ingest, health, and replay downloads are never cached.
+(maintenance round 1, docs/PLANE-MAINT-1.md)
+
 Neon Brass slice 1b (**done plane-side 2026-12-19**, record
 docs/SLICE1B.md): `neon-brass-db` created from the migration template
 (`neon_pmar_traits` swapped in; the template's placeholder season

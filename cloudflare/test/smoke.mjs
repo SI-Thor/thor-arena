@@ -722,6 +722,46 @@ async function main() {
       `default=${jDef?.count} include=${jInc?.count} entry=${entry?.match_id} map=${entry?.map_family} season_s1=${jSeason?.count} post=${rPost.status}`
     );
   }
+
+  // (m5) read cache: repeat GETs of ladder surfaces are cache HITs with
+  // identical bodies (15 s per-colo Cache API TTL; ingest/health/replays
+  // are never cached)
+  {
+    const r1 = await http(base, "GET", "/api/arena/ladder");
+    const r2 = await http(base, "GET", "/api/arena/ladder");
+    const r3 = await http(base, "GET", "/arena/");
+    const r4 = await http(base, "GET", "/arena/");
+    const health = await http(base, "GET", "/api/health");
+    // Ingest invalidates the tenant's cached reads (same colo).
+    const MATCH_ID_3 = "arena-smoke-0003";
+    const replayText3 = replayText.replace('"ticks":2', '"ticks":4');
+    const replaySha3 = sha256Hex(replayText3);
+    await http(base, "POST", `/api/arena/ingest/replay/${MATCH_ID_3}`, {
+      auth: "good",
+      headers: { "x-replay-sha256": replaySha3, "content-type": "application/x-ndjson" },
+      body: replayText3,
+    });
+    await http(base, "POST", "/api/arena/ingest/match", {
+      auth: "good",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        ...matchPayload2,
+        match_id: MATCH_ID_3,
+        played_at: "2026-12-19T14:00:00Z",
+        final_state_hash: sha256Hex(`${MATCH_ID_3}-final-state`),
+        replay_sha256: replaySha3,
+      }),
+    });
+    const r5 = await http(base, "GET", "/api/arena/ladder");
+    assert(
+      "(m5) read cache HIT on repeat GETs, health uncached, ingest invalidates (next GET is MISS)",
+      r2.status === 200 && r2.headers.get("x-plane-cache") === "HIT" && r2.text === r1.text &&
+        r4.status === 200 && r4.headers.get("x-plane-cache") === "HIT" && r4.text === r3.text &&
+        health.headers.get("x-plane-cache") === null &&
+        r5.status === 200 && r5.headers.get("x-plane-cache") === "MISS",
+      `api cache=${r2.headers.get("x-plane-cache")} bodies_equal=${r2.text === r1.text} html cache=${r4.headers.get("x-plane-cache")} health cache=${health.headers.get("x-plane-cache")} post-ingest cache=${r5.headers.get("x-plane-cache")}`
+    );
+  }
 }
 
 async function cleanup() {

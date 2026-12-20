@@ -65,6 +65,21 @@ function parseArgs(argv) {
   return opts;
 }
 
+// Round-4 poster fix: sync until db.json stops growing. The systemd path
+// unit coalesces triggers while the export service is active, so a final
+// db write landing during a running export produced no second trigger
+// (round 3: public ladder sat 33 matches behind until manual flush).
+// Looping until the match count is stable across a full pass closes the
+// hole regardless of trigger coalescing.
+async function dbMatchCount(dataDir) {
+  try {
+    const db = JSON.parse(await readFile(join(dataDir, 'db.json'), 'utf8'));
+    return Object.keys(db.matches || {}).length;
+  } catch {
+    return -1; // mid-write or unreadable: treat as changed, retry next pass
+  }
+}
+
 async function loadPosted(path) {
   if (!existsSync(path)) return { posted: {} };
   const parsed = JSON.parse(await readFile(path, 'utf8'));
@@ -85,19 +100,27 @@ async function main() {
   const exportArgs = ['--data-dir', opts.dataDir, '--out', outDir, '--state', exportedState];
   if (opts.simVersion) exportArgs.push('--sim-version', opts.simVersion);
   if (opts.season) exportArgs.push('--season', opts.season);
-  const exp = await runNode(exporterPath, exportArgs);
-  process.stdout.write(exp.stdout);
-  process.stderr.write(exp.stderr);
-  if (exp.code === 1) {
-    console.error('hard fail: exporter failed; nothing posted');
-    return 1;
-  }
-
-  const manifest = JSON.parse(await readFile(join(outDir, 'manifest.json'), 'utf8'));
   let postedNow = 0;
   let alreadyPosted = 0;
   let pending = 0;
   let hardFails = 0;
+  let expCode = 0;
+  const MAX_PASSES = 5;
+  for (let pass = 1; pass <= MAX_PASSES; pass++) {
+    const countBefore = await dbMatchCount(opts.dataDir);
+    const exp = await runNode(exporterPath, exportArgs);
+    process.stdout.write(exp.stdout);
+    process.stderr.write(exp.stderr);
+    if (exp.code === 1) {
+      console.error('hard fail: exporter failed; nothing posted');
+      return 1;
+    }
+    expCode = exp.code;
+
+    const manifest = JSON.parse(await readFile(join(outDir, 'manifest.json'), 'utf8'));
+    pending = 0;
+    hardFails = 0;
+    alreadyPosted = 0;
 
   for (const entry of manifest) {
     const prior = postedState.posted[entry.match_id];
@@ -129,12 +152,24 @@ async function main() {
     }
   }
 
+    const countAfter = await dbMatchCount(opts.dataDir);
+    if (countAfter === countBefore && countAfter >= 0) {
+      console.log(`sync stable after pass ${pass} (db matches ${countAfter})`);
+      break;
+    }
+    console.log(`db grew during pass ${pass} (${countBefore} -> ${countAfter}); re-syncing`);
+    if (pass === MAX_PASSES) {
+      console.error(`warning: db still changing after ${MAX_PASSES} passes; timer will catch the rest`);
+    }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+
   console.log(
     `sync: ${postedNow} posted, ${alreadyPosted} already posted, ${pending} pending, ${hardFails} hard fails` +
-      (exp.code === 2 ? ' (exporter partial: see export-report.json)' : ''),
+      (expCode === 2 ? ' (exporter partial: see export-report.json)' : ''),
   );
   if (hardFails > 0) return 1;
-  if (pending > 0 || exp.code === 2) return 2;
+  if (pending > 0 || expCode === 2) return 2;
   return 0;
 }
 

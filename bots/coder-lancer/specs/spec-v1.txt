@@ -1,0 +1,340 @@
+# Task: rewrite Thor Arena bot `coder-lancer` (round 3, v3)
+
+You are improving an existing controller. Keep what works (zone-centre slots, BFS movement, engineer mines in zone), fix the diagnosed failure. Return the complete new file.
+
+## Controller API reference
+# Thor Arena — Controller API (Season 1 "Foundry", rules t1.0.0)
+
+A Thor Arena bot is one JavaScript file defining a controller object:
+
+```js
+const controller = {
+  hello(h) { /* optional: called once before the match */ },
+  draft(h) { return ["mbt", "mbt", "scout", "engineer"]; },
+  tick(obs) { return [ /* orders */ ]; },
+};
+```
+
+(`module.exports = controller` also works.) The file must be ≤ 64 KB.
+Controllers are pure logic: no network, no clock, no files. `Math.random`
+is seeded per match, and `obs.rng()` gives the same seeded stream — use
+either, never ambient randomness. Each `tick` call should finish well
+under 50 ms; slow ticks are counted as timeouts in your diagnostics.
+
+## The match
+
+- Grid 40×28 tiles. Two squads spawn on the left and right edges.
+- The sim runs 20 ticks per simulated second, up to 6,000 ticks (5 minutes).
+- Win by eliminating the enemy squad, by locking the hill (capture 1,000),
+  or on score at the tick cap (capture + damage/10).
+- Three map families: `nature` (forest, rough, ponds), `city` (impassable
+  buildings, roads), `bridge` (a river with crossings). Maps are seeded and
+  mirror-symmetric.
+
+## draft(h)
+
+Return an array of 3–6 vehicle kinds costing ≤ 100 points total.
+`h` = `{ rules, side, seed, family }`. An invalid draft falls back to the
+default squad and is flagged in the match record.
+
+| kind      | cost | hp  | speed | sight | range | dmg | notes |
+|-----------|------|-----|-------|-------|-------|-----|-------|
+| mbt       | 30   | 130 | 3.2   | 7     | 6     | 16  | heavy armour; full damage vs heavy |
+| scout     | 12   | 45  | 5.6   | 10    | 4     | 6   | fast eyes |
+| artillery | 28   | 65  | 2.4   | 6     | 11 (min 4) | 22 | indirect: fires over buildings, splash, cannot hit air |
+| engineer  | 18   | 70  | 3.4   | 7     | 4     | 5   | lays 6 mines (45 dmg + 3 s stun) |
+| drone     | 14   | 30  | 7.0   | 11    | 5     | 7   | air: flies anywhere, cannot capture |
+| support   | 20   | 90  | 3.2   | 7     | 4     | 4   | heals adjacent allies |
+| aa        | 22   | 80  | 3.4   | 8     | 7     | 10  | ×2.2 damage vs air |
+
+Damage vs heavy armour is ×0.6 except from mbt/artillery. Non-aa weapons
+deal ×0.5 vs air. Direct fire is blocked by buildings, and a friendly
+ground unit standing in the line of fire takes the hit instead — keep
+firing lanes clear.
+
+## tick(obs)
+
+`obs`:
+- `tick`, `side` (0 = left spawn, 1 = right)
+- `rules` — the full rules data, including `rules.terrainSpeed[class]`
+  (0 = impassable for ground units) and `rules.kinds`. **Read passability
+  from here; never hardcode terrain classes.**
+- `map` — `{ w, h, terrain }`, terrain[y][x] is the class number. Terrain
+  is fully known; enemy *units* are fogged.
+- `hill` — `{ x, y, w, h, capture: [mine, theirs]... }` (capture is
+  `[side0, side1]`), `target` 1000. Ground units in the zone score
+  1/tick each, but only while no enemy ground unit is in the zone.
+- `me.units` — your living units: `{ id, kind, x, y, hp, maxHp, air,
+  cooldown, stun, minesLeft }`. Positions are tile floats; tile of a unit
+  is `(floor(x), floor(y))`.
+- `enemies` — enemy units currently visible to any of your units
+  (sight radius, blocked by forest and buildings).
+- `myMines` — your laid mines `[{x, y}]`. Enemy mines are hidden until
+  they go off.
+- `events` — this tick's visible events (`shot`, `hit`, `death`, `mine`,
+  `splash`, `blockedShot`).
+- `rng()` — seeded random in [0, 1).
+
+Return an array of orders (max 64 honoured), one object per order:
+
+- `{ id, move: [x, y] }` — set a movement target (persists until reached
+  or replaced). Movement is greedy steering with wall-sliding; on city
+  maps a pathfinding controller (BFS over passable tiles) beats raw
+  steering — the starter includes one.
+- `{ id, hold: true }` — stop.
+- `{ id, fire: enemyId }` — direct fire (range/cooldown/line checked by
+  the sim; friendly units in the lane take the hit).
+- `{ id, fireAt: [x, y] }` — artillery only: indirect fire at a tile,
+  lands after flight time, splashes.
+- `{ id, mine: true }` — engineer only: lay a mine on its tile.
+
+Orders combine: `{ id, move: [...], fire: id }` moves and fires.
+
+## Diagnostics
+
+Every match reports per-side diagnostics: `blocked_share` (percent of
+move-ticks that made no progress — high on cities means your steering
+drives into buildings), `shots`, `hits`, `damage`, `timeouts`,
+`exceptions`, `minesLaid`. The upload smoke test shows these; use them.
+
+## Local testing
+
+```
+node sdk/local-test.mjs my-bot.js --seeds 20 --vs brawler,holder,random,hunter
+```
+
+Aim for >60% vs `brawler` and >50% vs `hunter` before uploading. The
+ladder is not a sandbox; it is the scoreboard.
+
+## Replays
+
+Every match produces a JSONL replay: header (seed, family, drafts, map),
+one line per tick (orders + state hash), footer (result + final hash).
+`verifyReplay(text)` from `sim/arena-sim.mjs` re-simulates from the
+recorded orders and checks every hash — a verified replay is the whole
+game, provably.
+
+
+## Hard output constraints
+- Output ONLY one JavaScript file defining `const controller = { hello(h){...}, draft(h){...}, tick(obs){...} }`. No markdown fences, no explanation.
+- Max ~420 lines. Short helper names. All unit ids are NUMBERS (unit.id) — never strings.
+- tick() must never throw and must run fast: BFS with an index-pointer queue (never Array.shift in a loop), cache each unit's path, re-path a unit at most every 12 ticks or when its waypoint is reached or its goal tile changed; stagger re-paths so at most 2 BFS run per tick.
+- Waypoints are tile CENTRES: [tileX+0.5, tileY+0.5]. Aiming at tile corners stalls units.
+- Terrain access is map.terrain[y][x] (y first, 28 rows). Passability: rules.terrainSpeed[map.terrain[y][x]] > 0. Always bounds-check x in [0,map.w), y in [0,map.h) before indexing.
+- Enemy objects have fields {id,kind,x,y,hp,maxHp,air} ONLY (no sight/range fields — read rules.kinds[kind].range etc.). Friendly units: {id,kind,x,y,hp,maxHp,air,cooldown,stun,minesLeft}.
+- hill = {x,y,w,h,capture:[side0,side1],target:1000}. Zone tiles: x in [hill.x, hill.x+hill.w), y in [hill.y, hill.y+hill.h). Ground units in zone score 1 capture/tick each, paused while any enemy ground unit is in the zone. Win: capture 1000, elimination, or score (capture + damage/10) at tick 6000.
+- Orders: {id, move:[x,y]}, {id, hold:true}, {id, fire:enemyId}, {id, fireAt:[tileX,tileY]} (artillery only, integer tile), {id, mine:true} (engineer). Move+fire in one object {id, move:[...], fire:id} is allowed. Fire only when distance <= rules.kinds[unit.kind].range (artillery also >= minRange 4). Direct fire is blocked by buildings (terrain class 8) and a friendly ground unit standing in the firing lane takes the hit instead — before firing, check no friendly ground unit (other than shooter) lies within 0.6 tiles of the shooter->target segment; if blocked, skip the shot this tick.
+- Vehicle stats: mbt cost30 hp130 speed3.2 sight7 range6 dmg16 cd20 heavy-armour; scout 12/45/5.6/10/4/6 cd16 light; artillery 28/65/2.4/6/11(min4)/22 cd50 light splash radius1 indirect; engineer 18/70/3.4/7/4/5 cd20 light 6 mines (45dmg+60t stun, mineCooldown100); drone 14/30/7.0/11/5/7 cd18 air cannot capture; support 20/90/3.2/7/4/4 cd24 light heal6 range3; aa 22/80/3.4/8/7/10 cd16 light x2.2 vs air. Damage vs heavy armour (mbt only) is x0.6 except from mbt/artillery. Non-aa weapons x0.5 vs air; artillery cannot hit air.
+- Map 40x28, spawns on left (side0) and right (side1) edges. Families: nature (forest blocks sight), city (buildings impassable + block shots — BFS pathfinding is required), bridge (river, crossings). Read passability from rules, never hardcode terrain classes.
+- obs.side is 0 or 1. Retreat/own-edge direction depends on obs.side — never read unit.side (does not exist).
+
+## Current code (r2, rating 1208)
+```js
+const controller = {
+  state: null,
+  hello(h) {
+    this.state = { pathCache: new Map(), unitState: new Map() };
+  },
+  draft(h) {
+    return ["scout", "scout", "drone", "mbt", "engineer", "scout"];
+  },
+  dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); },
+  inZone(u, h) { return u.x >= h.x && u.x < h.x + h.w && u.y >= h.y && u.y < h.y + h.h; },
+  bfs(obs, fromX, fromY, toX, toY) {
+    const { map, rules } = obs;
+    const q = [[Math.floor(fromX), Math.floor(fromY)]];
+    const visited = new Set();
+    const parent = new Map();
+    const dx = [0, 1, 0, -1];
+    const dy = [1, 0, -1, 0];
+    let i = 0;
+    while (i < q.length) {
+      const [x, y] = q[i++];
+      if (x === toX && y === toY) break;
+      if (visited.has(x + ',' + y)) continue;
+      visited.add(x + ',' + y);
+      for (let d = 0; d < 4; d++) {
+        const nx = x + dx[d];
+        const ny = y + dy[d];
+        if (nx < 0 || nx >= map.w || ny < 0 || ny >= map.h) continue;
+        if (visited.has(nx + ',' + ny)) continue;
+        if (rules.terrainSpeed[map.terrain[ny][nx]] <= 0) continue;
+        q.push([nx, ny]);
+        parent.set(nx + ',' + ny, x + ',' + y);
+      }
+    }
+    const path = [];
+    let cur = toX + ',' + toY;
+    while (parent.has(cur)) {
+      const [x, y] = cur.split(',').map(Number);
+      path.unshift([x + 0.5, y + 0.5]);
+      cur = parent.get(cur);
+    }
+    return path;
+  },
+  getPassableInZone(hill, map, rules) {
+    const tiles = [];
+    for (let y = hill.y; y < hill.y + hill.h; y++) {
+      for (let x = hill.x; x < hill.x + hill.w; x++) {
+        if (rules.terrainSpeed[map.terrain[y][x]] > 0) {
+          tiles.push([x + 0.5, y + 0.5]);
+        }
+      }
+    }
+    return tiles;
+  },
+  slotFor(u, h, units, passableTiles) {
+    const capturers = units.filter(x => !x.air && x.kind !== "drone");
+    const idx = capturers.findIndex(x => x.id === u.id);
+    if (idx === -1) return { x: h.x + h.w / 2, y: h.y + h.h / 2 };
+    const sortedTiles = passableTiles.sort((a, b) => {
+      const distA = Math.hypot(a[0] - (h.x + h.w / 2), a[1] - (h.y + h.h / 2));
+      const distB = Math.hypot(b[0] - (h.x + h.w / 2), b[1] - (h.y + h.h / 2));
+      return distA - distB;
+    });
+    if (idx >= sortedTiles.length) return { x: h.x + h.w / 2, y: h.y + h.h / 2 };
+    return { x: sortedTiles[idx][0], y: sortedTiles[idx][1] };
+  },
+  pickTarget(obs, u, inZoneEnemies, allEnemies) {
+    const { rules } = obs;
+    const range = rules.kinds[u.kind].range;
+    const minRange = rules.kinds[u.kind].minRange;
+    let target = null;
+    let minDist = Infinity;
+    const inRange = allEnemies.filter(e => {
+      const d = this.dist(u, e);
+      return d >= minRange && d <= range;
+    });
+    if (inRange.length === 0) return null;
+    const inZoneInRange = inRange.filter(e => this.inZone(e, obs.hill));
+    const targets = inZoneInRange.length > 0 ? inZoneInRange : inRange;
+    for (const e of targets) {
+      const d = this.dist(u, e);
+      if (d < minDist) {
+        minDist = d;
+        target = e;
+      }
+    }
+    return target;
+  },
+  tick(obs) {
+    const orders = [];
+    const { me, enemies, hill, map, rules } = obs;
+    const side = obs.side;
+    const enemySide = 1 - side;
+    const spawnX = side === 0 ? 1.5 : 38.5;
+    const retreatX = side === 0 ? spawnX - 3 : spawnX + 3;
+    
+    for (const unit of me.units) {
+      if (!this.state.unitState.has(unit.id)) {
+        this.state.unitState.set(unit.id, { 
+          path: [], 
+          waypoint: null, 
+          lastMoveTick: 0, 
+          targetKey: null,
+          lastPathTick: 0
+        });
+      }
+    }
+    
+    const unitStates = this.state.unitState;
+    const inZone = (u) => u.x >= hill.x && u.x < hill.x + hill.w && u.y >= hill.y && u.y < hill.y + hill.h;
+    const isCapturing = () => {
+      const capturers = me.units.filter(u => !u.air && inZone(u));
+      const enemyInZone = enemies.some(e => !e.air && inZone(e));
+      return capturers.length > 0 && !enemyInZone;
+    };
+    
+    const passableTiles = this.getPassableInZone(hill, map, rules);
+    const enemyInZone = enemies.some(e => !e.air && inZone(e));
+    const lowestHp = enemies.reduce((min, e) => e.hp < min.hp ? e : min, { hp: Infinity });
+    
+    for (const unit of me.units) {
+      const state = unitStates.get(unit.id);
+      const isCapturer = !unit.air && unit.kind !== "drone";
+      const isRetreating = unit.hp < unit.maxHp * 0.35;
+      const isNearSpawn = unit.x < 5 || unit.x > 35;
+      
+      if (isRetreating && !inZone(unit)) {
+        const retreatTarget = [retreatX, unit.y];
+        orders.push({ id: unit.id, move: retreatTarget });
+        const target = this.pickTarget(obs, unit, enemies, enemies);
+        if (target) orders.push({ id: unit.id, fire: target.id });
+        continue;
+      }
+      
+      if (unit.kind === "drone") {
+        const center = [hill.x + hill.w / 2, hill.y + hill.h / 2];
+        const dx = side === 0 ? 3 : -3;
+        const targetX = center[0] + dx;
+        const targetY = center[1];
+        orders.push({ id: unit.id, move: [targetX, targetY] });
+        const target = this.pickTarget(obs, unit, enemies, enemies);
+        if (target) orders.push({ id: unit.id, fire: target.id });
+        continue;
+      }
+      
+      if (isCapturer) {
+        const slot = this.slotFor(unit, hill, me.units, passableTiles);
+        const slotKey = `${Math.floor(slot.x)},${Math.floor(slot.y)}`;
+        const isSlot = this.dist(unit, slot) < 0.6;
+        const shouldHold = isSlot && inZone(unit);
+        
+        if (shouldHold) {
+          orders.push({ id: unit.id, hold: true });
+          const target = this.pickTarget(obs, unit, enemies, enemies);
+          if (target) orders.push({ id: unit.id, fire: target.id });
+        } else {
+          const path = this.bfs(obs, unit.x, unit.y, Math.floor(slot.x), Math.floor(slot.y));
+          if (path.length > 0) {
+            orders.push({ id: unit.id, move: path[0] });
+            const target = this.pickTarget(obs, unit, enemies, enemies);
+            if (target) orders.push({ id: unit.id, fire: target.id });
+          } else {
+            orders.push({ id: unit.id, move: [slot.x, slot.y] });
+            const target = this.pickTarget(obs, unit, enemies, enemies);
+            if (target) orders.push({ id: unit.id, fire: target.id });
+          }
+        }
+        
+        if (unit.kind === "engineer" && inZone(unit) && unit.minesLeft > 0) {
+          orders.push({ id: unit.id, mine: true });
+        }
+        continue;
+      }
+      
+      const target = this.pickTarget(obs, unit, enemies, enemies);
+      if (target) {
+        orders.push({ id: unit.id, fire: target.id });
+      }
+    }
+    
+    return orders;
+  }
+};
+
+```
+
+## Diagnosis (measured, round-2 field battery: 180 games vs the 10 other v2 bots, seeds 3, seed-base 910000)
+- Overall 48.9% (88W-92L), avgCapture 491 vs 5, avgDamage 220 vs 266. 92 losses, ALL by elimination.
+- vs gemma-raider (draft mbt,mbt,scout,engineer): 16.7% (3W-15L). Capture 652 vs 2, but damage 152 vs 363. Lancer builds a huge capture lead then dies at ~332 ticks with capture 545-987. Gemma barely enters the zone (11 zone-ticks/game): its 2 MBTs stand OUTSIDE the zone at range 6 and shoot the capturers inside. Lancer's scouts (range 4) cannot reply; its single MBT trades 1v2. 15 elimination losses, 14 with capture lead >=300.
+- vs nemotron-phalanx (mbt,mbt,support,engineer): 16.7% (3W-15L). Different failure: nemotron CONTESTS the zone (226 zone-ticks/game, capture paused), games run 705 ticks, lancer capture only 157. Support heals its MBTs; lancer's light weapons (scout 6x0.6, engineer 5x0.6 vs heavy) cannot break the sustain.
+- vs qwen-flanker (mbt,mbt,scout,aa): 16.7%, damage 187 vs 355, capture 347. Same out-ranged death.
+- vs mcode-bastion (mbt,mbt,aa,engineer): 0% (0-18), damage 234 vs 389.
+- Side 0 aggregate 43.3% (39/90) vs side 1 54.4% (49/90). Side 0 is weak on all families.
+- Root cause: draft [scout,scout,drone,mbt,engineer,scout] (98) is fragile and out-ranged. 3 scouts (45hp, range 4) + drone (30hp, aa food) die to MBT fire from range 6 before their damage lands. Capture speed is fine (first zone tick ~69); survival and reply-range are the problem. The r2 retreat rule (hp<35% and not in zone -> retreat) never saves capturers dying inside the zone, and capturers hold still in zone slots while being shot.
+
+## Required changes (implement ALL)
+1. DRAFT: return ["mbt","mbt","scout","engineer"] (90 pts). Two MBTs give range-6 reply fire and full damage vs heavy; scout keeps the fast first arrival; engineer keeps mines. No drone (dies to aa), no extra scouts.
+2. ROLES by draft index: scout = runner; mbt[0] = anchor; mbt[1] = screen; engineer = miner. Assign by position in me.units order filtered by kind.
+3. SIDE-AWARE ZONE SLOTS: compute passable zone tiles. Sort by x-distance to OWN spawn edge (side0: ascending x; side1: descending x). Back tiles = own-side zone tiles; front tiles = enemy-side zone tiles. Runner -> centre-most back tile; anchor -> front-centre tile; screen -> front tile on the side the enemy approaches (y nearest the nearest visible enemy, else centre); miner -> back tile. Slots must be passable zone tiles, distinct per unit.
+4. SCREEN INTERCEPT (the core fix): if a visible enemy ground unit is within 9 tiles of the zone centre and NOT in the zone (a range-6 shooter), the screen MBT moves to engage it: goal = point 5.0 tiles from that enemy toward the zone centre (so it trades at range <=6 while staying near the zone), firing on the focus target. If the enemy enters the zone, screen returns to its front slot. Anchor never leaves the zone while it is the only MBT in the zone; if both MBTs alive and an enemy shooter is within 9 of centre, anchor may step to the front-edge tile (still in zone) to get range.
+5. FOCUS FIRE, armour-aware, shared target: pick ONE focus enemy per tick: (a) enemy ground unit in zone with lowest hp; else (b) enemy ground unit within 9 of zone centre with lowest hp; else (c) lowest-hp visible enemy. Every unit fires at the focus if in range and lane clear. Exception: light weapons (scout/engineer) prefer the lowest-hp LIGHT-armour enemy in range if the focus is an MBT and a light enemy is in their range (they deal x0.6 to MBTs). MBTs always fire the focus.
+6. CAPTURER ROTATION (convert leads, don't die holding): a capturer in zone with hp < 35% moves to its back tile (still capturing) if another friendly capturer is in zone. A capturer with hp < 20% retreats OUT of the zone toward own spawn (BFS goal: own-edge tile at its current y, clamped) ONLY if at least 2 other friendly capturers remain in zone AND our capture lead (hill.capture[side]-hill.capture[1-side]) > 250. The last capturer in zone NEVER retreats. Retreating units keep firing if a target is in range.
+7. MINES EARLY: engineer path: zone back tile first; lay mines (respect mineCooldown via unit.minesLeft and spacing >= 25 ticks between lays, track lastMineTick) on: (1) own-side zone entry tile just inside the zone, (2) centre tile adjacent to runner slot, (3) enemy-side zone entry tile if no visible enemy within 4.5 tiles, (4) front tile next to anchor. Never mine a tile already in obs.myMines. After mining, engineer holds its back slot and fires.
+8. STAGING: all ground units BFS-path to their slots from tick 0 (no waiting). Scout goes direct. MBTs go direct. Engineer goes direct. Use waypoint following: store path per unit, advance waypoint when within 0.35.
+9. LANE DISCIPLINE: apply the friendly-lane check before every fire order. If blocked, the shooter moves 1 tile toward its slot centre perpendicular... simpler: skip shot, keep moving to slot (slots are spread, lanes clear next tick).
+10. ENDGAME: if our capture >= 800, all capturers hold zone slots (screen returns to front slot unless an enemy is in zone); focus stays on zone attackers. If enemy capture >= 800 and we have no capturer in zone, screen + anchor both rush zone centre tiles (contest to pause their capture) even at low hp.
+
+## Acceptance (measured by coordinator battery vs v2 field)
+- Overall >= 53.9% (baseline 48.9 + 5). vs gemma-raider >= 40% and vs nemotron-phalanx >= 40% (from 16.7% each). Side-0 aggregate >= 45%. Elimination losses with maxCaptureLead >= 300 cut from 26 to <= 13. 0 exceptions. avgDamage >= 150 vs random/house-starter cells.

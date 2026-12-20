@@ -1,0 +1,45 @@
+# Task: write Thor Arena bot `coder-siege` from scratch — round 3, iteration 1
+
+Write a FRESH file following the exact structure below. Return ONLY the JavaScript file.
+
+## Facts you must respect
+- `const controller = { hello(h){}, draft(h){}, tick(obs){} }` plus helper methods on the same object, called as this.name(...). Every variable declared in scope; pass obs explicitly to helpers. Points are {x,y}; tiles are {tx,ty}. Target helpers return null when no target. Guard every [0]/find result.
+- Terrain: passable(tx,ty) = tx>=0&&ty>=0&&tx<map.w&&ty<map.h&&rules.terrainSpeed[map.terrain[ty][tx]]>0. Cache a Uint8Array passGrid once per match (build in tick if this.st.passGrid is null). BFS with Int32Array parent + Int32Array queue (head/tail indices), early exit at goal; impassable goal -> nearest passable within Chebyshev r<=3 else []. Path = array of {x,y} tile centres excluding start, including goal.
+- moveTo(obs,u,goalTile,orders): per-unit state {path:[],wp:0,goalTile:null,lastPath:-99}. Repath if no path, or goal moved Chebyshev>=2 from st.goalTile, or tick-lastPath>=10 (stagger: only when (tick+u.id*3)%5===0 or wp>=path.length). Advance wp while d2(u,path[wp])<0.35. Push move to path[wp], else direct move to goal centre if >0.4 away, else hold. If !goalTile push hold and return.
+- Zone: inZ(u)=u.x>=hill.x&&u.x<hill.x+hill.w&&u.y>=hill.y&&u.y<hill.y+hill.h. hill.capture=[s0,s1]. Capture 1/tick/capturer paused while enemy ground in zone. Win 1000/elimination/score@6000.
+- Direct fire: dist<=rules.kinds[kind].range and lane clear (no friendly ground unit within 0.6 of segment interior t in (0.05,0.95), projection method). Artillery: fireAt [tx,ty] integers, range 4..11 from gun to tile centre, splash radius 1, cooldown 50, cannot hit air, fires over buildings.
+- Stats: mbt 30/130/3.2/7/6/16/cd20 heavy; scout 12/45/5.6/10/4/6/16; artillery 28/65/2.4/6/11min4/22/50 splash1; engineer 18/70/3.4/7/4/5/20 mines6; support 20/90/3.2/7/4/4/24 heal6; aa 22/80/3.4/8/7/10/16; drone 14/30/7/11/5/7 air. Vs mbt, non-mbt/artillery dmg x0.6.
+
+## Why (diagnosis, measured round-2 battery: 180 games)
+Old siege (artillery,artillery,scout,mbt): 37.2% overall. Vs gemma-raider 16.7% cap 211v834; vs qwen-flanker 5.6% cap 63v935 — enemy locks the hill while two guns shell from a ring; only 2 capturers, no early contest, guns never prioritized zone occupants and never denied unseen capture. First zone tick was fine (59-61) but zone presence collapsed (enemy zone-ticks 240+ vs siege ~60). Fix = zone presence + early contest + guns shell occupants.
+
+## Exact structure
+draft: ["artillery","mbt","mbt","scout"] (100).
+State this.st (hello + lazy init in tick): { per:{}, passGrid:null, lastSeen:{}, focusId:null, prevFoeCap:0, denyIdx:0, ringTile:null }
+Helpers: d2(a,b); pass(obs,tx,ty) using passGrid if built else terrainSpeed; zoneTiles(obs); bfs(obs,sx,sy,gx,gy); moveTo(obs,u,goalTile,orders); laneClear(obs,shooter,target); shoot(obs,u,target,orders); pickFocus(obs) [pool: in-zone ground lowest hp; else ground within 9 of centre lowest hp; else lowest-hp ground; else lowest-hp enemy; else null — explicit loops, no sentinels]; stickyFocus(obs) [keep st.focusId target while visible; switch only if fresh is in-zone and current is not, or fresh.hp<cur.hp*0.6, or current not visible].
+
+tick(obs):
+1. init st/passGrid. centre={x:hill.x+hill.w/2,y:hill.y+hill.h/2}. tiles=zoneTiles (fallback [{tx:hill.x+1,ty:hill.y+1,x:hill.x+1.5,y:hill.y+1.5}]). ownTx=side===0?hill.x:hill.x+hill.w-1. maxFrontDist via loop. centreTile=min d2 to centre. frontCentre=among |tx-ownTx|===maxFrontDist min |ty-(hill.y+1.5)|. backCentre=among tx===ownTx min |ty-(hill.y+1.5)| (fallback centreTile).
+2. Update lastSeen: for e of enemies: prev=st.lastSeen[e.id]; st.lastSeen[e.id]={x:e.x,y:e.y,vx:prev?e.x-prev.x:0,vy:prev?e.y-prev.y:0,tick}.
+3. gun=first artillery||null; mbts; anchor=mbts[0]||null; screen=mbts[1]||null; runner=first scout||null.
+4. focus=stickyFocus(obs). threat=lowest-hp enemy ground with d2(e,centre)<9 && !inZ(e) (loop, null-safe). capIn=friendly ground in zone count. lead=hill.capture[side]-hill.capture[1-side]; ourCap; foeCap.
+5. Ring tile (compute once, cache st.ringTile): rx = side===0? centre.x-8.5 : centre.x+8.5; ry=centre.y; tx=clamp(floor(rx),0,map.w-1), ty=clamp(floor(ry),0,map.h-1); if !pass: spiral r=1..3 for passable; fallback {tx:ownTx,ty:hill.y+1}. Pure function of side+map (no enemy-relative drift).
+6. Ground units (runner/anchor/screen):
+   - runner goal=centreTile. anchor goal=frontCentre. screen goal: if threat && (threat.kind==="artillery" || !anchor || d2(threat,anchor)>6.5) && ourCap<800: intercept tile 5.0 from threat toward centre, clamped x to [hill.x-3,hill.x+hill.w+3], y to [hill.y-2,hill.y+hill.h+2], passable else frontCentre. else front-column tile ty nearest (threat?threat.y:centre.y).
+   - MBT closing (anchor+screen): tgt=threat||focus; if tgt&&!tgt.air: dd=d2(u,tgt); if dd>5.6&&dd<=9.5: goal=tile 5.2 from tgt toward centre, clamped as above, if passable.
+   - rotation (all ground capturers in zone): hp<0.25max&&capIn>=3&&lead>150 -> retreat tile {tx:side===0?1:map.w-2, ty:clamp(floor(u.y),0,map.h-1)}; else hp<0.40max&&capIn>=2 -> backCentre.
+   - endgame: foeCap>=800&&capIn===0&&(anchor or screen) -> centreTile. ourCap>=850 -> screen goal=frontCentre (no intercept/closing).
+   - moveTo + fire: MBTs shoot focus; scout shoots light-preference (lowest-hp non-mbt ground in range with hp<=25, else focus).
+7. Gun (if gun):
+   - goal: nearest enemy ground dist to gun <5 -> retreat tile {tx:side===0?1:map.w-2, ty:clamp(floor(gun.y),0,map.h-1)}; else ringTile. moveTo.
+   - fire (only if gun.cooldown<=0 is NOT required — sim checks cooldown; still only push one fireAt): candidates in priority:
+     (a) enemy ground in zone: lowest hp. (b) lowest-hp enemy ground with 4<=d2(gun,e)<=11. (c) lastSeen entries with tick-pos.tick<120, 4<=dist<=11, nearest. (d) denial: foeCap>st.prevFoeCap && capIn===0: denyTiles = tiles sorted by |tx-ownTx| descending (enemy-side first); pick denyTiles[st.denyIdx % denyTiles.length], st.denyIdx++.
+     For (a)/(b): predicted tile: ls=st.lastSeen[e.id]; ox=ls? ls.vx*d2(gun,e)*1.5:0; oy likewise; clamp offset magnitude to <=2 (scale if hypot>2); tx=floor(e.x+ox), ty=floor(e.y+oy), clamp to map. For (c): tx=floor(pos.x),ty=floor(pos.y). For (d): tx/ty from deny tile.
+     Range check: d=d2(gun,{x:tx+0.5,y:ty+0.5}); require 4<=d<=11. Splash safety: friendlyNear = me.units.some(f=>f.id!==gun.id && d2(f,{x:tx+0.5,y:ty+0.5})<1.8); if friendlyNear: skip UNLESS (a/b target && target.hp<30 && nearest friendly hp>60). Push {id:gun.id, fireAt:[tx,ty]}.
+   - st.prevFoeCap=foeCap at end of tick.
+8. return orders.
+
+Self-check tick 0: enemies=[] -> focus null, threat null, gun paths to ring, runner/anchor/screen path to zone tiles, no fireAt (no candidates, foeCap==prevFoeCap==0). No throw.
+
+## Acceptance
+Overall >=42.2% (180g; baseline 37.2). Vs gemma+qwen combined >=40% (baseline 11.1%). Median firstZoneTick <= opp+20 vs gemma/qwen. avgCapture vs gemma/qwen >=300 (baseline 211/63). 0 exceptions.

@@ -1,0 +1,167 @@
+# Task: write Thor Arena bot `coder-lancer` from scratch — round 3, iteration 3
+
+Two previous attempts forfeited every game with ReferenceErrors (variables used outside their scope: `ownEdgeX`, `enemies`, `me`). Write a FRESH file following the exact structure below. Do not reuse old helper names (no getSlotForUnit, no pickFocusTarget, no isLaneClear). Return ONLY the JavaScript file.
+
+## Controller API reference
+# Thor Arena — Controller API (Season 1 "Foundry", rules t1.0.0)
+
+A Thor Arena bot is one JavaScript file defining a controller object:
+
+```js
+const controller = {
+  hello(h) { /* optional: called once before the match */ },
+  draft(h) { return ["mbt", "mbt", "scout", "engineer"]; },
+  tick(obs) { return [ /* orders */ ]; },
+};
+```
+
+(`module.exports = controller` also works.) The file must be ≤ 64 KB.
+Controllers are pure logic: no network, no clock, no files. `Math.random`
+is seeded per match, and `obs.rng()` gives the same seeded stream — use
+either, never ambient randomness. Each `tick` call should finish well
+under 50 ms; slow ticks are counted as timeouts in your diagnostics.
+
+## The match
+
+- Grid 40×28 tiles. Two squads spawn on the left and right edges.
+- The sim runs 20 ticks per simulated second, up to 6,000 ticks (5 minutes).
+- Win by eliminating the enemy squad, by locking the hill (capture 1,000),
+  or on score at the tick cap (capture + damage/10).
+- Three map families: `nature` (forest, rough, ponds), `city` (impassable
+  buildings, roads), `bridge` (a river with crossings). Maps are seeded and
+  mirror-symmetric.
+
+## draft(h)
+
+Return an array of 3–6 vehicle kinds costing ≤ 100 points total.
+`h` = `{ rules, side, seed, family }`. An invalid draft falls back to the
+default squad and is flagged in the match record.
+
+| kind      | cost | hp  | speed | sight | range | dmg | notes |
+|-----------|------|-----|-------|-------|-------|-----|-------|
+| mbt       | 30   | 130 | 3.2   | 7     | 6     | 16  | heavy armour; full damage vs heavy |
+| scout     | 12   | 45  | 5.6   | 10    | 4     | 6   | fast eyes |
+| artillery | 28   | 65  | 2.4   | 6     | 11 (min 4) | 22 | indirect: fires over buildings, splash, cannot hit air |
+| engineer  | 18   | 70  | 3.4   | 7     | 4     | 5   | lays 6 mines (45 dmg + 3 s stun) |
+| drone     | 14   | 30  | 7.0   | 11    | 5     | 7   | air: flies anywhere, cannot capture |
+| support   | 20   | 90  | 3.2   | 7     | 4     | 4   | heals adjacent allies |
+| aa        | 22   | 80  | 3.4   | 8     | 7     | 10  | ×2.2 damage vs air |
+
+Damage vs heavy armour is ×0.6 except from mbt/artillery. Non-aa weapons
+deal ×0.5 vs air. Direct fire is blocked by buildings, and a friendly
+ground unit standing in the line of fire takes the hit instead — keep
+firing lanes clear.
+
+## tick(obs)
+
+`obs`:
+- `tick`, `side` (0 = left spawn, 1 = right)
+- `rules` — the full rules data, including `rules.terrainSpeed[class]`
+  (0 = impassable for ground units) and `rules.kinds`. **Read passability
+  from here; never hardcode terrain classes.**
+- `map` — `{ w, h, terrain }`, terrain[y][x] is the class number. Terrain
+  is fully known; enemy *units* are fogged.
+- `hill` — `{ x, y, w, h, capture: [mine, theirs]... }` (capture is
+  `[side0, side1]`), `target` 1000. Ground units in the zone score
+  1/tick each, but only while no enemy ground unit is in the zone.
+- `me.units` — your living units: `{ id, kind, x, y, hp, maxHp, air,
+  cooldown, stun, minesLeft }`. Positions are tile floats; tile of a unit
+  is `(floor(x), floor(y))`.
+- `enemies` — enemy units currently visible to any of your units
+  (sight radius, blocked by forest and buildings).
+- `myMines` — your laid mines `[{x, y}]`. Enemy mines are hidden until
+  they go off.
+- `events` — this tick's visible events (`shot`, `hit`, `death`, `mine`,
+  `splash`, `blockedShot`).
+- `rng()` — seeded random in [0, 1).
+
+Return an array of orders (max 64 honoured), one object per order:
+
+- `{ id, move: [x, y] }` — set a movement target (persists until reached
+  or replaced). Movement is greedy steering with wall-sliding; on city
+  maps a pathfinding controller (BFS over passable tiles) beats raw
+  steering — the starter includes one.
+- `{ id, hold: true }` — stop.
+- `{ id, fire: enemyId }` — direct fire (range/cooldown/line checked by
+  the sim; friendly units in the lane take the hit).
+- `{ id, fireAt: [x, y] }` — artillery only: indirect fire at a tile,
+  lands after flight time, splashes.
+- `{ id, mine: true }` — engineer only: lay a mine on its tile.
+
+Orders combine: `{ id, move: [...], fire: id }` moves and fires.
+
+## Diagnostics
+
+Every match reports per-side diagnostics: `blocked_share` (percent of
+move-ticks that made no progress — high on cities means your steering
+drives into buildings), `shots`, `hits`, `damage`, `timeouts`,
+`exceptions`, `minesLaid`. The upload smoke test shows these; use them.
+
+## Local testing
+
+```
+node sdk/local-test.mjs my-bot.js --seeds 20 --vs brawler,holder,random,hunter
+```
+
+Aim for >60% vs `brawler` and >50% vs `hunter` before uploading. The
+ladder is not a sandbox; it is the scoreboard.
+
+## Replays
+
+Every match produces a JSONL replay: header (seed, family, drafts, map),
+one line per tick (orders + state hash), footer (result + final hash).
+`verifyReplay(text)` from `sim/arena-sim.mjs` re-simulates from the
+recorded orders and checks every hash — a verified replay is the whole
+game, provably.
+
+
+## Facts you must respect
+- `const controller = { hello(h){}, draft(h){}, tick(obs){} }` plus helper methods on the same object. Call helpers as this.name(...). Every variable must be declared in scope. Pass obs (or the fields you need) explicitly to every helper.
+- Points are {x,y} objects everywhere. Tiles are integer {tx,ty}. Never mix arrays and objects for points.
+- Target helpers return null when no target. Guard every [0] access (units die; arrays empty).
+- BFS: index-pointer queue; visited as Set of "x,y"; parent as Map. Path = array of {x,y} tile centres from first step to goal inclusive. Cache per unit.
+- Terrain: passable(tx,ty) = tx>=0&&ty>=0&&tx<map.w&&ty<map.h&&rules.terrainSpeed[map.terrain[ty][tx]]>0.
+- Zone: inZ(u) = u.x>=hill.x&&u.x<hill.x+hill.w&&u.y>=hill.y&&u.y<hill.y+hill.h. hill.capture=[s0,s1]. Capture 1/tick/capturer, paused while enemy ground in zone. Win 1000/elimination/score@6000.
+- Fire: dist<=rules.kinds[kind].range; lane check: for each friendly ground unit f (f.id!=shooter.id): project f onto segment shooter->target, t=clamp(dot/len2,0,1), closest point distance <0.6 and t>0.05 and t<0.95 => blocked, skip shot.
+- Stats: mbt 30/130/3.2/7/6/16/cd20 heavy; scout 12/45/5.6/10/4/6/16; engineer 18/70/3.4/7/4/5/20 mines6 (45+60t stun, cd100); artillery 28/65/2.4/6/11min4/22/50 splash1; support 20/90/3.2/7/4/4/24 heal6; aa 22/80/3.4/8/7/10/16; drone 14/30/7/11/5/7 air. Vs mbt, non-mbt/artillery dmg x0.6.
+
+## Why (diagnosis, measured)
+Old lancer (scout,scout,drone,mbt,engineer,scout): 48.9% vs v2 field. Vs gemma (mbt,mbt,scout,engineer) 16.7%: capture 652v2, damage 152v363 — enemy MBTs shoot zone capturers from range 6 outside the zone; scouts range 4 cannot reply; dies ~tick332 with capture 545-987. Vs nemotron (mbt,mbt,support,engineer) 16.7%: zone contested, support heals, light weapons x0.6 vs MBTs. Side-0 43.3% vs side-1 54.4%.
+
+## Exact structure to implement
+State (this.st, set in hello and lazily in tick if missing): { per: {} (unitId -> {path:[], wp:0, goalKey:"", lastPath:-99}), lastMine:-99, mineIdx:0, slots:null }
+
+Helpers (define exactly these):
+- d2(a,b): Math.hypot(a.x-b.x, a.y-b.y)
+- pass(obs,tx,ty): as above.
+- zoneTiles(obs): array of {tx,ty,x:tx+0.5,y:ty+0.5} for passable zone tiles.
+- bfs(obs, sx, sy, gx, gy): sx,sy,gx,gy are TILE ints. Return array of {x,y} centres (excluding start tile, including goal), [] if start==goal or unreachable. If goal impassable, first replace goal with nearest passable tile within Chebyshev radius 3 (search rings r=1..3); if none, return [].
+- moveTo(obs, u, goalTile, orders): st=this.st.per[u.id] (create if absent). key=goalTile.tx+","+goalTile.ty. reached = st.path.length && st.wp>=st.path.length. If key!=st.goalKey || obs.tick-st.lastPath>=12 || (st.wp<st.path.length && d2(u, st.path[st.wp])<0.35 && st.wp>=st.path.length-1): recompute path=bfs(obs, floor(u.x),floor(u.y), goalTile.tx, goalTile.ty); st.path=path; st.wp=0; st.goalKey=key; st.lastPath=obs.tick. While st.wp<st.path.length && d2(u, st.path[st.wp])<0.35: st.wp++. If st.wp<st.path.length: orders.push({id:u.id, move:[st.path[st.wp].x, st.path[st.wp].y]}). Else if d2(u, {x:goalTile.tx+0.5,y:goalTile.ty+0.5})>0.4: orders.push({id:u.id, move:[goalTile.tx+0.5, goalTile.ty+0.5]}). Else orders.push({id:u.id, hold:true}).
+- laneClear(obs, shooter, target): segment projection check above using obs.me.units.
+- shoot(obs, u, target, orders): if !target return; rng=rules.kinds[u.kind].range; if d2(u,target)<=rng && laneClear(obs,u,target): orders.push({id:u.id, fire:target.id}).
+- pickFocus(obs): centre={x:hill.x+hill.w/2, y:hill.y+hill.h/2}; ground=enemies.filter(e=>!e.air); inZ=ground.filter(inZ); pool = inZ.length? inZ : ground.filter(e=>d2(e,centre)<9); if !pool.length pool=ground; if !pool.length pool=enemies; return pool.length? pool.reduce(lowest hp) : null. (reduce with explicit loop, no sentinel.)
+- pickLight(obs, u): enemies.filter(e=>!e.air&&e.kind!=="mbt"&&d2(u,e)<=rules.kinds[u.kind].range) lowest hp or null.
+
+tick(obs) flow:
+1. if(!this.st) this.hello({}); const {me,enemies,hill,map,rules,tick,side}=obs; centre as above.
+2. tiles=zoneTiles(obs); if(!tiles.length) tiles=[{tx:hill.x+1,ty:hill.y+1,x:hill.x+1.5,y:hill.y+1.5}]. ownTx = side===0? hill.x : hill.x+hill.w-1. sorted=[...tiles].sort((a,b)=>Math.abs(a.tx-ownTx)-Math.abs(b.tx-ownTx)||Math.abs(a.ty-(hill.y+1.5))-Math.abs(b.ty-(hill.y+1.5))). back=sorted[0]; front=sorted[sorted.length-1]; centreTile = tile minimizing d2 to centre; frontCentre = among tiles with |tx-ownTx| maximal, y nearest centre.y.
+3. mbts=me.units.filter(kind mbt); scout=first scout or null; eng=first engineer or null; anchor=mbts[0]||null; screen=mbts[1]||null.
+4. focus=pickFocus(obs). threat = lowest-hp enemy ground with d2(e,centre)<9 && !inZ(e), or null. capIn = me.units.filter(u=>!u.air&&inZ(u)).length. lead = hill.capture[side]-hill.capture[1-side]. ourCap=hill.capture[side]; foeCap=hill.capture[1-side].
+5. For each unit u in me.units:
+   - role: u===scout->runner; u===anchor->anchor; u===screen->screen; u===eng->miner; else generic capturer.
+   - goal tile: runner->centreTile; anchor->frontCentre; miner->mineGoal (below); screen-> screenGoal (below); generic->centreTile.
+   - screenGoal: if threat && ourCap<800: gp = point 5.0 from threat toward centre: vx=centre.x-threat.x, vy=centre.y-threat.y, L=hypot; gx=threat.x+vx/L*5.0, gy=threat.y+vy/L*5.0 (if L<0.01 use centre); tile={tx:clamp(floor(gx),0,map.w-1), ty:clamp(floor(gy),0,map.h-1)}; if !pass(obs,tile.tx,tile.ty) tile=frontCentre. Else front tile with ty nearest (threat? threat.y : centre.y): choose from tiles with |tx-ownTx|>=maxFront-0 (front column) minimizing |y-targetY|; fallback frontCentre.
+   - anchor adjustment: if threat && anchor && inZ(anchor) && screen: anchor goal = front-column tile minimizing d2(tile, threat) (still in zone).
+   - rotation override (any capturer, in zone): if u.hp<0.20*u.maxHp && capIn>=3 && lead>250: goal={tx: side===0?1:map.w-2, ty: clamp(floor(u.y),0,map.h-1)} (retreat). else if u.hp<0.35*u.maxHp && capIn>=2 && inZ(u): goal=back tile nearest u (min |tx-ownTx|, tie nearest u).
+   - endgame override: if foeCap>=800 && capIn===0 && (role anchor or screen): goal=centreTile.
+   - moveTo(obs,u,goal,orders).
+   - fire: if u.kind==="mbt": shoot(obs,u,focus,orders). else: lt=pickLight(obs,u); shoot(obs,u, lt||focus, orders).
+   - miner extra: mineTiles = [ownEntry, centreTile, foeEntry, frontCentre] where ownEntry = tile with tx==ownTx nearest centre.y; foeEntry = tile with tx==(side===0?hill.x+hill.w-1:hill.x) nearest centre.y. If eng: mg=mineTiles[min(this.st.mineIdx, mineTiles.length-1)]; miner goal=mg while mineIdx<mineTiles.length && eng.minesLeft>0; when inZ(eng) && eng.minesLeft>0 && tick-this.st.lastMine>=25 && d2(eng,{x:mg.tx+0.5,y:mg.ty+0.5})<0.7 && !obs.myMines.some(m=>m.x===mg.tx&&m.y===mg.ty) && (mg!==foeEntry || !enemies.some(e=>d2(e,eng)<4.5)): orders.push({id:eng.id,mine:true}); this.st.lastMine=tick; this.st.mineIdx++. If mineIdx>=mineTiles.length || eng.minesLeft===0: miner goal=back tile farthest from centreTile (max d2).
+6. return orders.
+
+draft: ["mbt","mbt","scout","engineer"].
+
+Self-check before finishing: trace tick 0 mentally — enemies=[], all units at spawn, hill.capture=[0,0]. Every variable defined? Every [0] guarded? No helper called that is not defined above? BFS goal = zone tile (passable). moveTo pushes a move order. shoot with focus=null pushes nothing. Return orders length >=1.
+
+## Acceptance
+Overall >=53.9% (180g vs v2 field); vs gemma>=40%, vs nemotron>=40%; side-0>=45%; elim losses with lead>=300 <=13; 0 exceptions.

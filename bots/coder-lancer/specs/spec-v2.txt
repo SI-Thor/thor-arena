@@ -1,0 +1,399 @@
+# Task: fix Thor Arena bot `coder-lancer` — round 3, iteration 2
+
+Your iteration-1 file forfeited 90/90 battery games (50 exceptions each, 0 damage, 0 capture). Rewrite it completely and correctly. Return ONLY the JavaScript file.
+
+## Controller API reference
+# Thor Arena — Controller API (Season 1 "Foundry", rules t1.0.0)
+
+A Thor Arena bot is one JavaScript file defining a controller object:
+
+```js
+const controller = {
+  hello(h) { /* optional: called once before the match */ },
+  draft(h) { return ["mbt", "mbt", "scout", "engineer"]; },
+  tick(obs) { return [ /* orders */ ]; },
+};
+```
+
+(`module.exports = controller` also works.) The file must be ≤ 64 KB.
+Controllers are pure logic: no network, no clock, no files. `Math.random`
+is seeded per match, and `obs.rng()` gives the same seeded stream — use
+either, never ambient randomness. Each `tick` call should finish well
+under 50 ms; slow ticks are counted as timeouts in your diagnostics.
+
+## The match
+
+- Grid 40×28 tiles. Two squads spawn on the left and right edges.
+- The sim runs 20 ticks per simulated second, up to 6,000 ticks (5 minutes).
+- Win by eliminating the enemy squad, by locking the hill (capture 1,000),
+  or on score at the tick cap (capture + damage/10).
+- Three map families: `nature` (forest, rough, ponds), `city` (impassable
+  buildings, roads), `bridge` (a river with crossings). Maps are seeded and
+  mirror-symmetric.
+
+## draft(h)
+
+Return an array of 3–6 vehicle kinds costing ≤ 100 points total.
+`h` = `{ rules, side, seed, family }`. An invalid draft falls back to the
+default squad and is flagged in the match record.
+
+| kind      | cost | hp  | speed | sight | range | dmg | notes |
+|-----------|------|-----|-------|-------|-------|-----|-------|
+| mbt       | 30   | 130 | 3.2   | 7     | 6     | 16  | heavy armour; full damage vs heavy |
+| scout     | 12   | 45  | 5.6   | 10    | 4     | 6   | fast eyes |
+| artillery | 28   | 65  | 2.4   | 6     | 11 (min 4) | 22 | indirect: fires over buildings, splash, cannot hit air |
+| engineer  | 18   | 70  | 3.4   | 7     | 4     | 5   | lays 6 mines (45 dmg + 3 s stun) |
+| drone     | 14   | 30  | 7.0   | 11    | 5     | 7   | air: flies anywhere, cannot capture |
+| support   | 20   | 90  | 3.2   | 7     | 4     | 4   | heals adjacent allies |
+| aa        | 22   | 80  | 3.4   | 8     | 7     | 10  | ×2.2 damage vs air |
+
+Damage vs heavy armour is ×0.6 except from mbt/artillery. Non-aa weapons
+deal ×0.5 vs air. Direct fire is blocked by buildings, and a friendly
+ground unit standing in the line of fire takes the hit instead — keep
+firing lanes clear.
+
+## tick(obs)
+
+`obs`:
+- `tick`, `side` (0 = left spawn, 1 = right)
+- `rules` — the full rules data, including `rules.terrainSpeed[class]`
+  (0 = impassable for ground units) and `rules.kinds`. **Read passability
+  from here; never hardcode terrain classes.**
+- `map` — `{ w, h, terrain }`, terrain[y][x] is the class number. Terrain
+  is fully known; enemy *units* are fogged.
+- `hill` — `{ x, y, w, h, capture: [mine, theirs]... }` (capture is
+  `[side0, side1]`), `target` 1000. Ground units in the zone score
+  1/tick each, but only while no enemy ground unit is in the zone.
+- `me.units` — your living units: `{ id, kind, x, y, hp, maxHp, air,
+  cooldown, stun, minesLeft }`. Positions are tile floats; tile of a unit
+  is `(floor(x), floor(y))`.
+- `enemies` — enemy units currently visible to any of your units
+  (sight radius, blocked by forest and buildings).
+- `myMines` — your laid mines `[{x, y}]`. Enemy mines are hidden until
+  they go off.
+- `events` — this tick's visible events (`shot`, `hit`, `death`, `mine`,
+  `splash`, `blockedShot`).
+- `rng()` — seeded random in [0, 1).
+
+Return an array of orders (max 64 honoured), one object per order:
+
+- `{ id, move: [x, y] }` — set a movement target (persists until reached
+  or replaced). Movement is greedy steering with wall-sliding; on city
+  maps a pathfinding controller (BFS over passable tiles) beats raw
+  steering — the starter includes one.
+- `{ id, hold: true }` — stop.
+- `{ id, fire: enemyId }` — direct fire (range/cooldown/line checked by
+  the sim; friendly units in the lane take the hit).
+- `{ id, fireAt: [x, y] }` — artillery only: indirect fire at a tile,
+  lands after flight time, splashes.
+- `{ id, mine: true }` — engineer only: lay a mine on its tile.
+
+Orders combine: `{ id, move: [...], fire: id }` moves and fires.
+
+## Diagnostics
+
+Every match reports per-side diagnostics: `blocked_share` (percent of
+move-ticks that made no progress — high on cities means your steering
+drives into buildings), `shots`, `hits`, `damage`, `timeouts`,
+`exceptions`, `minesLaid`. The upload smoke test shows these; use them.
+
+## Local testing
+
+```
+node sdk/local-test.mjs my-bot.js --seeds 20 --vs brawler,holder,random,hunter
+```
+
+Aim for >60% vs `brawler` and >50% vs `hunter` before uploading. The
+ladder is not a sandbox; it is the scoreboard.
+
+## Replays
+
+Every match produces a JSONL replay: header (seed, family, drafts, map),
+one line per tick (orders + state hash), footer (result + final hash).
+`verifyReplay(text)` from `sim/arena-sim.mjs` re-simulates from the
+recorded orders and checks every hash — a verified replay is the whole
+game, provably.
+
+
+## Hard constraints (violating any one forfeits every game)
+- `const controller = { hello(h){...}, draft(h){...}, tick(obs){...} }`. Max ~420 lines.
+- EVERY helper you call must be defined with that exact name. Iteration 1 called `this.pickTarget(...)` but defined `pickFocusTarget` — TypeError every tick. Do not rename helpers between definition and call sites.
+- No bare undefined variables: iteration 1 referenced `enemies` inside getSlotForUnit (not a parameter) and `me` inside isLaneClear (not a parameter) — ReferenceError. Pass everything explicitly or read from obs.
+- Consistent types: iteration 1 returned slots as arrays [x,y] from getZoneSlots but read slot.x/slot.y — undefined -> NaN. Use {x,y} objects everywhere for points, or arrays everywhere. Pick {x,y}.
+- Focus/target helpers return null when there are no enemies (never a {hp:Infinity} sentinel object — its .id is undefined).
+- tick() must never throw: guard every array index, every possibly-undefined unit (scouts[0] etc. may be dead/absent — check before use).
+- BFS: index-pointer queue (no Array.shift). Cache path per unit id; re-path at most every 12 ticks, or when waypoint reached (within 0.35), or when goal tile changed. Waypoints are tile centres [tx+0.5, ty+0.5].
+- Terrain: map.terrain[y][x], passable iff rules.terrainSpeed[map.terrain[y][x]] > 0, bounds-checked. Enemy objects: {id,kind,x,y,hp,maxHp,air} only. hill.capture is [side0,side1]. Zone tiles x in [hill.x,hill.x+hill.w), y in [hill.y,hill.y+hill.h). Capture 1/tick per ground capturer in zone, paused while enemy ground unit in zone. Win at capture 1000 / elimination / score at 6000.
+- Fire only if dist <= rules.kinds[kind].range. Before firing check friendly lane: no friendly ground unit (except shooter) within 0.6 tiles of the shooter->target segment (project point onto segment, clamp t to [0,1]); if blocked skip shot. Stats: mbt 30/130hp/sp3.2/sight7/rng6/dmg16/cd20 heavy; scout 12/45/5.6/10/4/6/16 light; artillery 28/65/2.4/6/11min4/22/50 splash1; engineer 18/70/3.4/7/4/5/20 mines6 (45dmg+60t stun, cooldown100); support 20/90/3.2/7/4/4/24 heal6 rng3; aa 22/80/3.4/8/7/10/16; drone 14/30/7/11/5/7 air no-capture. Vs heavy (mbt) non-mbt/artillery damage x0.6.
+
+## Your broken iteration-1 file (for reference — do not copy its structure blindly)
+```js
+const controller = {
+  state: null,
+  hello(h) {
+    this.state = { 
+      pathCache: new Map(), 
+      unitState: new Map(),
+      lastMineTick: 0
+    };
+  },
+  draft(h) {
+    return ["mbt", "mbt", "scout", "engineer"];
+  },
+  dist(a, b) { 
+    return Math.hypot(a.x - b.x, a.y - b.y); 
+  },
+  inZone(u, h) { 
+    return u.x >= h.x && u.x < h.x + h.w && u.y >= h.y && u.y < h.y + h.h; 
+  },
+  bfs(obs, fromX, fromY, toX, toY) {
+    const { map, rules } = obs;
+    const q = [[Math.floor(fromX), Math.floor(fromY)]];
+    const visited = new Set();
+    const parent = new Map();
+    const dx = [0, 1, 0, -1];
+    const dy = [1, 0, -1, 0];
+    let i = 0;
+    while (i < q.length) {
+      const [x, y] = q[i++];
+      if (x === toX && y === toY) break;
+      if (visited.has(x + ',' + y)) continue;
+      visited.add(x + ',' + y);
+      for (let d = 0; d < 4; d++) {
+        const nx = x + dx[d];
+        const ny = y + dy[d];
+        if (nx < 0 || nx >= map.w || ny < 0 || ny >= map.h) continue;
+        if (visited.has(nx + ',' + ny)) continue;
+        if (rules.terrainSpeed[map.terrain[ny][nx]] <= 0) continue;
+        q.push([nx, ny]);
+        parent.set(nx + ',' + ny, x + ',' + y);
+      }
+    }
+    const path = [];
+    let cur = toX + ',' + toY;
+    while (parent.has(cur)) {
+      const [x, y] = cur.split(',').map(Number);
+      path.unshift([x + 0.5, y + 0.5]);
+      cur = parent.get(cur);
+    }
+    return path;
+  },
+  getPassableInZone(hill, map, rules) {
+    const tiles = [];
+    for (let y = hill.y; y < hill.y + hill.h; y++) {
+      for (let x = hill.x; x < hill.x + hill.w; x++) {
+        if (rules.terrainSpeed[map.terrain[y][x]] > 0) {
+          tiles.push([x + 0.5, y + 0.5]);
+        }
+      }
+    }
+    return tiles;
+  },
+  getZoneSlots(hill, map, rules, side) {
+    const tiles = this.getPassableInZone(hill, map, rules);
+    if (side === 0) {
+      tiles.sort((a, b) => a[0] - b[0]);
+    } else {
+      tiles.sort((a, b) => b[0] - a[0]);
+    }
+    return tiles;
+  },
+  getSlotForUnit(unit, units, hill, map, rules, side) {
+    const capturers = units.filter(u => !u.air && u.kind !== "drone");
+    const slots = this.getZoneSlots(hill, map, rules, side);
+    const unitIndex = capturers.findIndex(u => u.id === unit.id);
+    
+    if (unit.kind === "scout") {
+      return slots[Math.floor(slots.length / 2)]; // centre-most back tile
+    } else if (unit.kind === "mbt") {
+      const mbtIndex = capturers.filter(u => u.kind === "mbt").findIndex(u => u.id === unit.id);
+      if (mbtIndex === 0) {
+        // anchor - front-centre tile
+        return slots[0];
+      } else {
+        // screen - front tile on the side the enemy approaches
+        const enemyY = enemies.length > 0 ? enemies[0].y : hill.y + hill.h / 2;
+        const closestSlot = slots.find(s => Math.abs(s[1] - enemyY) < 1.5);
+        return closestSlot || slots[0];
+      }
+    } else if (unit.kind === "engineer") {
+      return slots[slots.length - 1]; // back tile
+    }
+    return { x: hill.x + hill.w / 2, y: hill.y + hill.h / 2 };
+  },
+  pickFocusTarget(obs, enemies, me, hill) {
+    const inZoneEnemies = enemies.filter(e => !e.air && this.inZone(e, hill));
+    const nearZoneEnemies = enemies.filter(e => !e.air && this.dist(e, {x: hill.x + hill.w / 2, y: hill.y + hill.h / 2}) < 9);
+    
+    if (inZoneEnemies.length > 0) {
+      return inZoneEnemies.reduce((min, e) => e.hp < min.hp ? e : min, { hp: Infinity });
+    }
+    
+    if (nearZoneEnemies.length > 0) {
+      return nearZoneEnemies.reduce((min, e) => e.hp < min.hp ? e : min, { hp: Infinity });
+    }
+    
+    return enemies.reduce((min, e) => e.hp < min.hp ? e : min, { hp: Infinity });
+  },
+  isLaneClear(obs, shooter, target) {
+    const { map, rules } = obs;
+    const dx = target.x - shooter.x;
+    const dy = target.y - shooter.y;
+    const len = Math.hypot(dx, dy);
+    if (len < 0.1) return true;
+    
+    const step = 0.1;
+    const steps = Math.ceil(len / step);
+    const stepX = dx / len * step;
+    const stepY = dy / len * step;
+    
+    for (let i = 0; i < steps; i++) {
+      const x = shooter.x + stepX * i;
+      const y = shooter.y + stepY * i;
+      const tileX = Math.floor(x);
+      const tileY = Math.floor(y);
+      
+      if (tileX < 0 || tileX >= map.w || tileY < 0 || tileY >= map.h) continue;
+      
+      if (rules.terrainSpeed[map.terrain[tileY][tileX]] <= 0) {
+        return false;
+      }
+      
+      const friendlyUnits = me.units.filter(u => 
+        !u.air && 
+        Math.hypot(u.x - x, u.y - y) < 0.6 && 
+        u.id !== shooter.id
+      );
+      
+      if (friendlyUnits.length > 0) {
+        return false;
+      }
+    }
+    return true;
+  },
+  tick(obs) {
+    const orders = [];
+    const { me, enemies, hill, map, rules } = obs;
+    const side = obs.side;
+    const enemySide = 1 - side;
+    const spawnX = side === 0 ? 1.5 : 38.5;
+    const retreatX = side === 0 ? spawnX - 3 : spawnX + 3;
+    
+    for (const unit of me.units) {
+      if (!this.state.unitState.has(unit.id)) {
+        this.state.unitState.set(unit.id, { 
+          path: [], 
+          waypoint: null, 
+          lastMoveTick: 0, 
+          targetKey: null,
+          lastPathTick: 0,
+          lastMineTick: 0
+        });
+      }
+    }
+    
+    const unitStates = this.state.unitState;
+    const inZone = (u) => u.x >= hill.x && u.x < hill.x + hill.w && u.y >= hill.y && u.y < hill.y + hill.h;
+    const isCapturing = () => {
+      const capturers = me.units.filter(u => !u.air && inZone(u));
+      const enemyInZone = enemies.some(e => !e.air && inZone(e));
+      return capturers.length > 0 && !enemyInZone;
+    };
+    
+    const passableTiles = this.getPassableInZone(hill, map, rules);
+    const enemyInZone = enemies.some(e => !e.air && inZone(e));
+    const focusTarget = this.pickFocusTarget(obs, enemies, me, hill);
+    
+    const mbts = me.units.filter(u => u.kind === "mbt");
+    const scouts = me.units.filter(u => u.kind === "scout");
+    const engineers = me.units.filter(u => u.kind === "engineer");
+    
+    // Assign roles by draft index
+    const runner = scouts[0];
+    const anchor = mbts[0];
+    const screen = mbts[1];
+    const miner = engineers[0];
+    
+    for (const unit of me.units) {
+      const state = unitStates.get(unit.id);
+      const isCapturer = !unit.air && unit.kind !== "drone";
+      const isRetreating = unit.hp < unit.maxHp * 0.35;
+      const isNearSpawn = unit.x < 5 || unit.x > 35;
+      
+      if (isRetreating && !inZone(unit)) {
+        const retreatTarget = [retreatX, unit.y];
+        orders.push({ id: unit.id, move: retreatTarget });
+        const target = this.pickTarget(obs, unit, enemies, enemies);
+        if (target) orders.push({ id: unit.id, fire: target.id });
+        continue;
+      }
+      
+      if (unit.kind === "drone") {
+        const center = [hill.x + hill.w / 2, hill.y + hill.h / 2];
+        const dx = side === 0 ? 3 : -3;
+        const targetX = center[0] + dx;
+        const targetY = center[1];
+        orders.push({ id: unit.id, move: [targetX, targetY] });
+        const target = this.pickTarget(obs, unit, enemies, enemies);
+        if (target) orders.push({ id: unit.id, fire: target.id });
+        continue;
+      }
+      
+      if (isCapturer) {
+        const slot = this.getSlotForUnit(unit, me.units, hill, map, rules, side);
+        const slotKey = `${Math.floor(slot.x)},${Math.floor(slot.y)}`;
+        const isSlot = this.dist(unit, slot) < 0.6;
+        const shouldHold = isSlot && inZone(unit);
+        
+        if (shouldHold) {
+          orders.push({ id: unit.id, hold: true });
+          const target = this.pickTarget(obs, unit, enemies, enemies);
+          if (target) orders.push({ id: unit.id, fire: target.id });
+        } else {
+          const path = this.bfs(obs, unit.x, unit.y, Math.floor(slot.x), Math.floor(slot.y));
+          if (path.length > 0) {
+            orders.push({ id: unit.id, move: path[0] });
+            const target = this.pickTarget(obs, unit, enemies, enemies);
+            if (target) orders.push({ id: unit.id, fire: target.id });
+          } else {
+            orders.push({ id: unit.id, move: [slot.x, slot.y] });
+            const target = this.pickTarget(obs, unit, enemies, enemies);
+            if (target) orders.push({ id: unit.id, fire: target.id });
+          }
+        }
+        
+        if (unit.kind === "engineer" && inZone(unit) && unit.minesLeft > 0) {
+          orders.push({ id: unit.id, mine: true });
+        }
+        continue;
+      }
+      
+      const target = this.pickTarget(obs, unit, enemies, enemies);
+      if (target) {
+        orders.push({ id: unit.id, fire: target.id });
+      }
+    }
+    
+    return orders;
+  }
+};
+
+```
+
+## Diagnosis recap (why this rewrite exists)
+r2 lancer (draft scout,scout,drone,mbt,engineer,scout) went 48.9% overall vs v2 field; vs gemma-raider (mbt,mbt,scout,engineer) 16.7%: capture 652 vs 2 but damage 152 vs 363 — gemma MBTs shoot capturers from range 6 OUTSIDE the zone, scouts (range 4) cannot reply, lancer dies at ~332 ticks with capture 545-987 (26 elimination losses with capture lead >=300 across the battery). Vs nemotron (mbt,mbt,support,engineer) 16.7%: nemotron contests zone, support heals, lancer light weapons x0.6 vs MBTs cannot break sustain. Side-0 aggregate 43.3% vs side-1 54.4%.
+
+## Required design (implement ALL — iteration 1 omitted items 4, 6, 7, 10 entirely)
+1. draft: ["mbt","mbt","scout","engineer"] (90).
+2. Roles: scout=runner, mbt[0]=anchor, mbt[1]=screen, engineer=miner (by order within kind filter; guard undefined).
+3. Slots: passable zone tiles as {x,y} centres. Compute ownEdgeX = side==0 ? hill.x : hill.x+hill.w-1 (tile coords). Sort tiles by |tileX - ownEdgeX| ascending = back->front. runner: tile nearest zone centre among back half; anchor: front-centre (largest |tileX-ownEdgeX|, y nearest centreY); screen: front tile with y nearest nearest-enemy y (else centreY); miner: back tile farthest from runner slot. All distinct.
+4. SCREEN INTERCEPT: threat = visible enemy ground unit with dist to zone centre < 9 and not in zone, lowest hp. If threat exists: screen goal = point 5.0 tiles from threat toward zone centre (clamp into map, then nearest passable tile centre). Screen fires focus. If no threat: screen goal = its front slot. Anchor: if threat exists and anchor in zone and screen alive: anchor goal = front-edge tile (still in zone) minimizing dist to threat; else anchor slot.
+5. FOCUS: focus = in-zone enemy ground lowest hp; else enemy ground within 9 of centre lowest hp; else lowest-hp visible enemy; else null. MBTs fire focus if in range+lane clear. Scout/engineer: if focus is mbt-kind and a light-armour enemy (kind != mbt, not air) is in their range, fire that (lowest hp); else fire focus if in range. Air targets: only fire if no ground target in range (x0.5 damage) — still fire, damage is damage, but ground first.
+6. ROTATION: capturersInZone = friendly ground in zone. For unit in zone: if hp<0.20*maxHp and capturersInZone>=3 and (hill.capture[side]-hill.capture[1-side])>250: goal = retreat tile (own-edge column x= side==0?1:38, y=unit tile y, nearest passable), fire while retreating. Else if hp<0.35*maxHp and capturersInZone>=2: goal = back tile (own-side zone tile nearest unit). Last capturer never retreats.
+7. MINES: miner lays when in zone, minesLeft>0, tick-lastMineTick>=25, current tile not in obs.myMines, and tile is one of: own-side entry tile, centre-adjacent tile, enemy-side entry (only if no visible enemy within 4.5), front tile. Implement: miner goal cycles through mine tiles [entryOwn, centreAdj, entryEnemy, frontTile] (passable zone tiles); when within 0.6 of goal tile centre and conditions met, mine:true and advance index. After all mine tiles done (or minesLeft==0), miner holds back slot.
+8. MOVEMENT: every ground unit follows BFS path to goal tile; store per-unit {path:[], wp:0, goalKey, lastPathTick}. Re-path conditions above. If BFS returns empty (already there or no path), move directly to goal centre. In-zone units at slot (within 0.4): hold:true (plus fire orders).
+9. ENDGAME: ourCap>=800: screen goal = front slot (no intercept unless enemy in zone); all hold slots. enemyCap>=800 and capturersInZone==0: anchor+screen goal = zone centre tiles (contest).
+10. hello(h): reset all state (per-unit map, lastMineTick, mine index). State must be initialized in hello AND lazily in tick if null (hello may not run in some harnesses — guard `if(!this.st) this.hello({})`.)
+
+## Acceptance
+Overall >=53.9% vs v2 field (180 games); vs gemma >=40%, vs nemotron >=40%; side-0 >=45%; elimination losses with capture lead >=300 <=13 (baseline 26); 0 exceptions; avgDamage >=150 vs random/house-starter.

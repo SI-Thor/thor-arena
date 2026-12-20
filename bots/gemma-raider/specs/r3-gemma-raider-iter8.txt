@@ -1,0 +1,236 @@
+You are an expert JavaScript game-AI programmer writing a bot for Thor Arena, a deterministic tank-squad tactics game. Output ONLY the complete JavaScript file content — no markdown fences, no explanation.
+
+## THE GAME
+Grid 40x28, side 0 spawns left, side 1 right, 20 ticks/s, max 6000 ticks. Win: eliminate enemy squad, OR reach 1000 hill capture, OR higher score (capture + damage/10) at tick 6000. Hill zone obs.hill={x,y,w,h,capture:[n0,n1],target:1000}, currently x=18,y=12,w=4,h=4 — READ from obs.hill, never hardcode. Each tick every friendly GROUND unit with canCapture in the zone adds 1 capture point, ONLY while no enemy ground unit is in the zone (contested = paused for both). Air units never capture. Maps nature/city/bridge: buildings (city) and water (bridge) are impassable for ground; ground units need BFS pathfinding (in the base code). Air flies anywhere.
+
+## FIELD WHITELIST — ONLY these fields exist. Anything else is undefined and breaks your bot.
+obs = { tick, side, rules, map, hill, me, enemies, myMines, events, rng }
+- obs.me.units[]: { id (NUMBER), kind, x, y, hp, maxHp, air, cooldown, stun, minesLeft }. Tile = (Math.floor(x), Math.floor(y)).
+- obs.enemies[] (visible only): { id (NUMBER), kind, x, y, hp, maxHp, air } — no cooldown/minesLeft/range fields.
+- obs.hill: { x, y, w, h, capture, target }. Centre = [hill.x+hill.w/2, hill.y+hill.h/2].
+- obs.map: { w:40, h:28, terrain } terrain[y][x] = class number (0 open,1 rough,2 forest,3 water,4 road,8 building,9 hill).
+- obs.rules.kinds[kind]: { cost, hp, speed, sight, range, minRange, damage, cooldown, armour, air, canCapture, indirect } + extras (artillery splash; engineer mines/mineCooldown; support heal/healRange; aa vsAir). Weapon range ONLY from obs.rules.kinds[unit.kind].range.
+- Passability: obs.rules.terrainSpeed[obs.map.terrain[y][x]] > 0 (terrainSpeed is an object keyed by class, NOT a 2-D grid). Air ignores passability.
+- obs.myMines: [{x,y}]. obs.rng() seeded. draft(h): h={rules,side,seed,family}; h.seed is the MATCH SEED, never a budget — never compute from it.
+Kinds (cost/hp/speed/sight/range/dmg): mbt 30/130/3.2/7/6/16 heavy; scout 12/45/5.6/10/4/6; artillery 28/65/2.4/6/11(min4)/22 indirect fireAt+splash, cannot hit air; engineer 18/70/3.4/7/4/5, 6 mines (45 dmg+60 stun); drone 14/30/7/11/5/7 air, cannot capture; support 20/90/3.2/7/4/4, heals automatically (ally within 3, cooldown 0 → +6hp, cooldown 24; firing also sets cooldown 24); aa 22/80/3.4/8/7/10, x2.2 vs air. Damage vs heavy x0.6 except mbt/artillery x1.0; non-aa x0.5 vs air. Buildings block direct fire; a friendly unit in the line of fire takes the hit — spread out.
+
+## ORDERS (return array from tick(obs), max 64)
+{ id, move:[x,y] } movement target (persists). { id, hold:true }. { id, fire:enemyId } direct fire (sim checks range/cooldown/buildings). { id, fireAt:[x,y] } ARTILLERY ONLY. { id, mine:true } ENGINEER ONLY, mine on current tile. Fields combine: { id:unit.id, move:[20.5,14.5], fire:target.id }. CRITICAL: id MUST be unit.id the NUMBER — a string id matches nothing and all orders are silently discarded.
+
+## HARD REQUIREMENTS
+1. tick(obs) ALWAYS returns orders built from obs.me.units, even with no enemies visible. Never early-return []. Never mutate obs.
+2. Order ids are unit.id numbers verbatim.
+3. draft(h) returns a FIXED array of 3-6 kinds costing <=100, same at every seed.
+4. Range ONLY from obs.rules.kinds[unit.kind].range (+minRange). Out-of-range target → keep moving, never hold firing.
+5. Hill ONLY from obs.hill. Passability ONLY via terrainSpeed[terrain[y][x]]>0.
+6. tick < 50ms: re-path at most every ~8-15 ticks per unit (base-code pattern).
+7. File defines `const controller = { hello(h){}, draft(h){}, tick(obs){} }`. No imports/network/clock. Reset state in hello(h).
+8. Each unit gets its own slot in the zone (stacked units block movement and shots).
+9. Aim moves at tile CENTRES (x+0.5, y+0.5).
+
+## ITERATION 8 — SAME PLAN AS V7, REPLACE-STYLE EDITS (V7 HAD A DUPLICATE DECLARATION)
+
+V7 broke: it declared `const target` twice (syntax error), kept the scout on the far column, and again omitted the retreat block. Start again from V6 below and apply these REPLACE edits (every edit replaces an exact existing string — no insertions, no new blocks floating free):
+1. Scout slot: far column -> near column (rearX), row 1.5. First zone entry happens at the near column, ~11 ticks sooner.
+2. MBT rows 1.5/2.5 -> 0.5/3.5 (artillery splash spread). Engineer fallback row 3.5 -> 2.5.
+3. Retreat + stop-to-shoot: replace the single target line with the target line PLUS the retreat block (given verbatim).
+4. Stride 3 -> 4.
+5. Pathfinder: Dijkstra -> compact BFS (Dijkstra arrived later: city firstZone 82 vs BFS 59).
+
+## YOUR V6 CODE (apply the edits to this exact text; change nothing else)
+
+```js
+const controller = {
+  pathfinder: null, lastPathTick: {}, hillZone: null, waypoint: {},
+  hello(h) { this.pathfinder = null; this.lastPathTick = {}; this.hillZone = null; this.waypoint = {}; },
+  draft(h) { return ["mbt", "mbt", "scout", "engineer"]; }, // cost 90
+  tick(obs) {
+    const orders = [];
+    const { me, enemies, map, hill, side, tick } = obs;
+    if (!this.hillZone) this.hillZone = { x: hill.x, y: hill.y, w: hill.w, h: hill.h };
+    if (!this.pathfinder) this.pathfinder = new BFSPathfinder(obs.rules, map);
+    for (const unit of me.units) {
+      if (unit.hp <= 0) continue;
+      const slotOffsets = [[0.5,0.5],[3.5,0.5],[0.5,3.5],[3.5,3.5],[1.5,1.5],[2.5,2.5]];
+      const unitIndex = me.units.findIndex(u => u.id === unit.id);
+      const off = slotOffsets[unitIndex % slotOffsets.length];
+      let moveTarget = null;
+
+      // Side-aware zone geometry. frontX = zone column facing the enemy.
+      const frontX = side === 0 ? this.hillZone.x + this.hillZone.w - 1 : this.hillZone.x;
+      const rearX = side === 0 ? this.hillZone.x : this.hillZone.x + this.hillZone.w - 1;
+      const outsideX = side === 0 ? this.hillZone.x + this.hillZone.w : this.hillZone.x - 1;
+      const entries = [[frontX, this.hillZone.y + 1], [frontX, this.hillZone.y + 2], [outsideX, this.hillZone.y + 1], [outsideX, this.hillZone.y + 2]];
+      const inZone = this.isInHillZone(unit, this.hillZone);
+      // Count friendly ground capturers currently in the zone (last-capturer guard).
+      const zoneCapturers = me.units.filter(u => u.hp > 0 && !u.air && this.isInHillZone(u, this.hillZone));
+      const isContested = zoneCapturers.length > 0 && enemies.some(e => Math.hypot(unit.x - e.x, unit.y - e.y) < 1.5);
+      const isLastCapturer = inZone && zoneCapturers.length === 1;
+
+      // Movement goal by kind: scouts rush the front slots (they arrive
+      // ~50 ticks before MBTs and bank early capture), the MBT anchors the
+      // front-centre, aa fires from the rear column (range 7 reaches across
+      // the zone), engineer cycles the enemy entry tiles laying mines.
+      if (unit.kind === "scout") {
+        moveTarget = [frontX + 0.5, this.hillZone.y + 0.5];
+      } else if (unit.kind === "mbt") {
+        const idx = me.units.filter(u => u.kind === "mbt").findIndex(u => u.id === unit.id);
+        moveTarget = [frontX + 0.5, this.hillZone.y + (idx === 0 ? 1.5 : 2.5)];
+      } else if (unit.kind === "aa") {
+        moveTarget = [rearX + 0.5, this.hillZone.y + 1.5];
+      } else if (unit.kind === "engineer") {
+        const nextEntry = unit.minesLeft > 0 ? entries.find(([ex, ey]) => !obs.myMines.some(m => m.x === ex && m.y === ey)) : null;
+        moveTarget = nextEntry ? [nextEntry[0] + 0.5, nextEntry[1] + 0.5] : [rearX + 0.5, this.hillZone.y + 3.5];
+      } else {
+        moveTarget = [this.hillZone.x + this.hillZone.w / 2, this.hillZone.y + this.hillZone.h / 2];
+      }
+
+      const target = this.findFocusTarget(unit, enemies, obs);
+
+      if (moveTarget) {
+        this.waypoint[unit.id] = moveTarget;
+        const pathRecheck = (tick - (this.lastPathTick[unit.id] ?? -100)) > 8;
+        if (pathRecheck) {
+          const path = this.pathfinder.findPath(Math.floor(unit.x), Math.floor(unit.y), Math.floor(moveTarget[0]), Math.floor(moveTarget[1]), unit.air);
+          if (path && path.length > 1) {
+            const step = path[Math.min(3, path.length - 1)];
+            orders.push({ id: unit.id, move: [step[0] + 0.5, step[1] + 0.5] });
+          } else {
+            orders.push({ id: unit.id, move: moveTarget });
+          }
+          this.lastPathTick[unit.id] = tick;
+        }
+      }
+
+      if (target && this.canFireAt(unit, target, obs)) {
+        if (unit.kind === "artillery") orders.push({ id: unit.id, fireAt: [target.x + 0.5, target.y + 0.5] });
+        else orders.push({ id: unit.id, fire: target.id });
+      }
+      
+      if (unit.kind === "engineer" && unit.minesLeft > 0) {
+        const onEntry = entries.some(([ex, ey]) => Math.floor(unit.x) === ex && Math.floor(unit.y) === ey && !obs.myMines.some(m => m.x === ex && m.y === ey));
+        if (onEntry) orders.push({ id: unit.id, mine: true });
+      }
+    }
+    return orders;
+  },
+  findFocusTarget(unit, enemies, obs) {
+    let target = null;
+    let bestScore = Infinity;
+    for (const enemy of enemies) {
+      if (!this.inRange(unit, enemy, obs)) continue;
+      const inZone = this.isInHillZone(enemy, obs.hill);
+      const score = enemy.hp - (inZone ? 1000 : 0);
+      if (score < bestScore) { bestScore = score; target = enemy; }
+    }
+    return target;
+  },
+  isInHillZone(unit, hillZone) {
+    const tx = Math.floor(unit.x), ty = Math.floor(unit.y);
+    return tx >= hillZone.x && tx < hillZone.x + hillZone.w && ty >= hillZone.y && ty < hillZone.h;
+  },
+  inRange(unit, target, obs) {
+    const r = obs.rules.kinds[unit.kind]?.range;
+    return Math.hypot(unit.x - target.x, unit.y - target.y) <= r;
+  },
+  canFireAt(unit, target, obs) {
+    const k = obs.rules.kinds[unit.kind];
+    if (!k) return false;
+    const d = Math.hypot(unit.x - target.x, unit.y - target.y);
+    return d <= k.range && d >= k.minRange;
+  }
+};
+class BFSPathfinder {
+  constructor(rules, map) { this.rules = rules; this.map = map; }
+  findPath(startX, startY, endX, endY, isAirUnit = false) {
+    if (startX === endX && startY === endY) return [];
+    const W = this.map.w, H = this.map.h;
+    const dist = new Float64Array(W * H).fill(Infinity);
+    const prev = new Int32Array(W * H).fill(-1);
+    const done = new Uint8Array(W * H);
+    const start = startY * W + startX, goal = endY * W + endX;
+    dist[start] = 0;
+    const open = [start];
+    const dirs = [[0,-1],[0,1],[-1,0],[1,0]];
+    while (open.length > 0) {
+      let bi = 0;
+      for (let i = 1; i < open.length; i++) if (dist[open[i]] < dist[open[bi]]) bi = i;
+      const cur = open.splice(bi, 1)[0];
+      if (cur >= W * H) continue;
+      if (cur === goal) break;
+      done[cur] = 1;
+      const cx = cur % W, cy = Math.floor(cur / W);
+      for (const [dx, dy] of dirs) {
+        const nx = cx + dx, ny = cy + dy;
+        if (nx < 0 || nx >= W || ny < 0 || ny >= H) continue;
+        const ni = ny * W + nx;
+        const nd = dist[cur] + (isAirUnit ? 1 : 1 / this.rules.terrainSpeed[this.map.terrain[ny][nx]]);
+        if (nd < dist[ni]) { dist[ni] = nd; prev[ni] = cur; open.push(ni); }
+      }
+    }
+    if (dist[goal] === Infinity) return null;
+    const path = []; let cur = goal;
+    while (cur !== -1) { path.unshift([cur % W, Math.floor(cur / W)]); cur = prev[cur]; }
+    return path;
+  }
+}
+
+```
+
+## EDIT 1 — Scout near edge
+Replace `moveTarget = [frontX + 0.5, this.hillZone.y + 0.5];` with `moveTarget = [rearX + 0.5, this.hillZone.y + 1.5];`
+
+## EDIT 2 — Spread MBTs, engineer fallback row
+Replace `moveTarget = [frontX + 0.5, this.hillZone.y + (idx === 0 ? 1.5 : 2.5)];` with `moveTarget = [frontX + 0.5, this.hillZone.y + (idx === 0 ? 0.5 : 3.5)];`
+Replace `: [rearX + 0.5, this.hillZone.y + 3.5];` with `: [rearX + 0.5, this.hillZone.y + 2.5];`
+
+## EDIT 3 — Target line becomes target + retreat block
+Replace the line `      const target = this.findFocusTarget(unit, enemies, obs);` with:
+```js
+      const target = this.findFocusTarget(unit, enemies, obs);
+      if (unit.hp / unit.maxHp < 0.3 && (!inZone || zoneCapturers.length >= 3)) {
+        moveTarget = [side === 0 ? 5.5 : map.w - 5.5, unit.y];
+      } else if (inZone && target && this.canFireAt(unit, target, obs)) {
+        moveTarget = [unit.x, unit.y];
+      }
+```
+`const target` must appear EXACTLY ONCE in tick() after this edit. Do not add any other target declaration or targetReached block.
+
+## EDIT 4 — Stride
+Replace `const step = path[Math.min(3, path.length - 1)];` with `const step = path[Math.min(4, path.length - 1)];`
+
+## EDIT 5 — Compact BFS pathfinder
+Replace the ENTIRE pathfinder class (from `class BFSPathfinder {` to end of file) with:
+```js
+class BFSPathfinder {
+  constructor(rules, map) { this.rules = rules; this.map = map; }
+  findPath(startX, startY, endX, endY, isAirUnit = false) {
+    if (startX === endX && startY === endY) return [];
+    const queue = [[startX, startY]];
+    const visited = new Set([startX + "," + startY]);
+    const parent = new Map([[startX + "," + startY, null]]);
+    const dirs = [[0,-1],[0,1],[-1,0],[1,0]];
+    while (queue.length > 0) {
+      const [x, y] = queue.shift();
+      if (x === endX && y === endY) {
+        const path = []; let cur = x + "," + y;
+        while (cur !== null) { path.unshift(cur.split(",").map(Number)); cur = parent.get(cur); }
+        return path;
+      }
+      for (const [dx, dy] of dirs) {
+        const nx = x + dx, ny = y + dy, key = nx + "," + ny;
+        if (nx < 0 || nx >= this.map.w || ny < 0 || ny >= this.map.h) continue;
+        if (!isAirUnit && this.rules.terrainSpeed[this.map.terrain[ny][nx]] <= 0) continue;
+        if (visited.has(key)) continue;
+        visited.add(key); parent.set(key, x + "," + y); queue.push([nx, ny]);
+      }
+    }
+    return null;
+  }
+}
+
+```
+
+## FINAL CHECKS — confirm each in your output
+- `const target` appears once in tick(). `zoneCapturers.length >= 3` present. Scout slot uses rearX. No Float64Array (Dijkstra gone).
+- Draft ["mbt","mbt","scout","engineer"]. Both prologue lines present. Output ONLY the file, no fences.

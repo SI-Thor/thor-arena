@@ -356,7 +356,11 @@ async function main() {
     if (!rulesetVersion) noteDerived(matchId, 'ruleset_version', 'replay header missing rules; used thor-arena-base-unknown');
     const seasonId = opts.season || seasonForRules(rulesetVersion);
     if (!opts.season) noteDerived(matchId, 'season_id', `mapped from ruleset ${rulesetVersion ?? 'unknown'} -> ${seasonId}`);
-    if (!opts.simVersion) noteDerived(matchId, 'sim_version', `${UNKNOWN_SIM} (base sim has no version constant)`);
+    // sim_version: replay header `sim` (stamped since thor-arena-sim 1.0.0)
+    // wins; --sim-version overrides; pre-stamp replays keep the fallback
+    // label so legacy matches are never mislabeled with a newer sim.
+    const matchSimVersion = header && typeof header.sim === 'string' && header.sim ? header.sim : simVersion;
+    if (matchSimVersion === UNKNOWN_SIM) noteDerived(matchId, 'sim_version', `${UNKNOWN_SIM} (replay header has no sim stamp; pre-stamp legacy replay)`);
 
     let playedAt = typeof m.at === 'string' && !Number.isNaN(Date.parse(m.at)) ? new Date(m.at).toISOString() : null;
     if (!playedAt) {
@@ -417,7 +421,7 @@ async function main() {
       played_at: playedAt,
       map_family: typeof m.family === 'string' ? m.family : 'unknown',
       seed: typeof m.seed === 'number' ? m.seed : 0,
-      sim_version: simVersion,
+      sim_version: matchSimVersion,
       ruleset_version: rulesetVersion || UNKNOWN_SIM,
       winner_bot_id: m.winner ? `arena:${slugify(m.winner)}` : null,
       final_state_hash: finalStateHash,

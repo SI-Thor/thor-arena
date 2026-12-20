@@ -244,8 +244,13 @@ async function main() {
     if (errs.length) log(`  ${id}: ${errs.join('; ')}`);
   }
   check('validation: every result passes CONTRACT + Worker + source cross-checks', validationErrors === 0, `${validationErrors} errors over ${matchIds.length} results`);
-  check('validation: season arena-s1 + ruleset t1.0.0 + sim flagged unknown',
-    [...results.values()].every((r) => r.season_id === 'arena-s1' && r.ruleset_version === 't1.0.0' && r.sim_version === 'thor-arena-base-unknown'));
+  // sim_version: replay-header stamp wins (thor-arena-sim 1.0.0 since the
+  // base sim started stamping); pre-stamp legacy replays keep the flagged
+  // fallback. Both values are valid; anything else is a mapping bug.
+  check('validation: season arena-s1 + ruleset t1.0.0 + sim from header stamp or flagged fallback',
+    [...results.values()].every((r) => r.season_id === 'arena-s1' && r.ruleset_version === 't1.0.0' &&
+      (r.sim_version === 'thor-arena-sim 1.0.0' || r.sim_version === 'thor-arena-base-unknown')) &&
+    [...results.values()].some((r) => r.sim_version === 'thor-arena-sim 1.0.0'));
 
   // Rating chain continuity + final state.
   const chron = [...results.values()].sort((x, y) => (x.played_at < y.played_at ? -1 : 1));

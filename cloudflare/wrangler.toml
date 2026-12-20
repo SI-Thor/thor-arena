@@ -23,7 +23,7 @@ ENVIRONMENT = "production"
 [[d1_databases]]
 binding = "ARENA_DB"
 database_name = "thor-arena-db"
-database_id = "REPLACE_AT_PROVISION" # PLACEHOLDER — provision.mjs fills this in
+database_id = "2ba377d0-dc02-4882-a207-c6e6b9b5c40b" # PLACEHOLDER — provision.mjs fills this in
 migrations_dir = "migrations"
 
 # ONE R2 bucket for the whole plane, tenant prefixes inside
@@ -36,4 +36,4 @@ bucket_name = "si-thor-plane"
 # One KV namespace for the plane; keys are prefixed <game>:<season>:...
 [[kv_namespaces]]
 binding = "THOR_PLANE_KV"
-id = "REPLACE_AT_PROVISION" # PLACEHOLDER — provision.mjs fills this in
+id = "17973d548fa448999be3909226307988" # PLACEHOLDER — provision.mjs fills this in

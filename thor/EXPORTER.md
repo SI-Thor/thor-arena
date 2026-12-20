@@ -140,19 +140,15 @@ snippet in `README.md` (`export-and-post.mjs` instead of
 `post-result.mjs`). The path unit is preferred: zero coupling to server
 code, and it also catches matches played while the unit was down.
 
-## sim_version: closing the one gap
+## sim_version: gap closed (2026-12-20)
 
-The base sim carries no version constant and its repo has no commits
-yet, so exports currently stamp `thor-arena-base-unknown` (the Worker
-requires the field; the replay hash chain still makes every match
-verifiable via the sim's `verifyReplay`). Fix at the source, in order:
-(1) base server adds `SIM_VERSION` and embeds it in the replay header
-next to `rules`; (2) exporter learns to read it (one-line change);
-until then, pass `--sim-version <v>` in the service unit once the sim
-is published — the sim tree predates all 18 matches unmodified, so the
-first published commit identifies their sim retroactively. Also align
-the D1 `arena-s1` season row's placeholder `ruleset_version`
-(`arena-rules-1`) with the real `t1.0.0` at go-live (Worker lane).
+The base sim now stamps `SIM_VERSION` (`thor-arena-sim 1.0.0`) into
+every replay header next to `rules`, and the exporter reads
+`header.sim` per match. The 27 pre-stamp legacy replays keep the
+flagged `thor-arena-base-unknown` label — they are never relabeled
+with a newer sim. `--sim-version` remains as an explicit override.
+The D1 `arena-s1` season row carries the real `t1.0.0` ruleset
+(verified live at go-live; see `../docs/GOLIVE.md`).
 
 ## Neon Brass reuse
 

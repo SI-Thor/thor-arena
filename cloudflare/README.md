@@ -13,10 +13,12 @@ SHA-256 verification, stores replays in R2, and publishes both
 verifiable by re-simulation. Ratings are computed by the Thor (Glicko-2,
 single authority) and only stored/published here.
 
-**Status (2026-12-19): local-verified, not deployed.** Cloudflare auth is
-dead (all routes verified dead); nothing here has called the live CF API.
-Provision/deploy scripts are written and dry-run-verified for when auth
-returns.
+**Status (2026-12-20): LIVE.** Deployed to
+https://thor-plane.casey-digennaro.workers.dev — D1 `thor-arena-db`,
+R2 `si-thor-plane`, KV `THOR_PLANE_KV` provisioned; 252-match backlog
+synced from the Thor; public standings cross-checked exact against
+Thor `db.json`. Go-live record: `../docs/GOLIVE.md`. Ingest CPU
+measured p99 6.6 ms — fits Workers Free ($0/mo) at current scale.
 
 ## Files
 

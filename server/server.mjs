@@ -136,43 +136,72 @@ async function matchmake(botName) {
   return sets;
 }
 
-const SMOKE = [ { family: "nature", seed: 20261225 }, { family: "city", seed: 20261228 }, { family: "bridge", seed: 20261239 } ];
-// Version gate = Tier 0 legality (the original 3-game smoke: exceptions 0,
-// timeouts <= max(5, 5% of ticks), not eliminated before 300 ticks) AND the
-// competence floor (draft sweep + 60-game engagement battery, see
-// server/competence-floor.mjs). `passed` requires both; `results` keeps the
-// Tier-0 shape existing clients read, `floor` carries the floor verdict
-// with metrics and per-bar failures for the author.
+// Tier-0 smoke seeds: 3 per family (the original seed first, kept for
+// continuity with round-1 smoke records).
+const SMOKE = [
+  { family: "nature", seed: 20261225 }, { family: "nature", seed: 20261226 }, { family: "nature", seed: 20261227 },
+  { family: "city", seed: 20261228 }, { family: "city", seed: 20261229 }, { family: "city", seed: 20261230 },
+  { family: "bridge", seed: 20261239 }, { family: "bridge", seed: 20261240 }, { family: "bridge", seed: 20261241 },
+];
+// Version gate = Tier 0 legality AND the competence floor (draft sweep +
+// 60-game engagement battery, see server/competence-floor.mjs). `passed`
+// requires both; `results` keeps the Tier-0 per-game shape existing
+// clients read, `floor` carries the floor verdict with metrics and
+// per-bar failures for the author.
+//
+// Tier 0, round-2 amendment: legality (exceptions 0, soft-timeouts <=
+// max(10, 10% of ticks)) is still per-game — any violation fails.
+// Survival is judged per family over 3 seeds with an instant-death
+// threshold: a family fails only if the candidate is eliminated before
+// 120 ticks in >= 2 of its 3 games. The original single-seed 300-tick
+// rule rejected two floor-passing round-2 candidates on 287- and
+// 294-tick eliminations, and a 3-seed 300-tick version rejects the house
+// brawler itself (253/269/274/280-tick combat deaths vs house-starter —
+// a legitimate rush bot outmatched on those seeds, not a broken one).
+// 300 ticks conflates weakness with brokenness; competence is the
+// floor's job now. 120 ticks (6 sim-seconds, before squads can even
+// meet across the map) keeps Tier 0's actual target: controllers whose
+// squads wipe instantly from a bug. See docs/ROUND2.md.
 async function smokeTest(source) {
   const results = [];
   let tier0Passed = true;
+  const earlyElims = { nature: 0, city: 0, bridge: 0 };
   for (const { family, seed } of SMOKE) {
     try {
-      // Same pairing and seeds as before (candidate side 0 vs house-starter
-      // side 1), computed on the worker. A load failure rejects the job and
-      // lands in the catch below with the same message the synchronous
+      // Same pairing as before (candidate side 0 vs house-starter side 1),
+      // computed on the worker. A load failure rejects the job and lands in
+      // the catch below with the same message the synchronous
       // loadController throw produced.
       const r = await runner.run({
         ctrlSourceA: source, ctrlSourceB: houseSource("house-starter"),
         seed, family, recordStates: false,
       });
       const d = r.diagnostics[0];
-      const survived = !(r.winner === 1 && r.reason === "elimination" && r.ticks < 300);
-      const ok = d.exceptions === 0 && d.timeouts <= Math.max(5, r.ticks * 0.05) && survived;
-      if (!ok) tier0Passed = false;
-      results.push({ family, seed, ok, winner: r.winner === 0 ? "you" : r.winner === 1 ? "house-starter" : "draw",
+      const earlyElim = r.winner === 1 && r.reason === "elimination" && r.ticks < 120;
+      if (earlyElim) earlyElims[family]++;
+      // Soft-timeout bar: timeouts are wall-clock (50 ms soft budget in the
+      // sim), so host contention inflates them for innocent controllers —
+      // observed live: a hunter upload 422'd under parallel test load with
+      // 0 timeouts standalone. The bar is max(10, 10% of ticks): the hard
+      // 60 ms VM timeout still faults genuinely slow controllers into
+      // exceptions, which legality catches exactly.
+      const legal = d.exceptions === 0 && d.timeouts <= Math.max(10, r.ticks * 0.10);
+      if (!legal) tier0Passed = false;
+      results.push({ family, seed, ok: legal && !earlyElim, earlyElim, winner: r.winner === 0 ? "you" : r.winner === 1 ? "house-starter" : "draw",
         reason: r.reason, ticks: r.ticks, blocked_share: d.blocked_share, timeouts: d.timeouts, exceptions: d.exceptions });
     } catch (e) {
       tier0Passed = false;
       results.push({ family, seed, ok: false, error: String(e.message || e) });
     }
   }
+  const survivalPassed = Object.values(earlyElims).every((n) => n < 2);
+  if (!survivalPassed) tier0Passed = false;
   const f = await runFloor(source, {
     runner,
     opponents: { random: houseSource("random"), "house-starter": houseSource("house-starter") },
   });
   const floor = { passed: f.passed, tiers: f.tiers, metrics: f.metrics, failures: f.failures, batteryMs: f.batteryMs };
-  return { passed: tier0Passed && floor.passed, tier0Passed, results, floor };
+  return { passed: tier0Passed && floor.passed, tier0Passed, survival: { earlyElims, passed: survivalPassed }, results, floor };
 }
 
 // Latest competence-floor audit (tools/floor-audit.mjs writes

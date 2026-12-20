@@ -53,3 +53,7 @@ Specs enumerated coordinator-specified design (draft, roles, slot geometry, inte
 ## Coordinator verification (2026-12-20)
 
 Independent rerun of the field battery (seeds 3, seed-base 910000, --trace): **63.3% (114W-66L), to0 ex0** — exact match with the seat run. vs gemma-raider 50.0%, vs nemotron-phalanx 38.9% (one win short of the ≥40% target — accepted as a recorded miss; three targeted seat levers measured worse), side-0 cells 63.3/76.7/56.7%. Weakest remaining cells: nemotron city/s1 0/3 (hill-locked), gemma bridge/s1 and nature/s1 0/3, qwen bridge both sides 0/3. Raw JSON: `r3-coord-field.json`. Verdict: accepted for round 3.
+
+## Coordinator held-out guard (2026-12-20)
+
+Seeds 5, seed-base 920000, 300 games: **59.0%** (tuning set 63.3%; r2 baseline 48.9%). The nemotron cell drops to 20.0% on held-out seeds (38.9% tuning) — the nemotron weakness is real and wider than the tuning set showed; recorded as lancer's known weakness going into the round. Raw JSON: `r3-coord-heldout.json`.

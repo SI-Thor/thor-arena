@@ -1,0 +1,199 @@
+{
+ "candidate": "/tmp/r3-coder/bots/hunter-apex/r3-v7.js",
+ "fieldDir": "/home/hatch/workspace/thor-arena-r3-field/controllers",
+ "seedMode": "ladder",
+ "seedBase": 910000,
+ "seeds": 5,
+ "families": [
+  "bridge"
+ ],
+ "sides": [
+  1
+ ],
+ "overall": {
+  "games": 1,
+  "W": 0,
+  "L": 1,
+  "D": 0,
+  "winPct": 0,
+  "avgCapture": 127,
+  "avgOppCapture": 1002,
+  "avgDamage": 156.4,
+  "avgOppDamage": 294,
+  "avgTicks": 597,
+  "reasons": {
+   "hill_locked": 1
+  },
+  "timeouts": 2,
+  "exceptions": 0,
+  "medianFirstZoneTick": 59,
+  "medianOppFirstZoneTick": 112,
+  "avgZoneTicks": 205,
+  "avgOppZoneTicks": 486,
+  "avgMaxCaptureLead": 127
+ },
+ "byOpp": {
+  "nemotron-phalanx": {
+   "games": 1,
+   "W": 0,
+   "L": 1,
+   "D": 0,
+   "winPct": 0,
+   "avgCapture": 127,
+   "avgOppCapture": 1002,
+   "avgDamage": 156.4,
+   "avgOppDamage": 294,
+   "avgTicks": 597,
+   "reasons": {
+    "hill_locked": 1
+   },
+   "timeouts": 2,
+   "exceptions": 0,
+   "medianFirstZoneTick": 59,
+   "medianOppFirstZoneTick": 112,
+   "avgZoneTicks": 205,
+   "avgOppZoneTicks": 486,
+   "avgMaxCaptureLead": 127
+  }
+ },
+ "famSide": {
+  "bridge/s1": {
+   "games": 1,
+   "W": 0,
+   "L": 1,
+   "D": 0,
+   "winPct": 0,
+   "avgCapture": 127,
+   "avgOppCapture": 1002,
+   "avgDamage": 156.4,
+   "avgOppDamage": 294,
+   "avgTicks": 597,
+   "reasons": {
+    "hill_locked": 1
+   },
+   "timeouts": 2,
+   "exceptions": 0,
+   "medianFirstZoneTick": 59,
+   "medianOppFirstZoneTick": 112,
+   "avgZoneTicks": 205,
+   "avgOppZoneTicks": 486,
+   "avgMaxCaptureLead": 127
+  }
+ },
+ "cells": {
+  "nemotron-phalanx|bridge|s1": {
+   "games": 1,
+   "W": 0,
+   "L": 1,
+   "D": 0,
+   "winPct": 0,
+   "avgCapture": 127,
+   "avgOppCapture": 1002,
+   "avgDamage": 156.4,
+   "avgOppDamage": 294,
+   "avgTicks": 597,
+   "reasons": {
+    "hill_locked": 1
+   },
+   "timeouts": 2,
+   "exceptions": 0,
+   "medianFirstZoneTick": 59,
+   "medianOppFirstZoneTick": 112,
+   "avgZoneTicks": 205,
+   "avgOppZoneTicks": 486,
+   "avgMaxCaptureLead": 127
+  }
+ },
+ "losses": [
+  {
+   "opp": "nemotron-phalanx",
+   "family": "bridge",
+   "side": 1,
+   "seed": 1567277,
+   "result": "L",
+   "reason": "hill_locked",
+   "ticks": 597,
+   "capture": 127,
+   "oppCapture": 1002,
+   "damage": 156.39999999999998,
+   "oppDamage": 294,
+   "shots": 16,
+   "hits": 16,
+   "mines": 0,
+   "blocked": 0,
+   "timeouts": 2,
+   "exceptions": 0,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout",
+    "scout"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ],
+   "firstCaptureTick": 59,
+   "oppFirstCaptureTick": 264,
+   "firstZoneTick": 59,
+   "oppFirstZoneTick": 112,
+   "zoneTicks": 205,
+   "oppZoneTicks": 486,
+   "contestedTicks": 152,
+   "maxCaptureLead": 127,
+   "firstDeathTick": 104,
+   "captureLeadAtFirstDeath": 113,
+   "deaths": 4,
+   "oppDeaths": 1
+  }
+ ],
+ "games": [
+  {
+   "opp": "nemotron-phalanx",
+   "family": "bridge",
+   "side": 1,
+   "seed": 1567277,
+   "result": "L",
+   "reason": "hill_locked",
+   "ticks": 597,
+   "capture": 127,
+   "oppCapture": 1002,
+   "damage": 156.39999999999998,
+   "oppDamage": 294,
+   "shots": 16,
+   "hits": 16,
+   "mines": 0,
+   "blocked": 0,
+   "timeouts": 2,
+   "exceptions": 0,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout",
+    "scout"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ],
+   "firstCaptureTick": 59,
+   "oppFirstCaptureTick": 264,
+   "firstZoneTick": 59,
+   "oppFirstZoneTick": 112,
+   "zoneTicks": 205,
+   "oppZoneTicks": 486,
+   "contestedTicks": 152,
+   "maxCaptureLead": 127,
+   "firstDeathTick": 104,
+   "captureLeadAtFirstDeath": 113,
+   "deaths": 4,
+   "oppDeaths": 1
+  }
+ ]
+}

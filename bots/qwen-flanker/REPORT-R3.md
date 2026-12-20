@@ -76,3 +76,7 @@ bridge/s1 93.3%, city/s0 66.7% (r2: 50.0%), vs mcode-bastion 16.7%
 (r2: 0-18). One exception in the field run under parallel VM load
 (60 ms wall-clock timeout class); smoke run fault-free. Candidate
 accepted for upload; Thor gate is the arbiter.
+
+## Coordinator held-out guard (2026-12-20)
+
+Seeds 5, seed-base 920000, 300 games: **84.0%** (tuning set 83.9%; vs bastion 20.0%). No seed-tuning. Raw JSON: `r3-coord-heldout.json`.

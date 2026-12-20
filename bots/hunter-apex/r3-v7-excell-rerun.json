@@ -1,0 +1,154 @@
+{
+ "candidate": "/tmp/r3-coder/bots/hunter-apex/r3-v7.js",
+ "fieldDir": "/home/hatch/workspace/thor-arena-r3-field/controllers",
+ "seedMode": "ladder",
+ "seedBase": 910000,
+ "seeds": 5,
+ "families": [
+  "city"
+ ],
+ "sides": [
+  1
+ ],
+ "overall": {
+  "games": 1,
+  "W": 1,
+  "L": 0,
+  "D": 0,
+  "winPct": 100,
+  "avgCapture": 1000,
+  "avgOppCapture": 0,
+  "avgDamage": 282,
+  "avgOppDamage": 258,
+  "avgTicks": 1249,
+  "reasons": {
+   "hill_locked": 1
+  },
+  "timeouts": 3,
+  "exceptions": 0,
+  "medianFirstZoneTick": 64,
+  "medianOppFirstZoneTick": 110,
+  "avgZoneTicks": 1186,
+  "avgOppZoneTicks": 269,
+  "avgMaxCaptureLead": 1000
+ },
+ "byOpp": {
+  "nemotron-phalanx": {
+   "games": 1,
+   "W": 1,
+   "L": 0,
+   "D": 0,
+   "winPct": 100,
+   "avgCapture": 1000,
+   "avgOppCapture": 0,
+   "avgDamage": 282,
+   "avgOppDamage": 258,
+   "avgTicks": 1249,
+   "reasons": {
+    "hill_locked": 1
+   },
+   "timeouts": 3,
+   "exceptions": 0,
+   "medianFirstZoneTick": 64,
+   "medianOppFirstZoneTick": 110,
+   "avgZoneTicks": 1186,
+   "avgOppZoneTicks": 269,
+   "avgMaxCaptureLead": 1000
+  }
+ },
+ "famSide": {
+  "city/s1": {
+   "games": 1,
+   "W": 1,
+   "L": 0,
+   "D": 0,
+   "winPct": 100,
+   "avgCapture": 1000,
+   "avgOppCapture": 0,
+   "avgDamage": 282,
+   "avgOppDamage": 258,
+   "avgTicks": 1249,
+   "reasons": {
+    "hill_locked": 1
+   },
+   "timeouts": 3,
+   "exceptions": 0,
+   "medianFirstZoneTick": 64,
+   "medianOppFirstZoneTick": 110,
+   "avgZoneTicks": 1186,
+   "avgOppZoneTicks": 269,
+   "avgMaxCaptureLead": 1000
+  }
+ },
+ "cells": {
+  "nemotron-phalanx|city|s1": {
+   "games": 1,
+   "W": 1,
+   "L": 0,
+   "D": 0,
+   "winPct": 100,
+   "avgCapture": 1000,
+   "avgOppCapture": 0,
+   "avgDamage": 282,
+   "avgOppDamage": 258,
+   "avgTicks": 1249,
+   "reasons": {
+    "hill_locked": 1
+   },
+   "timeouts": 3,
+   "exceptions": 0,
+   "medianFirstZoneTick": 64,
+   "medianOppFirstZoneTick": 110,
+   "avgZoneTicks": 1186,
+   "avgOppZoneTicks": 269,
+   "avgMaxCaptureLead": 1000
+  }
+ },
+ "losses": [],
+ "games": [
+  {
+   "opp": "nemotron-phalanx",
+   "family": "city",
+   "side": 1,
+   "seed": 1503925,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 1249,
+   "capture": 1000,
+   "oppCapture": 0,
+   "damage": 282,
+   "oppDamage": 258,
+   "shots": 30,
+   "hits": 30,
+   "mines": 0,
+   "blocked": 0,
+   "timeouts": 3,
+   "exceptions": 0,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout",
+    "scout"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ],
+   "firstCaptureTick": 64,
+   "oppFirstCaptureTick": null,
+   "firstZoneTick": 64,
+   "oppFirstZoneTick": 110,
+   "zoneTicks": 1186,
+   "oppZoneTicks": 269,
+   "contestedTicks": 269,
+   "maxCaptureLead": 1000,
+   "firstDeathTick": 118,
+   "captureLeadAtFirstDeath": 129,
+   "deaths": 3,
+   "oppDeaths": 3
+  }
+ ]
+}

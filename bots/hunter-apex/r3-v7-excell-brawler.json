@@ -1,0 +1,199 @@
+{
+ "candidate": "/tmp/r3-coder/bots/hunter-apex/r3-v7.js",
+ "fieldDir": "/home/hatch/workspace/thor-arena-r3-field/controllers",
+ "seedMode": "ladder",
+ "seedBase": 910000,
+ "seeds": 5,
+ "families": [
+  "city"
+ ],
+ "sides": [
+  0
+ ],
+ "overall": {
+  "games": 1,
+  "W": 0,
+  "L": 1,
+  "D": 0,
+  "winPct": 0,
+  "avgCapture": 82,
+  "avgOppCapture": 3,
+  "avgDamage": 176.8,
+  "avgOppDamage": 382,
+  "avgTicks": 305,
+  "reasons": {
+   "elimination": 1
+  },
+  "timeouts": 3,
+  "exceptions": 0,
+  "medianFirstZoneTick": 64,
+  "medianOppFirstZoneTick": 117,
+  "avgZoneTicks": 241,
+  "avgOppZoneTicks": 189,
+  "avgMaxCaptureLead": 82
+ },
+ "byOpp": {
+  "brawler": {
+   "games": 1,
+   "W": 0,
+   "L": 1,
+   "D": 0,
+   "winPct": 0,
+   "avgCapture": 82,
+   "avgOppCapture": 3,
+   "avgDamage": 176.8,
+   "avgOppDamage": 382,
+   "avgTicks": 305,
+   "reasons": {
+    "elimination": 1
+   },
+   "timeouts": 3,
+   "exceptions": 0,
+   "medianFirstZoneTick": 64,
+   "medianOppFirstZoneTick": 117,
+   "avgZoneTicks": 241,
+   "avgOppZoneTicks": 189,
+   "avgMaxCaptureLead": 82
+  }
+ },
+ "famSide": {
+  "city/s0": {
+   "games": 1,
+   "W": 0,
+   "L": 1,
+   "D": 0,
+   "winPct": 0,
+   "avgCapture": 82,
+   "avgOppCapture": 3,
+   "avgDamage": 176.8,
+   "avgOppDamage": 382,
+   "avgTicks": 305,
+   "reasons": {
+    "elimination": 1
+   },
+   "timeouts": 3,
+   "exceptions": 0,
+   "medianFirstZoneTick": 64,
+   "medianOppFirstZoneTick": 117,
+   "avgZoneTicks": 241,
+   "avgOppZoneTicks": 189,
+   "avgMaxCaptureLead": 82
+  }
+ },
+ "cells": {
+  "brawler|city|s0": {
+   "games": 1,
+   "W": 0,
+   "L": 1,
+   "D": 0,
+   "winPct": 0,
+   "avgCapture": 82,
+   "avgOppCapture": 3,
+   "avgDamage": 176.8,
+   "avgOppDamage": 382,
+   "avgTicks": 305,
+   "reasons": {
+    "elimination": 1
+   },
+   "timeouts": 3,
+   "exceptions": 0,
+   "medianFirstZoneTick": 64,
+   "medianOppFirstZoneTick": 117,
+   "avgZoneTicks": 241,
+   "avgOppZoneTicks": 189,
+   "avgMaxCaptureLead": 82
+  }
+ },
+ "losses": [
+  {
+   "opp": "brawler",
+   "family": "city",
+   "side": 0,
+   "seed": 1448492,
+   "result": "L",
+   "reason": "elimination",
+   "ticks": 305,
+   "capture": 82,
+   "oppCapture": 3,
+   "damage": 176.8,
+   "oppDamage": 382,
+   "shots": 18,
+   "hits": 17,
+   "mines": 0,
+   "blocked": 9,
+   "timeouts": 3,
+   "exceptions": 0,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout",
+    "scout"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "scout"
+   ],
+   "firstCaptureTick": 64,
+   "oppFirstCaptureTick": 305,
+   "firstZoneTick": 64,
+   "oppFirstZoneTick": 117,
+   "zoneTicks": 241,
+   "oppZoneTicks": 189,
+   "contestedTicks": 188,
+   "maxCaptureLead": 82,
+   "firstDeathTick": 125,
+   "captureLeadAtFirstDeath": 82,
+   "deaths": 5,
+   "oppDeaths": 1
+  }
+ ],
+ "games": [
+  {
+   "opp": "brawler",
+   "family": "city",
+   "side": 0,
+   "seed": 1448492,
+   "result": "L",
+   "reason": "elimination",
+   "ticks": 305,
+   "capture": 82,
+   "oppCapture": 3,
+   "damage": 176.8,
+   "oppDamage": 382,
+   "shots": 18,
+   "hits": 17,
+   "mines": 0,
+   "blocked": 9,
+   "timeouts": 3,
+   "exceptions": 0,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout",
+    "scout"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "scout"
+   ],
+   "firstCaptureTick": 64,
+   "oppFirstCaptureTick": 305,
+   "firstZoneTick": 64,
+   "oppFirstZoneTick": 117,
+   "zoneTicks": 241,
+   "oppZoneTicks": 189,
+   "contestedTicks": 188,
+   "maxCaptureLead": 82,
+   "firstDeathTick": 125,
+   "captureLeadAtFirstDeath": 82,
+   "deaths": 5,
+   "oppDeaths": 1
+  }
+ ]
+}

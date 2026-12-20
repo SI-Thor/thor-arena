@@ -43,3 +43,7 @@ V1 spec gave exact structure (helpers, tick flow, gun priorities) after r2 seat 
 ## Coordinator verification (2026-12-20)
 
 Independent rerun of the field battery (seeds 3, seed-base 910000, --trace): **62.2% (112W-68L), to147 ex5** under parallel VM load (seat's clean rerun: 62.8%, to2 ex1 with the single exception probed isolated to ex0 — load-induced hard-timeout faults, not code throws; the Thor upload gate arbitrates tick cost). Targeted criteria all met in the coordinator run: vs gemma+qwen 44.4% combined, median firstZoneTick 61v61 / 61v62, avgCapture 461 / 363. vs bastion 0/18 at damage parity (287v317) remains the wall. Raw JSON: `r3-coord-field.json`. Verdict: accepted for round 3.
+
+## Coordinator held-out guard (2026-12-20)
+
+Seeds 5, seed-base 920000, 300 games: **61.3%** (tuning set 62.2%). No seed-tuning. Raw JSON: `r3-coord-heldout.json`.

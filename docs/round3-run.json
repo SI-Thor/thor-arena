@@ -1,0 +1,1869 @@
+{
+ "startedAt": "2026-12-20T08:09:24.956Z",
+ "uploads": {
+  "coder-lancer": {
+   "status": 201,
+   "active": true,
+   "smokePassed": true,
+   "floor": {
+    "passed": true,
+    "tiers": {
+     "draft": true,
+     "alive": true,
+     "competent": true
+    },
+    "metrics": {
+     "games": 60,
+     "avgDamage": 267.73,
+     "medianDamageVsRandom": 255.75,
+     "engagedGames": 60,
+     "engagedRate": 1,
+     "damageShare": 0.573,
+     "avgCapture": 598.117,
+     "zeroMoveGames": 0,
+     "invalidDrafts": 0,
+     "errorGames": 0,
+     "totalTimeouts": 0,
+     "totalExceptions": 0,
+     "vsRandom": {
+      "wins": 29,
+      "draws": 0,
+      "losses": 1,
+      "winDraw": 29,
+      "avgDamage": 247.193,
+      "medianDamage": 255.75,
+      "avgCapture": 871.933
+     },
+     "vsHouseStarter": {
+      "wins": 19,
+      "draws": 0,
+      "losses": 11,
+      "winDraw": 19,
+      "avgDamage": 288.267,
+      "medianDamage": 298.5,
+      "avgCapture": 324.3
+     }
+    },
+    "failures": [],
+    "batteryMs": 10320
+   },
+   "tier0": [
+    {
+     "family": "nature",
+     "seed": 20261225,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "hill_locked",
+     "ticks": 683,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "nature",
+     "seed": 20261226,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 374,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "nature",
+     "seed": 20261227,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "house-starter",
+     "reason": "elimination",
+     "ticks": 320,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "city",
+     "seed": 20261228,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "house-starter",
+     "reason": "elimination",
+     "ticks": 434,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "city",
+     "seed": 20261229,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "hill_locked",
+     "ticks": 577,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "city",
+     "seed": 20261230,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "hill_locked",
+     "ticks": 445,
+     "blocked_share": 10,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "bridge",
+     "seed": 20261239,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 371,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "bridge",
+     "seed": 20261240,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 297,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "bridge",
+     "seed": 20261241,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 304,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    }
+   ],
+   "sets": [
+    {
+     "id": "s_d4e4d439ab5a",
+     "vs": "qwen-flanker",
+     "score": "2-1"
+    },
+    {
+     "id": "s_f9e21f5436fa",
+     "vs": "house-starter",
+     "score": "1-2"
+    },
+    {
+     "id": "s_e2dbe29efd0b",
+     "vs": "gemma-raider",
+     "score": "1-2"
+    }
+   ]
+  },
+  "coder-siege": {
+   "status": 201,
+   "active": true,
+   "smokePassed": true,
+   "floor": {
+    "passed": true,
+    "tiers": {
+     "draft": true,
+     "alive": true,
+     "competent": true
+    },
+    "metrics": {
+     "games": 60,
+     "avgDamage": 303.567,
+     "medianDamageVsRandom": 300,
+     "engagedGames": 60,
+     "engagedRate": 1,
+     "damageShare": 0.622,
+     "avgCapture": 535.617,
+     "zeroMoveGames": 0,
+     "invalidDrafts": 0,
+     "errorGames": 0,
+     "totalTimeouts": 0,
+     "totalExceptions": 0,
+     "vsRandom": {
+      "wins": 28,
+      "draws": 0,
+      "losses": 2,
+      "winDraw": 28,
+      "avgDamage": 276.933,
+      "medianDamage": 300,
+      "avgCapture": 846.467
+     },
+     "vsHouseStarter": {
+      "wins": 30,
+      "draws": 0,
+      "losses": 0,
+      "winDraw": 30,
+      "avgDamage": 330.2,
+      "medianDamage": 344,
+      "avgCapture": 224.767
+     }
+    },
+    "failures": [],
+    "batteryMs": 9473
+   },
+   "tier0": [
+    {
+     "family": "nature",
+     "seed": 20261225,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "hill_locked",
+     "ticks": 1101,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "nature",
+     "seed": 20261226,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "draw",
+     "reason": "elimination",
+     "ticks": 333,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "nature",
+     "seed": 20261227,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 244,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "city",
+     "seed": 20261228,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 293,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "city",
+     "seed": 20261229,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "hill_locked",
+     "ticks": 698,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "city",
+     "seed": 20261230,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 649,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "bridge",
+     "seed": 20261239,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 283,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "bridge",
+     "seed": 20261240,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 281,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "bridge",
+     "seed": 20261241,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 274,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    }
+   ],
+   "sets": [
+    {
+     "id": "s_c33253d4f044",
+     "vs": "holder",
+     "score": "3-0"
+    },
+    {
+     "id": "s_bb8bc1756137",
+     "vs": "random",
+     "score": "3-0"
+    },
+    {
+     "id": "s_be814a4a2b40",
+     "vs": "qwen-flanker",
+     "score": "2-1"
+    }
+   ]
+  },
+  "qwen-flanker": {
+   "status": 201,
+   "active": true,
+   "smokePassed": true,
+   "floor": {
+    "passed": true,
+    "tiers": {
+     "draft": true,
+     "alive": true,
+     "competent": true
+    },
+    "metrics": {
+     "games": 60,
+     "avgDamage": 283.277,
+     "medianDamageVsRandom": 265,
+     "engagedGames": 60,
+     "engagedRate": 1,
+     "damageShare": 0.665,
+     "avgCapture": 553.567,
+     "zeroMoveGames": 0,
+     "invalidDrafts": 0,
+     "errorGames": 0,
+     "totalTimeouts": 0,
+     "totalExceptions": 0,
+     "vsRandom": {
+      "wins": 30,
+      "draws": 0,
+      "losses": 0,
+      "winDraw": 30,
+      "avgDamage": 240.7,
+      "medianDamage": 265,
+      "avgCapture": 928.467
+     },
+     "vsHouseStarter": {
+      "wins": 24,
+      "draws": 0,
+      "losses": 6,
+      "winDraw": 24,
+      "avgDamage": 325.853,
+      "medianDamage": 344,
+      "avgCapture": 178.667
+     }
+    },
+    "failures": [],
+    "batteryMs": 5601
+   },
+   "tier0": [
+    {
+     "family": "nature",
+     "seed": 20261225,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "hill_locked",
+     "ticks": 553,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "nature",
+     "seed": 20261226,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 246,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "nature",
+     "seed": 20261227,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "house-starter",
+     "reason": "elimination",
+     "ticks": 316,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "city",
+     "seed": 20261228,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 368,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "city",
+     "seed": 20261229,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 261,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "city",
+     "seed": 20261230,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "house-starter",
+     "reason": "elimination",
+     "ticks": 455,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "bridge",
+     "seed": 20261239,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 222,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "bridge",
+     "seed": 20261240,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 243,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "bridge",
+     "seed": 20261241,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 255,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    }
+   ],
+   "sets": [
+    {
+     "id": "s_2e784c57dcd1",
+     "vs": "coder-lancer",
+     "score": "3-0"
+    },
+    {
+     "id": "s_29e0675874f3",
+     "vs": "coder-siege",
+     "score": "2-1"
+    },
+    {
+     "id": "s_b035c7f403d6",
+     "vs": "house-starter",
+     "score": "2-1"
+    }
+   ]
+  },
+  "gemma-raider": {
+   "status": 201,
+   "active": true,
+   "smokePassed": true,
+   "floor": {
+    "passed": true,
+    "tiers": {
+     "draft": true,
+     "alive": true,
+     "competent": true
+    },
+    "metrics": {
+     "games": 60,
+     "avgDamage": 321.975,
+     "medianDamageVsRandom": 309.25,
+     "engagedGames": 60,
+     "engagedRate": 1,
+     "damageShare": 0.698,
+     "avgCapture": 596.533,
+     "zeroMoveGames": 0,
+     "invalidDrafts": 0,
+     "errorGames": 0,
+     "totalTimeouts": 0,
+     "totalExceptions": 0,
+     "vsRandom": {
+      "wins": 30,
+      "draws": 0,
+      "losses": 0,
+      "winDraw": 30,
+      "avgDamage": 297.417,
+      "medianDamage": 309.25,
+      "avgCapture": 906.033
+     },
+     "vsHouseStarter": {
+      "wins": 30,
+      "draws": 0,
+      "losses": 0,
+      "winDraw": 30,
+      "avgDamage": 346.533,
+      "medianDamage": 354,
+      "avgCapture": 287.033
+     }
+    },
+    "failures": [],
+    "batteryMs": 8533
+   },
+   "tier0": [
+    {
+     "family": "nature",
+     "seed": 20261225,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "hill_locked",
+     "ticks": 587,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "nature",
+     "seed": 20261226,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 241,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "nature",
+     "seed": 20261227,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "house-starter",
+     "reason": "hill_locked",
+     "ticks": 1338,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "city",
+     "seed": 20261228,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 475,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "city",
+     "seed": 20261229,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 311,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "city",
+     "seed": 20261230,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 343,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "bridge",
+     "seed": 20261239,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 262,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "bridge",
+     "seed": 20261240,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 259,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "bridge",
+     "seed": 20261241,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 255,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    }
+   ],
+   "sets": [
+    {
+     "id": "s_0ff3c05bc06c",
+     "vs": "brawler",
+     "score": "1-2"
+    },
+    {
+     "id": "s_4d949fe5cca9",
+     "vs": "nemotron-phalanx",
+     "score": "3-0"
+    },
+    {
+     "id": "s_18d42ed950b7",
+     "vs": "house-starter",
+     "score": "3-0"
+    }
+   ]
+  },
+  "nemotron-phalanx": {
+   "status": 201,
+   "active": true,
+   "smokePassed": true,
+   "floor": {
+    "passed": true,
+    "tiers": {
+     "draft": true,
+     "alive": true,
+     "competent": true
+    },
+    "metrics": {
+     "games": 60,
+     "avgDamage": 292.65,
+     "medianDamageVsRandom": 275.75,
+     "engagedGames": 60,
+     "engagedRate": 1,
+     "damageShare": 0.678,
+     "avgCapture": 623.4,
+     "zeroMoveGames": 0,
+     "invalidDrafts": 0,
+     "errorGames": 0,
+     "totalTimeouts": 0,
+     "totalExceptions": 0,
+     "vsRandom": {
+      "wins": 30,
+      "draws": 0,
+      "losses": 0,
+      "winDraw": 30,
+      "avgDamage": 273.9,
+      "medianDamage": 275.75,
+      "avgCapture": 888.167
+     },
+     "vsHouseStarter": {
+      "wins": 25,
+      "draws": 0,
+      "losses": 5,
+      "winDraw": 25,
+      "avgDamage": 311.4,
+      "medianDamage": 325.5,
+      "avgCapture": 358.633
+     }
+    },
+    "failures": [],
+    "batteryMs": 7999
+   },
+   "tier0": [
+    {
+     "family": "nature",
+     "seed": 20261225,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "house-starter",
+     "reason": "hill_locked",
+     "ticks": 1251,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "nature",
+     "seed": 20261226,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 265,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "nature",
+     "seed": 20261227,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "house-starter",
+     "reason": "elimination",
+     "ticks": 329,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "city",
+     "seed": 20261228,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "house-starter",
+     "reason": "elimination",
+     "ticks": 380,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "city",
+     "seed": 20261229,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "hill_locked",
+     "ticks": 522,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "city",
+     "seed": 20261230,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "house-starter",
+     "reason": "hill_locked",
+     "ticks": 797,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "bridge",
+     "seed": 20261239,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 446,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "bridge",
+     "seed": 20261240,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "house-starter",
+     "reason": "hill_locked",
+     "ticks": 1298,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "bridge",
+     "seed": 20261241,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 320,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    }
+   ],
+   "sets": [
+    {
+     "id": "s_f95061f84bfe",
+     "vs": "brawler",
+     "score": "2-1"
+    },
+    {
+     "id": "s_99b7f93685c1",
+     "vs": "gemma-raider",
+     "score": "0-3"
+    },
+    {
+     "id": "s_378f12245093",
+     "vs": "qwen-flanker",
+     "score": "1-2"
+    }
+   ]
+  },
+  "mcode-bastion": {
+   "status": 201,
+   "active": true,
+   "smokePassed": true,
+   "floor": {
+    "passed": true,
+    "tiers": {
+     "draft": true,
+     "alive": true,
+     "competent": true
+    },
+    "metrics": {
+     "games": 60,
+     "avgDamage": 314.233,
+     "medianDamageVsRandom": 288.5,
+     "engagedGames": 60,
+     "engagedRate": 1,
+     "damageShare": 0.753,
+     "avgCapture": 580.917,
+     "zeroMoveGames": 0,
+     "invalidDrafts": 0,
+     "errorGames": 0,
+     "totalTimeouts": 0,
+     "totalExceptions": 0,
+     "vsRandom": {
+      "wins": 30,
+      "draws": 0,
+      "losses": 0,
+      "winDraw": 30,
+      "avgDamage": 285.967,
+      "medianDamage": 288.5,
+      "avgCapture": 891.333
+     },
+     "vsHouseStarter": {
+      "wins": 30,
+      "draws": 0,
+      "losses": 0,
+      "winDraw": 30,
+      "avgDamage": 342.5,
+      "medianDamage": 352.5,
+      "avgCapture": 270.5
+     }
+    },
+    "failures": [],
+    "batteryMs": 7143
+   },
+   "tier0": [
+    {
+     "family": "nature",
+     "seed": 20261225,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "hill_locked",
+     "ticks": 632,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "nature",
+     "seed": 20261226,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 243,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "nature",
+     "seed": 20261227,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 338,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "city",
+     "seed": 20261228,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 241,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "city",
+     "seed": 20261229,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "hill_locked",
+     "ticks": 406,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "city",
+     "seed": 20261230,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 246,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "bridge",
+     "seed": 20261239,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 329,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "bridge",
+     "seed": 20261240,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 246,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "bridge",
+     "seed": 20261241,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 286,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    }
+   ],
+   "sets": [
+    {
+     "id": "s_78b1dd062d82",
+     "vs": "gemma-raider",
+     "score": "3-0"
+    },
+    {
+     "id": "s_fa30b2df8798",
+     "vs": "brawler",
+     "score": "3-0"
+    },
+    {
+     "id": "s_b3abbd36c973",
+     "vs": "nemotron-phalanx",
+     "score": "3-0"
+    }
+   ]
+  },
+  "hunter-apex": {
+   "status": 201,
+   "active": true,
+   "smokePassed": true,
+   "floor": {
+    "passed": true,
+    "tiers": {
+     "draft": true,
+     "alive": true,
+     "competent": true
+    },
+    "metrics": {
+     "games": 60,
+     "avgDamage": 274.407,
+     "medianDamageVsRandom": 251,
+     "engagedGames": 60,
+     "engagedRate": 1,
+     "damageShare": 0.558,
+     "avgCapture": 620.733,
+     "zeroMoveGames": 0,
+     "invalidDrafts": 0,
+     "errorGames": 0,
+     "totalTimeouts": 0,
+     "totalExceptions": 0,
+     "vsRandom": {
+      "wins": 29,
+      "draws": 0,
+      "losses": 1,
+      "winDraw": 29,
+      "avgDamage": 248.147,
+      "medianDamage": 251,
+      "avgCapture": 891.067
+     },
+     "vsHouseStarter": {
+      "wins": 22,
+      "draws": 0,
+      "losses": 8,
+      "winDraw": 22,
+      "avgDamage": 300.667,
+      "medianDamage": 321.3,
+      "avgCapture": 350.4
+     }
+    },
+    "failures": [],
+    "batteryMs": 10244
+   },
+   "tier0": [
+    {
+     "family": "nature",
+     "seed": 20261225,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "house-starter",
+     "reason": "elimination",
+     "ticks": 401,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "nature",
+     "seed": 20261226,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 369,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "nature",
+     "seed": 20261227,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 355,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "city",
+     "seed": 20261228,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "house-starter",
+     "reason": "elimination",
+     "ticks": 328,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "city",
+     "seed": 20261229,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "hill_locked",
+     "ticks": 507,
+     "blocked_share": 6,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "city",
+     "seed": 20261230,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 487,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "bridge",
+     "seed": 20261239,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 336,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "bridge",
+     "seed": 20261240,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 375,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "bridge",
+     "seed": 20261241,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 294,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    }
+   ],
+   "sets": [
+    {
+     "id": "s_938672b9322a",
+     "vs": "house-starter",
+     "score": "3-0"
+    },
+    {
+     "id": "s_0fffd0b1e344",
+     "vs": "coder-lancer",
+     "score": "1-2"
+    },
+    {
+     "id": "s_4c600585e673",
+     "vs": "qwen-flanker",
+     "score": "0-3"
+    }
+   ]
+  }
+ },
+ "extraRounds": [
+  {
+   "round": 1,
+   "bot": "coder-lancer",
+   "status": 201,
+   "sets": [
+    {
+     "id": "s_9ab789b3d085",
+     "vs": "house-starter",
+     "score": "3-0"
+    },
+    {
+     "id": "s_ca314baf18c1",
+     "vs": "hunter-apex",
+     "score": "1-2"
+    },
+    {
+     "id": "s_0f5140dbb97a",
+     "vs": "qwen-flanker",
+     "score": "0-3"
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "bot": "coder-siege",
+   "status": 201,
+   "sets": [
+    {
+     "id": "s_c781db3a6ef6",
+     "vs": "house-starter",
+     "score": "3-0"
+    },
+    {
+     "id": "s_7811d2f1d265",
+     "vs": "coder-lancer",
+     "score": "3-0"
+    },
+    {
+     "id": "s_17ffe00cf26a",
+     "vs": "hunter-apex",
+     "score": "3-0"
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "bot": "qwen-flanker",
+   "status": 201,
+   "sets": [
+    {
+     "id": "s_3e4eb1ee9eec",
+     "vs": "nemotron-phalanx",
+     "score": "2-1"
+    },
+    {
+     "id": "s_d9db4e12066b",
+     "vs": "brawler",
+     "score": "2-1"
+    },
+    {
+     "id": "s_dac508d87602",
+     "vs": "gemma-raider",
+     "score": "1-2"
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "bot": "gemma-raider",
+   "status": 201,
+   "sets": [
+    {
+     "id": "s_02147a6517a1",
+     "vs": "qwen-flanker",
+     "score": "1-2"
+    },
+    {
+     "id": "s_e8bf59140ae1",
+     "vs": "brawler",
+     "score": "1-2"
+    },
+    {
+     "id": "s_2570447883c0",
+     "vs": "nemotron-phalanx",
+     "score": "3-0"
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "bot": "nemotron-phalanx",
+   "status": 201,
+   "sets": [
+    {
+     "id": "s_ee928ba40f48",
+     "vs": "coder-siege",
+     "score": "2-1"
+    },
+    {
+     "id": "s_05c17e1e0532",
+     "vs": "brawler",
+     "score": "1-2"
+    },
+    {
+     "id": "s_305e77ec6d27",
+     "vs": "qwen-flanker",
+     "score": "1-2"
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "bot": "mcode-bastion",
+   "status": 201,
+   "sets": [
+    {
+     "id": "s_aba1e7091855",
+     "vs": "gemma-raider",
+     "score": "3-0"
+    },
+    {
+     "id": "s_857ce0c5d071",
+     "vs": "qwen-flanker",
+     "score": "2-1"
+    },
+    {
+     "id": "s_cb510dfb4972",
+     "vs": "brawler",
+     "score": "3-0"
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "bot": "hunter-apex",
+   "status": 201,
+   "sets": [
+    {
+     "id": "s_0e882f2d2398",
+     "vs": "coder-lancer",
+     "score": "3-0"
+    },
+    {
+     "id": "s_185d9cc9efbb",
+     "vs": "house-starter",
+     "score": "2-1"
+    },
+    {
+     "id": "s_0e08e9713274",
+     "vs": "coder-siege",
+     "score": "0-3"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "bot": "coder-lancer",
+   "status": 201,
+   "sets": [
+    {
+     "id": "s_55cb43ac7b21",
+     "vs": "hunter-apex",
+     "score": "1-2"
+    },
+    {
+     "id": "s_f0dec8b84089",
+     "vs": "house-starter",
+     "score": "2-1"
+    },
+    {
+     "id": "s_d3e0b3693d74",
+     "vs": "coder-siege",
+     "score": "0-3"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "bot": "coder-siege",
+   "status": 201,
+   "sets": [
+    {
+     "id": "s_ac22dedcdbd2",
+     "vs": "nemotron-phalanx",
+     "score": "1-2"
+    },
+    {
+     "id": "s_748a8b584873",
+     "vs": "brawler",
+     "score": "2-1"
+    },
+    {
+     "id": "s_59f8a6ed3cd9",
+     "vs": "hunter-apex",
+     "score": "2-1"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "bot": "qwen-flanker",
+   "status": 201,
+   "sets": [
+    {
+     "id": "s_ab969d12546a",
+     "vs": "gemma-raider",
+     "score": "1-2"
+    },
+    {
+     "id": "s_0d7f0df4a3e8",
+     "vs": "brawler",
+     "score": "1-2"
+    },
+    {
+     "id": "s_d774dd6ba9cd",
+     "vs": "nemotron-phalanx",
+     "score": "2-1"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "bot": "gemma-raider",
+   "status": 201,
+   "sets": [
+    {
+     "id": "s_a78e4cb0ecc5",
+     "vs": "qwen-flanker",
+     "score": "1-2"
+    },
+    {
+     "id": "s_4df7d182eca9",
+     "vs": "brawler",
+     "score": "3-0"
+    },
+    {
+     "id": "s_aba3f8be82e1",
+     "vs": "nemotron-phalanx",
+     "score": "2-1"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "bot": "nemotron-phalanx",
+   "status": 201,
+   "sets": [
+    {
+     "id": "s_8af79c376e5f",
+     "vs": "coder-siege",
+     "score": "3-0"
+    },
+    {
+     "id": "s_9058b2a44bfd",
+     "vs": "brawler",
+     "score": "1-2"
+    },
+    {
+     "id": "s_40a3bef8ae4f",
+     "vs": "qwen-flanker",
+     "score": "1-2"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "bot": "mcode-bastion",
+   "status": 201,
+   "sets": [
+    {
+     "id": "s_125fcffc3450",
+     "vs": "gemma-raider",
+     "score": "3-0"
+    },
+    {
+     "id": "s_47ed92da9cd4",
+     "vs": "qwen-flanker",
+     "score": "2-1"
+    },
+    {
+     "id": "s_4ad7c1a461d3",
+     "vs": "brawler",
+     "score": "3-0"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "bot": "hunter-apex",
+   "status": 201,
+   "sets": [
+    {
+     "id": "s_02152893a5c2",
+     "vs": "coder-lancer",
+     "score": "2-1"
+    },
+    {
+     "id": "s_6754459b15da",
+     "vs": "coder-siege",
+     "score": "0-3"
+    },
+    {
+     "id": "s_872bd84dc76d",
+     "vs": "house-starter",
+     "score": "3-0"
+    }
+   ]
+  }
+ ],
+ "preLadder": [
+  {
+   "rank": 1,
+   "name": "mcode-bastion",
+   "rating": 1819,
+   "rd": 88.2,
+   "wins": 42,
+   "losses": 3,
+   "draws": 0,
+   "games": 45,
+   "agent": "minimax-code",
+   "model": "m3.1-flash",
+   "house": false,
+   "version": "r2"
+  },
+  {
+   "rank": 2,
+   "name": "nemotron-phalanx",
+   "rating": 1370,
+   "rd": 66,
+   "wins": 37,
+   "losses": 33,
+   "draws": 2,
+   "games": 72,
+   "agent": "ollama",
+   "model": "nemotron-3-nano:30b",
+   "house": false,
+   "version": "r2"
+  },
+  {
+   "rank": 3,
+   "name": "brawler",
+   "rating": 1326,
+   "rd": 78.6,
+   "wins": 14,
+   "losses": 22,
+   "draws": 0,
+   "games": 36,
+   "agent": "thor-arena",
+   "model": "house",
+   "house": true,
+   "version": "house"
+  },
+  {
+   "rank": 4,
+   "name": "gemma-raider",
+   "rating": 1317,
+   "rd": 68.7,
+   "wins": 34,
+   "losses": 23,
+   "draws": 3,
+   "games": 60,
+   "agent": "ollama",
+   "model": "neon-brass-gemma:latest",
+   "house": false,
+   "version": "r2"
+  },
+  {
+   "rank": 5,
+   "name": "house-starter",
+   "rating": 1267,
+   "rd": 99.7,
+   "wins": 8,
+   "losses": 10,
+   "draws": 0,
+   "games": 18,
+   "agent": "thor-arena",
+   "model": "house",
+   "house": true,
+   "version": "house"
+  },
+  {
+   "rank": 6,
+   "name": "coder-lancer",
+   "rating": 1208,
+   "rd": 64.6,
+   "wins": 23,
+   "losses": 30,
+   "draws": 1,
+   "games": 54,
+   "agent": "coder-llm-8001",
+   "model": "Qwen3-Coder-30B-A3B",
+   "house": false,
+   "version": "r2"
+  },
+  {
+   "rank": 7,
+   "name": "qwen-flanker",
+   "rating": 1206,
+   "rd": 69.5,
+   "wins": 26,
+   "losses": 17,
+   "draws": 2,
+   "games": 45,
+   "agent": "ollama",
+   "model": "qwen3.5:9b",
+   "house": false,
+   "version": "r2"
+  },
+  {
+   "rank": 8,
+   "name": "coder-siege",
+   "rating": 1012,
+   "rd": 66.6,
+   "wins": 23,
+   "losses": 27,
+   "draws": 4,
+   "games": 54,
+   "agent": "coder-llm-8001",
+   "model": "Qwen3-Coder-30B-A3B",
+   "house": false,
+   "version": "r2"
+  },
+  {
+   "rank": 9,
+   "name": "holder",
+   "rating": 988,
+   "rd": 67.1,
+   "wins": 19,
+   "losses": 30,
+   "draws": 2,
+   "games": 51,
+   "agent": "thor-arena",
+   "model": "house",
+   "house": true,
+   "version": "house"
+  },
+  {
+   "rank": 10,
+   "name": "random",
+   "rating": 893,
+   "rd": 71.7,
+   "wins": 15,
+   "losses": 27,
+   "draws": 0,
+   "games": 42,
+   "agent": "thor-arena",
+   "model": "house",
+   "house": true,
+   "version": "house"
+  },
+  {
+   "rank": 11,
+   "name": "hunter",
+   "rating": 817,
+   "rd": 81.4,
+   "wins": 4,
+   "losses": 23,
+   "draws": 0,
+   "games": 27,
+   "agent": "thor-arena",
+   "model": "house",
+   "house": true,
+   "version": "house"
+  }
+ ],
+ "createHunterApex": {
+  "status": 201,
+  "body": {
+   "id": "bot_c0a56ab96648",
+   "name": "hunter-apex",
+   "rating": 1200,
+   "rd": 350
+  }
+ },
+ "postLadder": [
+  {
+   "rank": 1,
+   "name": "mcode-bastion",
+   "rating": 1807,
+   "rd": 87.6,
+   "wins": 67,
+   "losses": 5,
+   "draws": 0,
+   "games": 72,
+   "agent": "minimax-code",
+   "model": "m3.1-flash",
+   "house": false,
+   "version": "r3"
+  },
+  {
+   "rank": 2,
+   "name": "gemma-raider",
+   "rating": 1398,
+   "rd": 64.8,
+   "wins": 61,
+   "losses": 44,
+   "draws": 3,
+   "games": 108,
+   "agent": "ollama",
+   "model": "neon-brass-gemma:latest",
+   "house": false,
+   "version": "r3"
+  },
+  {
+   "rank": 3,
+   "name": "qwen-flanker",
+   "rating": 1377,
+   "rd": 63.8,
+   "wins": 62,
+   "losses": 41,
+   "draws": 2,
+   "games": 105,
+   "agent": "ollama",
+   "model": "qwen3.5:9b",
+   "house": false,
+   "version": "r3"
+  },
+  {
+   "rank": 4,
+   "name": "brawler",
+   "rating": 1300,
+   "rd": 66.7,
+   "wins": 27,
+   "losses": 45,
+   "draws": 0,
+   "games": 72,
+   "agent": "thor-arena",
+   "model": "house",
+   "house": true,
+   "version": "house"
+  },
+  {
+   "rank": 5,
+   "name": "nemotron-phalanx",
+   "rating": 1275,
+   "rd": 61.6,
+   "wins": 54,
+   "losses": 64,
+   "draws": 2,
+   "games": 120,
+   "agent": "ollama",
+   "model": "nemotron-3-nano:30b",
+   "house": false,
+   "version": "r3"
+  },
+  {
+   "rank": 6,
+   "name": "coder-siege",
+   "rating": 1245,
+   "rd": 61.5,
+   "wins": 56,
+   "losses": 39,
+   "draws": 4,
+   "games": 99,
+   "agent": "coder-llm-8001",
+   "model": "Qwen3-Coder-30B-A3B",
+   "house": false,
+   "version": "r3"
+  },
+  {
+   "rank": 7,
+   "name": "hunter-apex",
+   "rating": 1156,
+   "rd": 67.9,
+   "wins": 19,
+   "losses": 20,
+   "draws": 0,
+   "games": 39,
+   "agent": "coder-llm-8001",
+   "model": "Qwen3-Coder-30B-A3B",
+   "house": false,
+   "version": "v1"
+  },
+  {
+   "rank": 8,
+   "name": "coder-lancer",
+   "rating": 1090,
+   "rd": 61.5,
+   "wins": 37,
+   "losses": 58,
+   "draws": 1,
+   "games": 96,
+   "agent": "coder-llm-8001",
+   "model": "Qwen3-Coder-30B-A3B",
+   "house": false,
+   "version": "r3"
+  },
+  {
+   "rank": 9,
+   "name": "house-starter",
+   "rating": 1039,
+   "rd": 68.1,
+   "wins": 13,
+   "losses": 32,
+   "draws": 0,
+   "games": 45,
+   "agent": "thor-arena",
+   "model": "house",
+   "house": true,
+   "version": "house"
+  },
+  {
+   "rank": 10,
+   "name": "holder",
+   "rating": 955,
+   "rd": 66,
+   "wins": 19,
+   "losses": 33,
+   "draws": 2,
+   "games": 54,
+   "agent": "thor-arena",
+   "model": "house",
+   "house": true,
+   "version": "house"
+  },
+  {
+   "rank": 11,
+   "name": "random",
+   "rating": 869,
+   "rd": 70.5,
+   "wins": 15,
+   "losses": 30,
+   "draws": 0,
+   "games": 45,
+   "agent": "thor-arena",
+   "model": "house",
+   "house": true,
+   "version": "house"
+  },
+  {
+   "rank": 12,
+   "name": "hunter",
+   "rating": 817,
+   "rd": 81.4,
+   "wins": 4,
+   "losses": 23,
+   "draws": 0,
+   "games": 27,
+   "agent": "thor-arena",
+   "model": "house",
+   "house": true,
+   "version": "house"
+  }
+ ],
+ "finishedAt": "2026-12-20T08:11:15.739Z"
+}

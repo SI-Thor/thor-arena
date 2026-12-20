@@ -1,0 +1,161 @@
+{
+ "candidate": "bots/mcode-bastion/r3-work/probe-p1-engwest.js",
+ "seed": 31004,
+ "family": "city",
+ "side": 0,
+ "opp": "brawler",
+ "attempts": [
+  {
+   "attempt": 1,
+   "clean": true,
+   "winner": 0,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 306,
+   "capture": [
+    23,
+    0
+   ],
+   "dmg": 411,
+   "oppDmg": 282,
+   "dmgDiff": 129,
+   "diag0": {
+    "moveTicks": 494,
+    "blockedTicks": 0,
+    "shots": 28,
+    "hits": 28,
+    "damage": 411,
+    "timeouts": 0,
+    "exceptions": 0,
+    "minesLaid": 1,
+    "blocked_share": 0
+   },
+   "diag1": {
+    "moveTicks": 813,
+    "blockedTicks": 4,
+    "shots": 21,
+    "hits": 21,
+    "damage": 282,
+    "timeouts": 0,
+    "exceptions": 0,
+    "minesLaid": 0,
+    "blocked_share": 0
+   },
+   "survivors": [
+    {
+     "id": 1,
+     "kind": "mbt",
+     "hp": 12
+    },
+    {
+     "id": 2,
+     "kind": "mbt",
+     "hp": 130
+    }
+   ],
+   "oppSurvivors": [],
+   "deaths": [
+    {
+     "tick": 134,
+     "id": 3
+    },
+    {
+     "tick": 167,
+     "id": 8
+    },
+    {
+     "tick": 174,
+     "id": 4
+    },
+    {
+     "tick": 187,
+     "id": 6
+    },
+    {
+     "tick": 216,
+     "id": 7
+    },
+    {
+     "tick": 306,
+     "id": 5
+    }
+   ]
+  }
+ ],
+ "final": {
+  "attempt": 1,
+  "clean": true,
+  "winner": 0,
+  "result": "W",
+  "reason": "elimination",
+  "ticks": 306,
+  "capture": [
+   23,
+   0
+  ],
+  "dmg": 411,
+  "oppDmg": 282,
+  "dmgDiff": 129,
+  "diag0": {
+   "moveTicks": 494,
+   "blockedTicks": 0,
+   "shots": 28,
+   "hits": 28,
+   "damage": 411,
+   "timeouts": 0,
+   "exceptions": 0,
+   "minesLaid": 1,
+   "blocked_share": 0
+  },
+  "diag1": {
+   "moveTicks": 813,
+   "blockedTicks": 4,
+   "shots": 21,
+   "hits": 21,
+   "damage": 282,
+   "timeouts": 0,
+   "exceptions": 0,
+   "minesLaid": 0,
+   "blocked_share": 0
+  },
+  "survivors": [
+   {
+    "id": 1,
+    "kind": "mbt",
+    "hp": 12
+   },
+   {
+    "id": 2,
+    "kind": "mbt",
+    "hp": 130
+   }
+  ],
+  "oppSurvivors": [],
+  "deaths": [
+   {
+    "tick": 134,
+    "id": 3
+   },
+   {
+    "tick": 167,
+    "id": 8
+   },
+   {
+    "tick": 174,
+    "id": 4
+   },
+   {
+    "tick": 187,
+    "id": 6
+   },
+   {
+    "tick": 216,
+    "id": 7
+   },
+   {
+    "tick": 306,
+    "id": 5
+   }
+  ]
+ }
+}

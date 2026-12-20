@@ -1,0 +1,153 @@
+{
+ "candidate": "bots/mcode-bastion/r3-work/probe-p5-3mbt.js",
+ "seed": 31004,
+ "family": "city",
+ "side": 0,
+ "opp": "brawler",
+ "attempts": [
+  {
+   "attempt": 1,
+   "clean": true,
+   "winner": 0,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 299,
+   "capture": [
+    13,
+    0
+   ],
+   "dmg": 400,
+   "oppDmg": 248,
+   "dmgDiff": 152,
+   "diag0": {
+    "moveTicks": 439,
+    "blockedTicks": 3,
+    "shots": 25,
+    "hits": 25,
+    "damage": 400,
+    "timeouts": 0,
+    "exceptions": 0,
+    "minesLaid": 0,
+    "blocked_share": 1
+   },
+   "diag1": {
+    "moveTicks": 831,
+    "blockedTicks": 6,
+    "shots": 19,
+    "hits": 19,
+    "damage": 248,
+    "timeouts": 0,
+    "exceptions": 0,
+    "minesLaid": 0,
+    "blocked_share": 1
+   },
+   "survivors": [
+    {
+     "id": 1,
+     "kind": "mbt",
+     "hp": 18
+    },
+    {
+     "id": 2,
+     "kind": "mbt",
+     "hp": 130
+    }
+   ],
+   "oppSurvivors": [],
+   "deaths": [
+    {
+     "tick": 159,
+     "id": 6
+    },
+    {
+     "tick": 165,
+     "id": 3
+    },
+    {
+     "tick": 178,
+     "id": 5
+    },
+    {
+     "tick": 199,
+     "id": 7
+    },
+    {
+     "tick": 299,
+     "id": 4
+    }
+   ]
+  }
+ ],
+ "final": {
+  "attempt": 1,
+  "clean": true,
+  "winner": 0,
+  "result": "W",
+  "reason": "elimination",
+  "ticks": 299,
+  "capture": [
+   13,
+   0
+  ],
+  "dmg": 400,
+  "oppDmg": 248,
+  "dmgDiff": 152,
+  "diag0": {
+   "moveTicks": 439,
+   "blockedTicks": 3,
+   "shots": 25,
+   "hits": 25,
+   "damage": 400,
+   "timeouts": 0,
+   "exceptions": 0,
+   "minesLaid": 0,
+   "blocked_share": 1
+  },
+  "diag1": {
+   "moveTicks": 831,
+   "blockedTicks": 6,
+   "shots": 19,
+   "hits": 19,
+   "damage": 248,
+   "timeouts": 0,
+   "exceptions": 0,
+   "minesLaid": 0,
+   "blocked_share": 1
+  },
+  "survivors": [
+   {
+    "id": 1,
+    "kind": "mbt",
+    "hp": 18
+   },
+   {
+    "id": 2,
+    "kind": "mbt",
+    "hp": 130
+   }
+  ],
+  "oppSurvivors": [],
+  "deaths": [
+   {
+    "tick": 159,
+    "id": 6
+   },
+   {
+    "tick": 165,
+    "id": 3
+   },
+   {
+    "tick": 178,
+    "id": 5
+   },
+   {
+    "tick": 199,
+    "id": 7
+   },
+   {
+    "tick": 299,
+    "id": 4
+   }
+  ]
+ }
+}

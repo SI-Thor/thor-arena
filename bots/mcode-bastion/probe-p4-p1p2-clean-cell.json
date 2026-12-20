@@ -1,0 +1,159 @@
+{
+ "candidate": "bots/mcode-bastion/r3-work/probe-p4-p1p2.js",
+ "seed": 31004,
+ "family": "city",
+ "side": 0,
+ "opp": "brawler",
+ "attempts": [
+  {
+   "attempt": 1,
+   "clean": true,
+   "winner": 0,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 336,
+   "capture": [
+    18,
+    0
+   ],
+   "dmg": 411,
+   "oppDmg": 360,
+   "dmgDiff": 51,
+   "diag0": {
+    "moveTicks": 491,
+    "blockedTicks": 0,
+    "shots": 28,
+    "hits": 28,
+    "damage": 411,
+    "timeouts": 0,
+    "exceptions": 0,
+    "minesLaid": 1,
+    "blocked_share": 0
+   },
+   "diag1": {
+    "moveTicks": 952,
+    "blockedTicks": 6,
+    "shots": 29,
+    "hits": 29,
+    "damage": 360,
+    "timeouts": 0,
+    "exceptions": 0,
+    "minesLaid": 0,
+    "blocked_share": 1
+   },
+   "survivors": [
+    {
+     "id": 2,
+     "kind": "mbt",
+     "hp": 64
+    }
+   ],
+   "oppSurvivors": [],
+   "deaths": [
+    {
+     "tick": 134,
+     "id": 3
+    },
+    {
+     "tick": 167,
+     "id": 8
+    },
+    {
+     "tick": 174,
+     "id": 4
+    },
+    {
+     "tick": 216,
+     "id": 6
+    },
+    {
+     "tick": 261,
+     "id": 1
+    },
+    {
+     "tick": 296,
+     "id": 7
+    },
+    {
+     "tick": 336,
+     "id": 5
+    }
+   ]
+  }
+ ],
+ "final": {
+  "attempt": 1,
+  "clean": true,
+  "winner": 0,
+  "result": "W",
+  "reason": "elimination",
+  "ticks": 336,
+  "capture": [
+   18,
+   0
+  ],
+  "dmg": 411,
+  "oppDmg": 360,
+  "dmgDiff": 51,
+  "diag0": {
+   "moveTicks": 491,
+   "blockedTicks": 0,
+   "shots": 28,
+   "hits": 28,
+   "damage": 411,
+   "timeouts": 0,
+   "exceptions": 0,
+   "minesLaid": 1,
+   "blocked_share": 0
+  },
+  "diag1": {
+   "moveTicks": 952,
+   "blockedTicks": 6,
+   "shots": 29,
+   "hits": 29,
+   "damage": 360,
+   "timeouts": 0,
+   "exceptions": 0,
+   "minesLaid": 0,
+   "blocked_share": 1
+  },
+  "survivors": [
+   {
+    "id": 2,
+    "kind": "mbt",
+    "hp": 64
+   }
+  ],
+  "oppSurvivors": [],
+  "deaths": [
+   {
+    "tick": 134,
+    "id": 3
+   },
+   {
+    "tick": 167,
+    "id": 8
+   },
+   {
+    "tick": 174,
+    "id": 4
+   },
+   {
+    "tick": 216,
+    "id": 6
+   },
+   {
+    "tick": 261,
+    "id": 1
+   },
+   {
+    "tick": 296,
+    "id": 7
+   },
+   {
+    "tick": 336,
+    "id": 5
+   }
+  ]
+ }
+}

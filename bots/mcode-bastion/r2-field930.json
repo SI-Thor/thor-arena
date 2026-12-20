@@ -1,0 +1,9632 @@
+{
+ "candidate": "bots/mcode-bastion/r2-candidate.js",
+ "seedBase": 930000,
+ "seeds": 5,
+ "overall": {
+  "games": 300,
+  "W": 299,
+  "L": 1,
+  "D": 0,
+  "winPct": 99.7
+ },
+ "byOpp": {
+  "nemotron-phalanx": {
+   "games": 30,
+   "W": 30,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "brawler": {
+   "games": 30,
+   "W": 30,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "gemma-raider": {
+   "games": 30,
+   "W": 30,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "house-starter": {
+   "games": 30,
+   "W": 30,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "coder-lancer": {
+   "games": 30,
+   "W": 30,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "qwen-flanker": {
+   "games": 30,
+   "W": 30,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "coder-siege": {
+   "games": 30,
+   "W": 29,
+   "L": 1,
+   "D": 0,
+   "winPct": 96.7
+  },
+  "holder": {
+   "games": 30,
+   "W": 30,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "random": {
+   "games": 30,
+   "W": 30,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "hunter": {
+   "games": 30,
+   "W": 30,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  }
+ },
+ "cells": {
+  "nemotron-phalanx|nature|s0": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "nemotron-phalanx|nature|s1": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "nemotron-phalanx|city|s0": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "nemotron-phalanx|city|s1": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "nemotron-phalanx|bridge|s0": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "nemotron-phalanx|bridge|s1": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "brawler|nature|s0": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "brawler|nature|s1": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "brawler|city|s0": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "brawler|city|s1": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "brawler|bridge|s0": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "brawler|bridge|s1": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "gemma-raider|nature|s0": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "gemma-raider|nature|s1": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "gemma-raider|city|s0": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "gemma-raider|city|s1": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "gemma-raider|bridge|s0": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "gemma-raider|bridge|s1": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "house-starter|nature|s0": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "house-starter|nature|s1": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "house-starter|city|s0": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "house-starter|city|s1": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "house-starter|bridge|s0": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "house-starter|bridge|s1": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "coder-lancer|nature|s0": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "coder-lancer|nature|s1": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "coder-lancer|city|s0": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "coder-lancer|city|s1": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "coder-lancer|bridge|s0": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "coder-lancer|bridge|s1": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "qwen-flanker|nature|s0": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "qwen-flanker|nature|s1": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "qwen-flanker|city|s0": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "qwen-flanker|city|s1": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "qwen-flanker|bridge|s0": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "qwen-flanker|bridge|s1": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "coder-siege|nature|s0": {
+   "games": 5,
+   "W": 4,
+   "L": 1,
+   "D": 0,
+   "winPct": 80
+  },
+  "coder-siege|nature|s1": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "coder-siege|city|s0": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "coder-siege|city|s1": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "coder-siege|bridge|s0": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "coder-siege|bridge|s1": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "holder|nature|s0": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "holder|nature|s1": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "holder|city|s0": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "holder|city|s1": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "holder|bridge|s0": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "holder|bridge|s1": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "random|nature|s0": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "random|nature|s1": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "random|city|s0": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "random|city|s1": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "random|bridge|s0": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "random|bridge|s1": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "hunter|nature|s0": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "hunter|nature|s1": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "hunter|city|s0": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "hunter|city|s1": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "hunter|bridge|s0": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  },
+  "hunter|bridge|s1": {
+   "games": 5,
+   "W": 5,
+   "L": 0,
+   "D": 0,
+   "winPct": 100
+  }
+ },
+ "losses": [
+  {
+   "opp": "coder-siege",
+   "family": "nature",
+   "side": 0,
+   "seed": 2450448,
+   "result": "L",
+   "reason": "elimination",
+   "ticks": 481,
+   "capture": 904,
+   "oppCapture": 0,
+   "damage": 0,
+   "oppDamage": 429,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "artillery",
+    "artillery",
+    "scout",
+    "mbt"
+   ]
+  }
+ ],
+ "faulted": [],
+ "games": [
+  {
+   "opp": "nemotron-phalanx",
+   "family": "nature",
+   "side": 0,
+   "seed": 930000,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 275,
+   "capture": 51,
+   "oppCapture": 0,
+   "damage": 413,
+   "oppDamage": 127.4,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "nemotron-phalanx",
+   "family": "nature",
+   "side": 1,
+   "seed": 937919,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 316,
+   "capture": 74,
+   "oppCapture": 0,
+   "damage": 431,
+   "oppDamage": 203,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "nemotron-phalanx",
+   "family": "city",
+   "side": 0,
+   "seed": 945838,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 338,
+   "capture": 20,
+   "oppCapture": 0,
+   "damage": 458,
+   "oppDamage": 306,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "nemotron-phalanx",
+   "family": "city",
+   "side": 1,
+   "seed": 953757,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 278,
+   "capture": 24,
+   "oppCapture": 0,
+   "damage": 414,
+   "oppDamage": 200,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "nemotron-phalanx",
+   "family": "bridge",
+   "side": 0,
+   "seed": 961676,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 271,
+   "capture": 45,
+   "oppCapture": 0,
+   "damage": 411,
+   "oppDamage": 121,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "nemotron-phalanx",
+   "family": "bridge",
+   "side": 1,
+   "seed": 969595,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 265,
+   "capture": 23,
+   "oppCapture": 0,
+   "damage": 399,
+   "oppDamage": 163,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 1,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "nemotron-phalanx",
+   "family": "nature",
+   "side": 0,
+   "seed": 977514,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 266,
+   "capture": 25,
+   "oppCapture": 0,
+   "damage": 395,
+   "oppDamage": 126,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "nemotron-phalanx",
+   "family": "nature",
+   "side": 1,
+   "seed": 985433,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 327,
+   "capture": 28,
+   "oppCapture": 0,
+   "damage": 429,
+   "oppDamage": 282,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "nemotron-phalanx",
+   "family": "city",
+   "side": 0,
+   "seed": 993352,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 281,
+   "capture": 10,
+   "oppCapture": 0,
+   "damage": 481,
+   "oppDamage": 223,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "nemotron-phalanx",
+   "family": "city",
+   "side": 1,
+   "seed": 1001271,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 314,
+   "capture": 9,
+   "oppCapture": 0,
+   "damage": 433,
+   "oppDamage": 263,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "nemotron-phalanx",
+   "family": "bridge",
+   "side": 0,
+   "seed": 1009190,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 287,
+   "capture": 29,
+   "oppCapture": 0,
+   "damage": 420,
+   "oppDamage": 200,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 1,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "nemotron-phalanx",
+   "family": "bridge",
+   "side": 1,
+   "seed": 1017109,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 261,
+   "capture": 25,
+   "oppCapture": 0,
+   "damage": 391,
+   "oppDamage": 131,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "nemotron-phalanx",
+   "family": "nature",
+   "side": 0,
+   "seed": 1025028,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 284,
+   "capture": 52,
+   "oppCapture": 0,
+   "damage": 443,
+   "oppDamage": 152,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "nemotron-phalanx",
+   "family": "nature",
+   "side": 1,
+   "seed": 1032947,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 288,
+   "capture": 9,
+   "oppCapture": 0,
+   "damage": 428,
+   "oppDamage": 213,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "nemotron-phalanx",
+   "family": "city",
+   "side": 0,
+   "seed": 1040866,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 281,
+   "capture": 10,
+   "oppCapture": 0,
+   "damage": 481,
+   "oppDamage": 223,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "nemotron-phalanx",
+   "family": "city",
+   "side": 1,
+   "seed": 1048785,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 274,
+   "capture": 10,
+   "oppCapture": 0,
+   "damage": 426,
+   "oppDamage": 212,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "nemotron-phalanx",
+   "family": "bridge",
+   "side": 0,
+   "seed": 1056704,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 292,
+   "capture": 85,
+   "oppCapture": 0,
+   "damage": 452,
+   "oppDamage": 141,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "nemotron-phalanx",
+   "family": "bridge",
+   "side": 1,
+   "seed": 1064623,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 293,
+   "capture": 30,
+   "oppCapture": 0,
+   "damage": 438,
+   "oppDamage": 125,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "nemotron-phalanx",
+   "family": "nature",
+   "side": 0,
+   "seed": 1072542,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 275,
+   "capture": 17,
+   "oppCapture": 0,
+   "damage": 407,
+   "oppDamage": 177.4,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "nemotron-phalanx",
+   "family": "nature",
+   "side": 1,
+   "seed": 1080461,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 378,
+   "capture": 16,
+   "oppCapture": 0,
+   "damage": 439,
+   "oppDamage": 367,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "nemotron-phalanx",
+   "family": "city",
+   "side": 0,
+   "seed": 1088380,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 281,
+   "capture": 10,
+   "oppCapture": 0,
+   "damage": 481,
+   "oppDamage": 223,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "nemotron-phalanx",
+   "family": "city",
+   "side": 1,
+   "seed": 1096299,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 274,
+   "capture": 10,
+   "oppCapture": 0,
+   "damage": 426,
+   "oppDamage": 212,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 1,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "nemotron-phalanx",
+   "family": "bridge",
+   "side": 0,
+   "seed": 1104218,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 271,
+   "capture": 22,
+   "oppCapture": 0,
+   "damage": 409,
+   "oppDamage": 159,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "nemotron-phalanx",
+   "family": "bridge",
+   "side": 1,
+   "seed": 1112137,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 302,
+   "capture": 35,
+   "oppCapture": 0,
+   "damage": 422,
+   "oppDamage": 191,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "nemotron-phalanx",
+   "family": "nature",
+   "side": 0,
+   "seed": 1120056,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 320,
+   "capture": 8,
+   "oppCapture": 0,
+   "damage": 436,
+   "oppDamage": 268,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "nemotron-phalanx",
+   "family": "nature",
+   "side": 1,
+   "seed": 1127975,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 285,
+   "capture": 24,
+   "oppCapture": 0,
+   "damage": 414,
+   "oppDamage": 207,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "nemotron-phalanx",
+   "family": "city",
+   "side": 0,
+   "seed": 1135894,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 281,
+   "capture": 10,
+   "oppCapture": 0,
+   "damage": 481,
+   "oppDamage": 223,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "nemotron-phalanx",
+   "family": "city",
+   "side": 1,
+   "seed": 1143813,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 274,
+   "capture": 10,
+   "oppCapture": 0,
+   "damage": 426,
+   "oppDamage": 212,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "nemotron-phalanx",
+   "family": "bridge",
+   "side": 0,
+   "seed": 1151732,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 299,
+   "capture": 77,
+   "oppCapture": 0,
+   "damage": 425,
+   "oppDamage": 182,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 1,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "nemotron-phalanx",
+   "family": "bridge",
+   "side": 1,
+   "seed": 1159651,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 301,
+   "capture": 19,
+   "oppCapture": 0,
+   "damage": 424,
+   "oppDamage": 229,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "brawler",
+   "family": "nature",
+   "side": 0,
+   "seed": 1167570,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 297,
+   "capture": 10,
+   "oppCapture": 19,
+   "damage": 407,
+   "oppDamage": 302,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "scout"
+   ]
+  },
+  {
+   "opp": "brawler",
+   "family": "nature",
+   "side": 1,
+   "seed": 1175489,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 296,
+   "capture": 229,
+   "oppCapture": 21,
+   "damage": 384,
+   "oppDamage": 228,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "scout"
+   ]
+  },
+  {
+   "opp": "brawler",
+   "family": "city",
+   "side": 0,
+   "seed": 1183408,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 288,
+   "capture": 39,
+   "oppCapture": 0,
+   "damage": 380,
+   "oppDamage": 242,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "scout"
+   ]
+  },
+  {
+   "opp": "brawler",
+   "family": "city",
+   "side": 1,
+   "seed": 1191327,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 434,
+   "capture": 1000,
+   "oppCapture": 19,
+   "damage": 238,
+   "oppDamage": 84,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "scout"
+   ]
+  },
+  {
+   "opp": "brawler",
+   "family": "bridge",
+   "side": 0,
+   "seed": 1199246,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 315,
+   "capture": 42,
+   "oppCapture": 18,
+   "damage": 419,
+   "oppDamage": 366,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "scout"
+   ]
+  },
+  {
+   "opp": "brawler",
+   "family": "bridge",
+   "side": 1,
+   "seed": 1207165,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 263,
+   "capture": 2,
+   "oppCapture": 18,
+   "damage": 377,
+   "oppDamage": 196,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "scout"
+   ]
+  },
+  {
+   "opp": "brawler",
+   "family": "nature",
+   "side": 0,
+   "seed": 1215084,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 378,
+   "capture": 1003,
+   "oppCapture": 21,
+   "damage": 47,
+   "oppDamage": 0,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "scout"
+   ]
+  },
+  {
+   "opp": "brawler",
+   "family": "nature",
+   "side": 1,
+   "seed": 1223003,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 253,
+   "capture": 17,
+   "oppCapture": 18,
+   "damage": 382,
+   "oppDamage": 190,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "scout"
+   ]
+  },
+  {
+   "opp": "brawler",
+   "family": "city",
+   "side": 0,
+   "seed": 1230922,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 350,
+   "capture": 1001,
+   "oppCapture": 0,
+   "damage": 0,
+   "oppDamage": 0,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "scout"
+   ]
+  },
+  {
+   "opp": "brawler",
+   "family": "city",
+   "side": 1,
+   "seed": 1238841,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 350,
+   "capture": 1001,
+   "oppCapture": 0,
+   "damage": 0,
+   "oppDamage": 0,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "scout"
+   ]
+  },
+  {
+   "opp": "brawler",
+   "family": "bridge",
+   "side": 0,
+   "seed": 1246760,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 315,
+   "capture": 42,
+   "oppCapture": 18,
+   "damage": 419,
+   "oppDamage": 366,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "scout"
+   ]
+  },
+  {
+   "opp": "brawler",
+   "family": "bridge",
+   "side": 1,
+   "seed": 1254679,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 289,
+   "capture": 6,
+   "oppCapture": 18,
+   "damage": 391,
+   "oppDamage": 228,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "scout"
+   ]
+  },
+  {
+   "opp": "brawler",
+   "family": "nature",
+   "side": 0,
+   "seed": 1262598,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 263,
+   "capture": 77,
+   "oppCapture": 21,
+   "damage": 374,
+   "oppDamage": 258,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "scout"
+   ]
+  },
+  {
+   "opp": "brawler",
+   "family": "nature",
+   "side": 1,
+   "seed": 1270517,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 250,
+   "capture": 244,
+   "oppCapture": 21,
+   "damage": 366,
+   "oppDamage": 198,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "scout"
+   ]
+  },
+  {
+   "opp": "brawler",
+   "family": "city",
+   "side": 0,
+   "seed": 1278436,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 379,
+   "capture": 24,
+   "oppCapture": 18,
+   "damage": 401,
+   "oppDamage": 368,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "scout"
+   ]
+  },
+  {
+   "opp": "brawler",
+   "family": "city",
+   "side": 1,
+   "seed": 1286355,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 258,
+   "capture": 90,
+   "oppCapture": 18,
+   "damage": 373,
+   "oppDamage": 164,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "scout"
+   ]
+  },
+  {
+   "opp": "brawler",
+   "family": "bridge",
+   "side": 0,
+   "seed": 1294274,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 315,
+   "capture": 42,
+   "oppCapture": 18,
+   "damage": 419,
+   "oppDamage": 366,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "scout"
+   ]
+  },
+  {
+   "opp": "brawler",
+   "family": "bridge",
+   "side": 1,
+   "seed": 1302193,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 242,
+   "capture": 8,
+   "oppCapture": 25,
+   "damage": 303,
+   "oppDamage": 142,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "scout"
+   ]
+  },
+  {
+   "opp": "brawler",
+   "family": "nature",
+   "side": 0,
+   "seed": 1310112,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 420,
+   "capture": 1000,
+   "oppCapture": 25,
+   "damage": 192,
+   "oppDamage": 64,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "scout"
+   ]
+  },
+  {
+   "opp": "brawler",
+   "family": "nature",
+   "side": 1,
+   "seed": 1318031,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 808,
+   "capture": 1000,
+   "oppCapture": 9,
+   "damage": 338,
+   "oppDamage": 248,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "scout"
+   ]
+  },
+  {
+   "opp": "brawler",
+   "family": "city",
+   "side": 0,
+   "seed": 1325950,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 357,
+   "capture": 27,
+   "oppCapture": 0,
+   "damage": 374,
+   "oppDamage": 368,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "scout"
+   ]
+  },
+  {
+   "opp": "brawler",
+   "family": "city",
+   "side": 1,
+   "seed": 1333869,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 440,
+   "capture": 1000,
+   "oppCapture": 18,
+   "damage": 225,
+   "oppDamage": 68,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "scout"
+   ]
+  },
+  {
+   "opp": "brawler",
+   "family": "bridge",
+   "side": 0,
+   "seed": 1341788,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 289,
+   "capture": 20,
+   "oppCapture": 18,
+   "damage": 403,
+   "oppDamage": 386,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "scout"
+   ]
+  },
+  {
+   "opp": "brawler",
+   "family": "bridge",
+   "side": 1,
+   "seed": 1349707,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 250,
+   "capture": 75,
+   "oppCapture": 20,
+   "damage": 357,
+   "oppDamage": 164,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "scout"
+   ]
+  },
+  {
+   "opp": "brawler",
+   "family": "nature",
+   "side": 0,
+   "seed": 1357626,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 336,
+   "capture": 5,
+   "oppCapture": 36,
+   "damage": 361,
+   "oppDamage": 340,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "scout"
+   ]
+  },
+  {
+   "opp": "brawler",
+   "family": "nature",
+   "side": 1,
+   "seed": 1365545,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 302,
+   "capture": 32,
+   "oppCapture": 38,
+   "damage": 361,
+   "oppDamage": 244,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "scout"
+   ]
+  },
+  {
+   "opp": "brawler",
+   "family": "city",
+   "side": 0,
+   "seed": 1373464,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 414,
+   "capture": 66,
+   "oppCapture": 0,
+   "damage": 379,
+   "oppDamage": 334,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "scout"
+   ]
+  },
+  {
+   "opp": "brawler",
+   "family": "city",
+   "side": 1,
+   "seed": 1381383,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 520,
+   "capture": 1002,
+   "oppCapture": 18,
+   "damage": 254,
+   "oppDamage": 100,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "scout"
+   ]
+  },
+  {
+   "opp": "brawler",
+   "family": "bridge",
+   "side": 0,
+   "seed": 1389302,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 358,
+   "capture": 398,
+   "oppCapture": 21,
+   "damage": 397,
+   "oppDamage": 314,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "scout"
+   ]
+  },
+  {
+   "opp": "brawler",
+   "family": "bridge",
+   "side": 1,
+   "seed": 1397221,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 273,
+   "capture": 2,
+   "oppCapture": 29,
+   "damage": 374,
+   "oppDamage": 212,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "scout"
+   ]
+  },
+  {
+   "opp": "gemma-raider",
+   "family": "nature",
+   "side": 0,
+   "seed": 1405140,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 559,
+   "capture": 1000,
+   "oppCapture": 27,
+   "damage": 338,
+   "oppDamage": 200,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 2,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "gemma-raider",
+   "family": "nature",
+   "side": 1,
+   "seed": 1413059,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 620,
+   "capture": 1000,
+   "oppCapture": 39,
+   "damage": 323,
+   "oppDamage": 278,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "gemma-raider",
+   "family": "city",
+   "side": 0,
+   "seed": 1420978,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 541,
+   "capture": 1000,
+   "oppCapture": 29,
+   "damage": 345,
+   "oppDamage": 187,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 1,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "gemma-raider",
+   "family": "city",
+   "side": 1,
+   "seed": 1428897,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 350,
+   "capture": 1003,
+   "oppCapture": 36,
+   "damage": 301,
+   "oppDamage": 149,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 2,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "gemma-raider",
+   "family": "bridge",
+   "side": 0,
+   "seed": 1436816,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 557,
+   "capture": 1000,
+   "oppCapture": 27,
+   "damage": 362,
+   "oppDamage": 224,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "gemma-raider",
+   "family": "bridge",
+   "side": 1,
+   "seed": 1444735,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 556,
+   "capture": 1000,
+   "oppCapture": 39,
+   "damage": 353,
+   "oppDamage": 250,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "gemma-raider",
+   "family": "nature",
+   "side": 0,
+   "seed": 1452654,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 903,
+   "capture": 1000,
+   "oppCapture": 39,
+   "damage": 347,
+   "oppDamage": 315,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "gemma-raider",
+   "family": "nature",
+   "side": 1,
+   "seed": 1460573,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 503,
+   "capture": 1002,
+   "oppCapture": 47,
+   "damage": 232,
+   "oppDamage": 172,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 1,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "gemma-raider",
+   "family": "city",
+   "side": 0,
+   "seed": 1468492,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 531,
+   "capture": 1002,
+   "oppCapture": 40,
+   "damage": 306,
+   "oppDamage": 199,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "gemma-raider",
+   "family": "city",
+   "side": 1,
+   "seed": 1476411,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 351,
+   "capture": 1002,
+   "oppCapture": 37,
+   "damage": 314,
+   "oppDamage": 133,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 1,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "gemma-raider",
+   "family": "bridge",
+   "side": 0,
+   "seed": 1484330,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 567,
+   "capture": 1000,
+   "oppCapture": 36,
+   "damage": 367,
+   "oppDamage": 262,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "gemma-raider",
+   "family": "bridge",
+   "side": 1,
+   "seed": 1492249,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 551,
+   "capture": 1000,
+   "oppCapture": 37,
+   "damage": 353,
+   "oppDamage": 250,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "gemma-raider",
+   "family": "nature",
+   "side": 0,
+   "seed": 1500168,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 575,
+   "capture": 1000,
+   "oppCapture": 41,
+   "damage": 305,
+   "oppDamage": 214,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 1,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "gemma-raider",
+   "family": "nature",
+   "side": 1,
+   "seed": 1508087,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 552,
+   "capture": 1001,
+   "oppCapture": 40,
+   "damage": 337,
+   "oppDamage": 234,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "gemma-raider",
+   "family": "city",
+   "side": 0,
+   "seed": 1516006,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 354,
+   "capture": 1003,
+   "oppCapture": 40,
+   "damage": 331,
+   "oppDamage": 160,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "gemma-raider",
+   "family": "city",
+   "side": 1,
+   "seed": 1523925,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 351,
+   "capture": 1002,
+   "oppCapture": 37,
+   "damage": 314,
+   "oppDamage": 133,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 1,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "gemma-raider",
+   "family": "bridge",
+   "side": 0,
+   "seed": 1531844,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 560,
+   "capture": 1000,
+   "oppCapture": 27,
+   "damage": 355,
+   "oppDamage": 237,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 2,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "gemma-raider",
+   "family": "bridge",
+   "side": 1,
+   "seed": 1539763,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 551,
+   "capture": 1001,
+   "oppCapture": 39,
+   "damage": 337,
+   "oppDamage": 224,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 1,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "gemma-raider",
+   "family": "nature",
+   "side": 0,
+   "seed": 1547682,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 570,
+   "capture": 1000,
+   "oppCapture": 36,
+   "damage": 358,
+   "oppDamage": 245,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 1,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "gemma-raider",
+   "family": "nature",
+   "side": 1,
+   "seed": 1555601,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 580,
+   "capture": 1001,
+   "oppCapture": 44,
+   "damage": 346,
+   "oppDamage": 256,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 1,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "gemma-raider",
+   "family": "city",
+   "side": 0,
+   "seed": 1563520,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 531,
+   "capture": 1002,
+   "oppCapture": 40,
+   "damage": 306,
+   "oppDamage": 199,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 1,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "gemma-raider",
+   "family": "city",
+   "side": 1,
+   "seed": 1571439,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 545,
+   "capture": 1001,
+   "oppCapture": 36,
+   "damage": 353,
+   "oppDamage": 266,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 1,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "gemma-raider",
+   "family": "bridge",
+   "side": 0,
+   "seed": 1579358,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 558,
+   "capture": 1001,
+   "oppCapture": 37,
+   "damage": 349,
+   "oppDamage": 245,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "gemma-raider",
+   "family": "bridge",
+   "side": 1,
+   "seed": 1587277,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 425,
+   "capture": 1000,
+   "oppCapture": 39,
+   "damage": 325,
+   "oppDamage": 182,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 2,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "gemma-raider",
+   "family": "nature",
+   "side": 0,
+   "seed": 1595196,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 573,
+   "capture": 1000,
+   "oppCapture": 43,
+   "damage": 359,
+   "oppDamage": 262,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 1,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "gemma-raider",
+   "family": "nature",
+   "side": 1,
+   "seed": 1603115,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 568,
+   "capture": 1000,
+   "oppCapture": 43,
+   "damage": 386,
+   "oppDamage": 252,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 1,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "gemma-raider",
+   "family": "city",
+   "side": 0,
+   "seed": 1611034,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 540,
+   "capture": 1001,
+   "oppCapture": 36,
+   "damage": 327,
+   "oppDamage": 230,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "gemma-raider",
+   "family": "city",
+   "side": 1,
+   "seed": 1618953,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 351,
+   "capture": 1001,
+   "oppCapture": 37,
+   "damage": 314,
+   "oppDamage": 144,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 3,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "gemma-raider",
+   "family": "bridge",
+   "side": 0,
+   "seed": 1626872,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 567,
+   "capture": 1000,
+   "oppCapture": 36,
+   "damage": 367,
+   "oppDamage": 262,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 1,
+   "oppTimeouts": 0,
+   "attempts": 2,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "gemma-raider",
+   "family": "bridge",
+   "side": 1,
+   "seed": 1634791,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 557,
+   "capture": 1001,
+   "oppCapture": 38,
+   "damage": 358,
+   "oppDamage": 251,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "house-starter",
+   "family": "nature",
+   "side": 0,
+   "seed": 1642710,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 245,
+   "capture": 308,
+   "oppCapture": 37,
+   "damage": 351,
+   "oppDamage": 226,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout"
+   ]
+  },
+  {
+   "opp": "house-starter",
+   "family": "nature",
+   "side": 1,
+   "seed": 1650629,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 241,
+   "capture": 198,
+   "oppCapture": 36,
+   "damage": 339,
+   "oppDamage": 153.6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout"
+   ]
+  },
+  {
+   "opp": "house-starter",
+   "family": "city",
+   "side": 0,
+   "seed": 1658548,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 259,
+   "capture": 17,
+   "oppCapture": 37,
+   "damage": 368,
+   "oppDamage": 165.6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout"
+   ]
+  },
+  {
+   "opp": "house-starter",
+   "family": "city",
+   "side": 1,
+   "seed": 1666467,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 308,
+   "capture": 223,
+   "oppCapture": 35,
+   "damage": 353,
+   "oppDamage": 159.6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout"
+   ]
+  },
+  {
+   "opp": "house-starter",
+   "family": "bridge",
+   "side": 0,
+   "seed": 1674386,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 267,
+   "capture": 245,
+   "oppCapture": 37,
+   "damage": 366,
+   "oppDamage": 229.6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout"
+   ]
+  },
+  {
+   "opp": "house-starter",
+   "family": "bridge",
+   "side": 1,
+   "seed": 1682305,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 245,
+   "capture": 250,
+   "oppCapture": 35,
+   "damage": 343,
+   "oppDamage": 175.6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout"
+   ]
+  },
+  {
+   "opp": "house-starter",
+   "family": "nature",
+   "side": 0,
+   "seed": 1690224,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 230,
+   "capture": 336,
+   "oppCapture": 45,
+   "damage": 338,
+   "oppDamage": 165.6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout"
+   ]
+  },
+  {
+   "opp": "house-starter",
+   "family": "nature",
+   "side": 1,
+   "seed": 1698143,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 252,
+   "capture": 38,
+   "oppCapture": 36,
+   "damage": 337,
+   "oppDamage": 172,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout"
+   ]
+  },
+  {
+   "opp": "house-starter",
+   "family": "city",
+   "side": 0,
+   "seed": 1706062,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 289,
+   "capture": 42,
+   "oppCapture": 43,
+   "damage": 390,
+   "oppDamage": 219.2,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout"
+   ]
+  },
+  {
+   "opp": "house-starter",
+   "family": "city",
+   "side": 1,
+   "seed": 1713981,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 229,
+   "capture": 54,
+   "oppCapture": 38,
+   "damage": 358,
+   "oppDamage": 141.2,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout"
+   ]
+  },
+  {
+   "opp": "house-starter",
+   "family": "bridge",
+   "side": 0,
+   "seed": 1721900,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 246,
+   "capture": 52,
+   "oppCapture": 43,
+   "damage": 354,
+   "oppDamage": 191.6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout"
+   ]
+  },
+  {
+   "opp": "house-starter",
+   "family": "bridge",
+   "side": 1,
+   "seed": 1729819,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 282,
+   "capture": 305,
+   "oppCapture": 36,
+   "damage": 369,
+   "oppDamage": 255.6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 1,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout"
+   ]
+  },
+  {
+   "opp": "house-starter",
+   "family": "nature",
+   "side": 0,
+   "seed": 1737738,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 389,
+   "capture": 1000,
+   "oppCapture": 36,
+   "damage": 244,
+   "oppDamage": 76,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout"
+   ]
+  },
+  {
+   "opp": "house-starter",
+   "family": "nature",
+   "side": 1,
+   "seed": 1745657,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 251,
+   "capture": 360,
+   "oppCapture": 44,
+   "damage": 345,
+   "oppDamage": 202.8,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout"
+   ]
+  },
+  {
+   "opp": "house-starter",
+   "family": "city",
+   "side": 0,
+   "seed": 1753576,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 317,
+   "capture": 53,
+   "oppCapture": 18,
+   "damage": 351,
+   "oppDamage": 247.6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout"
+   ]
+  },
+  {
+   "opp": "house-starter",
+   "family": "city",
+   "side": 1,
+   "seed": 1761495,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 507,
+   "capture": 1002,
+   "oppCapture": 17,
+   "damage": 244,
+   "oppDamage": 98,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 1,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout"
+   ]
+  },
+  {
+   "opp": "house-starter",
+   "family": "bridge",
+   "side": 0,
+   "seed": 1769414,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 244,
+   "capture": 260,
+   "oppCapture": 36,
+   "damage": 353,
+   "oppDamage": 194,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout"
+   ]
+  },
+  {
+   "opp": "house-starter",
+   "family": "bridge",
+   "side": 1,
+   "seed": 1777333,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 282,
+   "capture": 345,
+   "oppCapture": 37,
+   "damage": 369,
+   "oppDamage": 255.6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout"
+   ]
+  },
+  {
+   "opp": "house-starter",
+   "family": "nature",
+   "side": 0,
+   "seed": 1785252,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 355,
+   "capture": 804,
+   "oppCapture": 0,
+   "damage": 358,
+   "oppDamage": 115.6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout"
+   ]
+  },
+  {
+   "opp": "house-starter",
+   "family": "nature",
+   "side": 1,
+   "seed": 1793171,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 284,
+   "capture": 447,
+   "oppCapture": 37,
+   "damage": 356,
+   "oppDamage": 231.2,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 1,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout"
+   ]
+  },
+  {
+   "opp": "house-starter",
+   "family": "city",
+   "side": 0,
+   "seed": 1801090,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 229,
+   "capture": 20,
+   "oppCapture": 43,
+   "damage": 375,
+   "oppDamage": 137.2,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 1,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout"
+   ]
+  },
+  {
+   "opp": "house-starter",
+   "family": "city",
+   "side": 1,
+   "seed": 1809009,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 249,
+   "capture": 204,
+   "oppCapture": 35,
+   "damage": 364,
+   "oppDamage": 115.19999999999999,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout"
+   ]
+  },
+  {
+   "opp": "house-starter",
+   "family": "bridge",
+   "side": 0,
+   "seed": 1816928,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 264,
+   "capture": 411,
+   "oppCapture": 36,
+   "damage": 347,
+   "oppDamage": 199.2,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout"
+   ]
+  },
+  {
+   "opp": "house-starter",
+   "family": "bridge",
+   "side": 1,
+   "seed": 1824847,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 262,
+   "capture": 281,
+   "oppCapture": 35,
+   "damage": 366,
+   "oppDamage": 239.6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout"
+   ]
+  },
+  {
+   "opp": "house-starter",
+   "family": "nature",
+   "side": 0,
+   "seed": 1832766,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 275,
+   "capture": 423,
+   "oppCapture": 36,
+   "damage": 373,
+   "oppDamage": 234.8,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout"
+   ]
+  },
+  {
+   "opp": "house-starter",
+   "family": "nature",
+   "side": 1,
+   "seed": 1840685,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 371,
+   "capture": 1000,
+   "oppCapture": 19,
+   "damage": 52,
+   "oppDamage": 3.5999999999999996,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout"
+   ]
+  },
+  {
+   "opp": "house-starter",
+   "family": "city",
+   "side": 0,
+   "seed": 1848604,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 275,
+   "capture": 23,
+   "oppCapture": 36,
+   "damage": 394,
+   "oppDamage": 241.6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout"
+   ]
+  },
+  {
+   "opp": "house-starter",
+   "family": "city",
+   "side": 1,
+   "seed": 1856523,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 529,
+   "capture": 1000,
+   "oppCapture": 40,
+   "damage": 241,
+   "oppDamage": 108,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout"
+   ]
+  },
+  {
+   "opp": "house-starter",
+   "family": "bridge",
+   "side": 0,
+   "seed": 1864442,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 222,
+   "capture": 8,
+   "oppCapture": 36,
+   "damage": 327,
+   "oppDamage": 159.6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout"
+   ]
+  },
+  {
+   "opp": "house-starter",
+   "family": "bridge",
+   "side": 1,
+   "seed": 1872361,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 262,
+   "capture": 318,
+   "oppCapture": 37,
+   "damage": 352,
+   "oppDamage": 233.6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout"
+   ]
+  },
+  {
+   "opp": "coder-lancer",
+   "family": "nature",
+   "side": 0,
+   "seed": 1880280,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 282,
+   "capture": 3,
+   "oppCapture": 91,
+   "damage": 408,
+   "oppDamage": 222.39999999999998,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 1,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "scout",
+    "scout",
+    "drone",
+    "mbt",
+    "engineer",
+    "scout"
+   ]
+  },
+  {
+   "opp": "coder-lancer",
+   "family": "nature",
+   "side": 1,
+   "seed": 1888199,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 256,
+   "capture": 4,
+   "oppCapture": 82,
+   "damage": 363,
+   "oppDamage": 190.4,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "scout",
+    "scout",
+    "drone",
+    "mbt",
+    "engineer",
+    "scout"
+   ]
+  },
+  {
+   "opp": "coder-lancer",
+   "family": "city",
+   "side": 0,
+   "seed": 1896118,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 237,
+   "capture": 3,
+   "oppCapture": 69,
+   "damage": 357,
+   "oppDamage": 186.2,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 1,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "scout",
+    "scout",
+    "drone",
+    "mbt",
+    "engineer",
+    "scout"
+   ]
+  },
+  {
+   "opp": "coder-lancer",
+   "family": "city",
+   "side": 1,
+   "seed": 1904037,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 240,
+   "capture": 2,
+   "oppCapture": 67,
+   "damage": 344,
+   "oppDamage": 213.6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "scout",
+    "scout",
+    "drone",
+    "mbt",
+    "engineer",
+    "scout"
+   ]
+  },
+  {
+   "opp": "coder-lancer",
+   "family": "bridge",
+   "side": 0,
+   "seed": 1911956,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 275,
+   "capture": 3,
+   "oppCapture": 78,
+   "damage": 392,
+   "oppDamage": 266.59999999999997,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "scout",
+    "scout",
+    "drone",
+    "mbt",
+    "engineer",
+    "scout"
+   ]
+  },
+  {
+   "opp": "coder-lancer",
+   "family": "bridge",
+   "side": 1,
+   "seed": 1919875,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 240,
+   "capture": 4,
+   "oppCapture": 66,
+   "damage": 391,
+   "oppDamage": 201.2,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 1,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "scout",
+    "scout",
+    "drone",
+    "mbt",
+    "engineer",
+    "scout"
+   ]
+  },
+  {
+   "opp": "coder-lancer",
+   "family": "nature",
+   "side": 0,
+   "seed": 1927794,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 233,
+   "capture": 4,
+   "oppCapture": 85,
+   "damage": 344,
+   "oppDamage": 130.4,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "scout",
+    "scout",
+    "drone",
+    "mbt",
+    "engineer",
+    "scout"
+   ]
+  },
+  {
+   "opp": "coder-lancer",
+   "family": "nature",
+   "side": 1,
+   "seed": 1935713,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 403,
+   "capture": 4,
+   "oppCapture": 60,
+   "damage": 399,
+   "oppDamage": 238.4,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "scout",
+    "scout",
+    "drone",
+    "mbt",
+    "engineer",
+    "scout"
+   ]
+  },
+  {
+   "opp": "coder-lancer",
+   "family": "city",
+   "side": 0,
+   "seed": 1943632,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 260,
+   "capture": 3,
+   "oppCapture": 68,
+   "damage": 402,
+   "oppDamage": 261,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "scout",
+    "scout",
+    "drone",
+    "mbt",
+    "engineer",
+    "scout"
+   ]
+  },
+  {
+   "opp": "coder-lancer",
+   "family": "city",
+   "side": 1,
+   "seed": 1951551,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 239,
+   "capture": 2,
+   "oppCapture": 63,
+   "damage": 342,
+   "oppDamage": 205.59999999999997,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "scout",
+    "scout",
+    "drone",
+    "mbt",
+    "engineer",
+    "scout"
+   ]
+  },
+  {
+   "opp": "coder-lancer",
+   "family": "bridge",
+   "side": 0,
+   "seed": 1959470,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 339,
+   "capture": 2,
+   "oppCapture": 63,
+   "damage": 423,
+   "oppDamage": 313.79999999999995,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 1,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "scout",
+    "scout",
+    "drone",
+    "mbt",
+    "engineer",
+    "scout"
+   ]
+  },
+  {
+   "opp": "coder-lancer",
+   "family": "bridge",
+   "side": 1,
+   "seed": 1967389,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 281,
+   "capture": 4,
+   "oppCapture": 71,
+   "damage": 393,
+   "oppDamage": 231.2,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "scout",
+    "scout",
+    "drone",
+    "mbt",
+    "engineer",
+    "scout"
+   ]
+  },
+  {
+   "opp": "coder-lancer",
+   "family": "nature",
+   "side": 0,
+   "seed": 1975308,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 268,
+   "capture": 4,
+   "oppCapture": 73,
+   "damage": 422,
+   "oppDamage": 189,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 2,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "scout",
+    "scout",
+    "drone",
+    "mbt",
+    "engineer",
+    "scout"
+   ]
+  },
+  {
+   "opp": "coder-lancer",
+   "family": "nature",
+   "side": 1,
+   "seed": 1983227,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 272,
+   "capture": 4,
+   "oppCapture": 78,
+   "damage": 385,
+   "oppDamage": 147.2,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "scout",
+    "scout",
+    "drone",
+    "mbt",
+    "engineer",
+    "scout"
+   ]
+  },
+  {
+   "opp": "coder-lancer",
+   "family": "city",
+   "side": 0,
+   "seed": 1991146,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 321,
+   "capture": 2,
+   "oppCapture": 69,
+   "damage": 390,
+   "oppDamage": 284.6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "scout",
+    "scout",
+    "drone",
+    "mbt",
+    "engineer",
+    "scout"
+   ]
+  },
+  {
+   "opp": "coder-lancer",
+   "family": "city",
+   "side": 1,
+   "seed": 1999065,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 240,
+   "capture": 2,
+   "oppCapture": 68,
+   "damage": 342,
+   "oppDamage": 218,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 1,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "scout",
+    "scout",
+    "drone",
+    "mbt",
+    "engineer",
+    "scout"
+   ]
+  },
+  {
+   "opp": "coder-lancer",
+   "family": "bridge",
+   "side": 0,
+   "seed": 2006984,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 256,
+   "capture": 3,
+   "oppCapture": 68,
+   "damage": 390,
+   "oppDamage": 206.4,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 1,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "scout",
+    "scout",
+    "drone",
+    "mbt",
+    "engineer",
+    "scout"
+   ]
+  },
+  {
+   "opp": "coder-lancer",
+   "family": "bridge",
+   "side": 1,
+   "seed": 2014903,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 253,
+   "capture": 4,
+   "oppCapture": 36,
+   "damage": 391,
+   "oppDamage": 227.2,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "scout",
+    "scout",
+    "drone",
+    "mbt",
+    "engineer",
+    "scout"
+   ]
+  },
+  {
+   "opp": "coder-lancer",
+   "family": "nature",
+   "side": 0,
+   "seed": 2022822,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 257,
+   "capture": 4,
+   "oppCapture": 71,
+   "damage": 411,
+   "oppDamage": 169.39999999999998,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 2,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "scout",
+    "scout",
+    "drone",
+    "mbt",
+    "engineer",
+    "scout"
+   ]
+  },
+  {
+   "opp": "coder-lancer",
+   "family": "nature",
+   "side": 1,
+   "seed": 2030741,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 281,
+   "capture": 4,
+   "oppCapture": 85,
+   "damage": 406,
+   "oppDamage": 235.39999999999995,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 1,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "scout",
+    "scout",
+    "drone",
+    "mbt",
+    "engineer",
+    "scout"
+   ]
+  },
+  {
+   "opp": "coder-lancer",
+   "family": "city",
+   "side": 0,
+   "seed": 2038660,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 288,
+   "capture": 3,
+   "oppCapture": 70,
+   "damage": 403,
+   "oppDamage": 286,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 1,
+   "oppTimeouts": 1,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "scout",
+    "scout",
+    "drone",
+    "mbt",
+    "engineer",
+    "scout"
+   ]
+  },
+  {
+   "opp": "coder-lancer",
+   "family": "city",
+   "side": 1,
+   "seed": 2046579,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 363,
+   "capture": 3,
+   "oppCapture": 67,
+   "damage": 420,
+   "oppDamage": 245.99999999999994,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "scout",
+    "scout",
+    "drone",
+    "mbt",
+    "engineer",
+    "scout"
+   ]
+  },
+  {
+   "opp": "coder-lancer",
+   "family": "bridge",
+   "side": 0,
+   "seed": 2054498,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 270,
+   "capture": 2,
+   "oppCapture": 74,
+   "damage": 403,
+   "oppDamage": 246.6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 2,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "scout",
+    "scout",
+    "drone",
+    "mbt",
+    "engineer",
+    "scout"
+   ]
+  },
+  {
+   "opp": "coder-lancer",
+   "family": "bridge",
+   "side": 1,
+   "seed": 2062417,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 240,
+   "capture": 4,
+   "oppCapture": 58,
+   "damage": 410,
+   "oppDamage": 226.4,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 4,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "scout",
+    "scout",
+    "drone",
+    "mbt",
+    "engineer",
+    "scout"
+   ]
+  },
+  {
+   "opp": "coder-lancer",
+   "family": "nature",
+   "side": 0,
+   "seed": 2070336,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 269,
+   "capture": 3,
+   "oppCapture": 86,
+   "damage": 400,
+   "oppDamage": 200.8,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 1,
+   "oppTimeouts": 1,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "scout",
+    "scout",
+    "drone",
+    "mbt",
+    "engineer",
+    "scout"
+   ]
+  },
+  {
+   "opp": "coder-lancer",
+   "family": "nature",
+   "side": 1,
+   "seed": 2078255,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 312,
+   "capture": 3,
+   "oppCapture": 37,
+   "damage": 403,
+   "oppDamage": 242,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 1,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "scout",
+    "scout",
+    "drone",
+    "mbt",
+    "engineer",
+    "scout"
+   ]
+  },
+  {
+   "opp": "coder-lancer",
+   "family": "city",
+   "side": 0,
+   "seed": 2086174,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 332,
+   "capture": 1,
+   "oppCapture": 70,
+   "damage": 416,
+   "oppDamage": 361,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "scout",
+    "scout",
+    "drone",
+    "mbt",
+    "engineer",
+    "scout"
+   ]
+  },
+  {
+   "opp": "coder-lancer",
+   "family": "city",
+   "side": 1,
+   "seed": 2094093,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 240,
+   "capture": 2,
+   "oppCapture": 67,
+   "damage": 342,
+   "oppDamage": 215.2,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "scout",
+    "scout",
+    "drone",
+    "mbt",
+    "engineer",
+    "scout"
+   ]
+  },
+  {
+   "opp": "coder-lancer",
+   "family": "bridge",
+   "side": 0,
+   "seed": 2102012,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 255,
+   "capture": 3,
+   "oppCapture": 54,
+   "damage": 391,
+   "oppDamage": 239.6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 1,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "scout",
+    "scout",
+    "drone",
+    "mbt",
+    "engineer",
+    "scout"
+   ]
+  },
+  {
+   "opp": "coder-lancer",
+   "family": "bridge",
+   "side": 1,
+   "seed": 2109931,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 240,
+   "capture": 4,
+   "oppCapture": 55,
+   "damage": 408,
+   "oppDamage": 229,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 2,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "scout",
+    "scout",
+    "drone",
+    "mbt",
+    "engineer",
+    "scout"
+   ]
+  },
+  {
+   "opp": "qwen-flanker",
+   "family": "nature",
+   "side": 0,
+   "seed": 2117850,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 740,
+   "capture": 1000,
+   "oppCapture": 27,
+   "damage": 371,
+   "oppDamage": 282,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ]
+  },
+  {
+   "opp": "qwen-flanker",
+   "family": "nature",
+   "side": 1,
+   "seed": 2125769,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 266,
+   "capture": 2,
+   "oppCapture": 27,
+   "damage": 392,
+   "oppDamage": 228,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ]
+  },
+  {
+   "opp": "qwen-flanker",
+   "family": "city",
+   "side": 0,
+   "seed": 2133688,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 617,
+   "capture": 1001,
+   "oppCapture": 40,
+   "damage": 389,
+   "oppDamage": 318,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ]
+  },
+  {
+   "opp": "qwen-flanker",
+   "family": "city",
+   "side": 1,
+   "seed": 2141607,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 585,
+   "capture": 1001,
+   "oppCapture": 30,
+   "damage": 417,
+   "oppDamage": 312,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ]
+  },
+  {
+   "opp": "qwen-flanker",
+   "family": "bridge",
+   "side": 0,
+   "seed": 2149526,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 655,
+   "capture": 1001,
+   "oppCapture": 28,
+   "damage": 364,
+   "oppDamage": 316,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ]
+  },
+  {
+   "opp": "qwen-flanker",
+   "family": "bridge",
+   "side": 1,
+   "seed": 2157445,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 1213,
+   "capture": 1000,
+   "oppCapture": 26,
+   "damage": 361,
+   "oppDamage": 364,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ]
+  },
+  {
+   "opp": "qwen-flanker",
+   "family": "nature",
+   "side": 0,
+   "seed": 2165364,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 758,
+   "capture": 1000,
+   "oppCapture": 28,
+   "damage": 385,
+   "oppDamage": 327.6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ]
+  },
+  {
+   "opp": "qwen-flanker",
+   "family": "nature",
+   "side": 1,
+   "seed": 2173283,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 1145,
+   "capture": 1000,
+   "oppCapture": 27,
+   "damage": 361,
+   "oppDamage": 296,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ]
+  },
+  {
+   "opp": "qwen-flanker",
+   "family": "city",
+   "side": 0,
+   "seed": 2181202,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 583,
+   "capture": 1000,
+   "oppCapture": 28,
+   "damage": 386,
+   "oppDamage": 236,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ]
+  },
+  {
+   "opp": "qwen-flanker",
+   "family": "city",
+   "side": 1,
+   "seed": 2189121,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 796,
+   "capture": 1000,
+   "oppCapture": 39,
+   "damage": 391,
+   "oppDamage": 264,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ]
+  },
+  {
+   "opp": "qwen-flanker",
+   "family": "bridge",
+   "side": 0,
+   "seed": 2197040,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 647,
+   "capture": 1000,
+   "oppCapture": 28,
+   "damage": 389,
+   "oppDamage": 294,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ]
+  },
+  {
+   "opp": "qwen-flanker",
+   "family": "bridge",
+   "side": 1,
+   "seed": 2204959,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 1285,
+   "capture": 1000,
+   "oppCapture": 26,
+   "damage": 374,
+   "oppDamage": 366,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 1,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ]
+  },
+  {
+   "opp": "qwen-flanker",
+   "family": "nature",
+   "side": 0,
+   "seed": 2212878,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 512,
+   "capture": 1002,
+   "oppCapture": 51,
+   "damage": 382,
+   "oppDamage": 160,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ]
+  },
+  {
+   "opp": "qwen-flanker",
+   "family": "nature",
+   "side": 1,
+   "seed": 2220797,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 543,
+   "capture": 1001,
+   "oppCapture": 29,
+   "damage": 313,
+   "oppDamage": 279.6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ]
+  },
+  {
+   "opp": "qwen-flanker",
+   "family": "city",
+   "side": 0,
+   "seed": 2228716,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 560,
+   "capture": 1000,
+   "oppCapture": 38,
+   "damage": 364,
+   "oppDamage": 290,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ]
+  },
+  {
+   "opp": "qwen-flanker",
+   "family": "city",
+   "side": 1,
+   "seed": 2236635,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 586,
+   "capture": 1002,
+   "oppCapture": 39,
+   "damage": 381,
+   "oppDamage": 208,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ]
+  },
+  {
+   "opp": "qwen-flanker",
+   "family": "bridge",
+   "side": 0,
+   "seed": 2244554,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 425,
+   "capture": 103,
+   "oppCapture": 33,
+   "damage": 412,
+   "oppDamage": 382,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ]
+  },
+  {
+   "opp": "qwen-flanker",
+   "family": "bridge",
+   "side": 1,
+   "seed": 2252473,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 319,
+   "capture": 47,
+   "oppCapture": 31,
+   "damage": 374,
+   "oppDamage": 320,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 1,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ]
+  },
+  {
+   "opp": "qwen-flanker",
+   "family": "nature",
+   "side": 0,
+   "seed": 2260392,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 351,
+   "capture": 1,
+   "oppCapture": 27,
+   "damage": 409,
+   "oppDamage": 398,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ]
+  },
+  {
+   "opp": "qwen-flanker",
+   "family": "nature",
+   "side": 1,
+   "seed": 2268311,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 351,
+   "capture": 10,
+   "oppCapture": 38,
+   "damage": 371,
+   "oppDamage": 282,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ]
+  },
+  {
+   "opp": "qwen-flanker",
+   "family": "city",
+   "side": 0,
+   "seed": 2276230,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 567,
+   "capture": 1002,
+   "oppCapture": 40,
+   "damage": 422,
+   "oppDamage": 228,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ]
+  },
+  {
+   "opp": "qwen-flanker",
+   "family": "city",
+   "side": 1,
+   "seed": 2284149,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 773,
+   "capture": 1000,
+   "oppCapture": 38,
+   "damage": 369,
+   "oppDamage": 278,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 1,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ]
+  },
+  {
+   "opp": "qwen-flanker",
+   "family": "bridge",
+   "side": 0,
+   "seed": 2292068,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 315,
+   "capture": 7,
+   "oppCapture": 28,
+   "damage": 409,
+   "oppDamage": 342,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ]
+  },
+  {
+   "opp": "qwen-flanker",
+   "family": "bridge",
+   "side": 1,
+   "seed": 2299987,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 1211,
+   "capture": 1000,
+   "oppCapture": 28,
+   "damage": 361,
+   "oppDamage": 386,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ]
+  },
+  {
+   "opp": "qwen-flanker",
+   "family": "nature",
+   "side": 0,
+   "seed": 2307906,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 283,
+   "capture": 2,
+   "oppCapture": 27,
+   "damage": 443,
+   "oppDamage": 301.6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ]
+  },
+  {
+   "opp": "qwen-flanker",
+   "family": "nature",
+   "side": 1,
+   "seed": 2315825,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 244,
+   "capture": 3,
+   "oppCapture": 28,
+   "damage": 397,
+   "oppDamage": 197.6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ]
+  },
+  {
+   "opp": "qwen-flanker",
+   "family": "city",
+   "side": 0,
+   "seed": 2323744,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 567,
+   "capture": 1002,
+   "oppCapture": 39,
+   "damage": 404,
+   "oppDamage": 214,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ]
+  },
+  {
+   "opp": "qwen-flanker",
+   "family": "city",
+   "side": 1,
+   "seed": 2331663,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 568,
+   "capture": 1002,
+   "oppCapture": 32,
+   "damage": 378,
+   "oppDamage": 180,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ]
+  },
+  {
+   "opp": "qwen-flanker",
+   "family": "bridge",
+   "side": 0,
+   "seed": 2339582,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 1294,
+   "capture": 1000,
+   "oppCapture": 29,
+   "damage": 393,
+   "oppDamage": 384,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ]
+  },
+  {
+   "opp": "qwen-flanker",
+   "family": "bridge",
+   "side": 1,
+   "seed": 2347501,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 341,
+   "capture": 2,
+   "oppCapture": 28,
+   "damage": 404,
+   "oppDamage": 331.6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ]
+  },
+  {
+   "opp": "coder-siege",
+   "family": "nature",
+   "side": 0,
+   "seed": 2355420,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 628,
+   "capture": 1001,
+   "oppCapture": 39,
+   "damage": 149,
+   "oppDamage": 312,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "artillery",
+    "artillery",
+    "scout",
+    "mbt"
+   ]
+  },
+  {
+   "opp": "coder-siege",
+   "family": "nature",
+   "side": 1,
+   "seed": 2363339,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 740,
+   "capture": 1000,
+   "oppCapture": 50,
+   "damage": 127,
+   "oppDamage": 344,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "artillery",
+    "artillery",
+    "scout",
+    "mbt"
+   ]
+  },
+  {
+   "opp": "coder-siege",
+   "family": "city",
+   "side": 0,
+   "seed": 2371258,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 701,
+   "capture": 1000,
+   "oppCapture": 0,
+   "damage": 184,
+   "oppDamage": 310,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "artillery",
+    "artillery",
+    "scout",
+    "mbt"
+   ]
+  },
+  {
+   "opp": "coder-siege",
+   "family": "city",
+   "side": 1,
+   "seed": 2379177,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 678,
+   "capture": 1001,
+   "oppCapture": 36,
+   "damage": 181,
+   "oppDamage": 273,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "artillery",
+    "artillery",
+    "scout",
+    "mbt"
+   ]
+  },
+  {
+   "opp": "coder-siege",
+   "family": "bridge",
+   "side": 0,
+   "seed": 2387096,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 1122,
+   "capture": 1000,
+   "oppCapture": 38,
+   "damage": 147,
+   "oppDamage": 370,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "artillery",
+    "artillery",
+    "scout",
+    "mbt"
+   ]
+  },
+  {
+   "opp": "coder-siege",
+   "family": "bridge",
+   "side": 1,
+   "seed": 2395015,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 731,
+   "capture": 1000,
+   "oppCapture": 41,
+   "damage": 143,
+   "oppDamage": 338,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "artillery",
+    "artillery",
+    "scout",
+    "mbt"
+   ]
+  },
+  {
+   "opp": "coder-siege",
+   "family": "nature",
+   "side": 0,
+   "seed": 2402934,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 1190,
+   "capture": 1000,
+   "oppCapture": 40,
+   "damage": 233,
+   "oppDamage": 404,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "artillery",
+    "artillery",
+    "scout",
+    "mbt"
+   ]
+  },
+  {
+   "opp": "coder-siege",
+   "family": "nature",
+   "side": 1,
+   "seed": 2410853,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 700,
+   "capture": 1001,
+   "oppCapture": 47,
+   "damage": 162,
+   "oppDamage": 284,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "artillery",
+    "artillery",
+    "scout",
+    "mbt"
+   ]
+  },
+  {
+   "opp": "coder-siege",
+   "family": "city",
+   "side": 0,
+   "seed": 2418772,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 520,
+   "capture": 1001,
+   "oppCapture": 0,
+   "damage": 132,
+   "oppDamage": 256,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "artillery",
+    "artillery",
+    "scout",
+    "mbt"
+   ]
+  },
+  {
+   "opp": "coder-siege",
+   "family": "city",
+   "side": 1,
+   "seed": 2426691,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 688,
+   "capture": 1001,
+   "oppCapture": 36,
+   "damage": 140,
+   "oppDamage": 361,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "artillery",
+    "artillery",
+    "scout",
+    "mbt"
+   ]
+  },
+  {
+   "opp": "coder-siege",
+   "family": "bridge",
+   "side": 0,
+   "seed": 2434610,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 715,
+   "capture": 1000,
+   "oppCapture": 40,
+   "damage": 143,
+   "oppDamage": 377,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "artillery",
+    "artillery",
+    "scout",
+    "mbt"
+   ]
+  },
+  {
+   "opp": "coder-siege",
+   "family": "bridge",
+   "side": 1,
+   "seed": 2442529,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 732,
+   "capture": 1000,
+   "oppCapture": 42,
+   "damage": 127,
+   "oppDamage": 338,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "artillery",
+    "artillery",
+    "scout",
+    "mbt"
+   ]
+  },
+  {
+   "opp": "coder-siege",
+   "family": "nature",
+   "side": 0,
+   "seed": 2450448,
+   "result": "L",
+   "reason": "elimination",
+   "ticks": 481,
+   "capture": 904,
+   "oppCapture": 0,
+   "damage": 0,
+   "oppDamage": 429,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "artillery",
+    "artillery",
+    "scout",
+    "mbt"
+   ]
+  },
+  {
+   "opp": "coder-siege",
+   "family": "nature",
+   "side": 1,
+   "seed": 2458367,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 502,
+   "capture": 1002,
+   "oppCapture": 2,
+   "damage": 167,
+   "oppDamage": 279,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "artillery",
+    "artillery",
+    "scout",
+    "mbt"
+   ]
+  },
+  {
+   "opp": "coder-siege",
+   "family": "city",
+   "side": 0,
+   "seed": 2466286,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 678,
+   "capture": 1000,
+   "oppCapture": 36,
+   "damage": 165,
+   "oppDamage": 350,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "artillery",
+    "artillery",
+    "scout",
+    "mbt"
+   ]
+  },
+  {
+   "opp": "coder-siege",
+   "family": "city",
+   "side": 1,
+   "seed": 2474205,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 1089,
+   "capture": 1000,
+   "oppCapture": 36,
+   "damage": 156,
+   "oppDamage": 399,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "artillery",
+    "artillery",
+    "scout",
+    "mbt"
+   ]
+  },
+  {
+   "opp": "coder-siege",
+   "family": "bridge",
+   "side": 0,
+   "seed": 2482124,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 745,
+   "capture": 1000,
+   "oppCapture": 41,
+   "damage": 147,
+   "oppDamage": 338,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "artillery",
+    "artillery",
+    "scout",
+    "mbt"
+   ]
+  },
+  {
+   "opp": "coder-siege",
+   "family": "bridge",
+   "side": 1,
+   "seed": 2490043,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 711,
+   "capture": 1000,
+   "oppCapture": 40,
+   "damage": 165,
+   "oppDamage": 300,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "artillery",
+    "artillery",
+    "scout",
+    "mbt"
+   ]
+  },
+  {
+   "opp": "coder-siege",
+   "family": "nature",
+   "side": 0,
+   "seed": 2497962,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 1127,
+   "capture": 1000,
+   "oppCapture": 0,
+   "damage": 116,
+   "oppDamage": 382,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "artillery",
+    "artillery",
+    "scout",
+    "mbt"
+   ]
+  },
+  {
+   "opp": "coder-siege",
+   "family": "nature",
+   "side": 1,
+   "seed": 2505881,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 686,
+   "capture": 1001,
+   "oppCapture": 46,
+   "damage": 156,
+   "oppDamage": 273,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "artillery",
+    "artillery",
+    "scout",
+    "mbt"
+   ]
+  },
+  {
+   "opp": "coder-siege",
+   "family": "city",
+   "side": 0,
+   "seed": 2513800,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 737,
+   "capture": 1000,
+   "oppCapture": 36,
+   "damage": 185,
+   "oppDamage": 228,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "artillery",
+    "artillery",
+    "scout",
+    "mbt"
+   ]
+  },
+  {
+   "opp": "coder-siege",
+   "family": "city",
+   "side": 1,
+   "seed": 2521719,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 692,
+   "capture": 1000,
+   "oppCapture": 36,
+   "damage": 149,
+   "oppDamage": 388,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "artillery",
+    "artillery",
+    "scout",
+    "mbt"
+   ]
+  },
+  {
+   "opp": "coder-siege",
+   "family": "bridge",
+   "side": 0,
+   "seed": 2529638,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 719,
+   "capture": 1000,
+   "oppCapture": 39,
+   "damage": 127,
+   "oppDamage": 311,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "artillery",
+    "artillery",
+    "scout",
+    "mbt"
+   ]
+  },
+  {
+   "opp": "coder-siege",
+   "family": "bridge",
+   "side": 1,
+   "seed": 2537557,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 712,
+   "capture": 1001,
+   "oppCapture": 44,
+   "damage": 165,
+   "oppDamage": 311,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "artillery",
+    "artillery",
+    "scout",
+    "mbt"
+   ]
+  },
+  {
+   "opp": "coder-siege",
+   "family": "nature",
+   "side": 0,
+   "seed": 2545476,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 601,
+   "capture": 1000,
+   "oppCapture": 45,
+   "damage": 156,
+   "oppDamage": 307,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "artillery",
+    "artillery",
+    "scout",
+    "mbt"
+   ]
+  },
+  {
+   "opp": "coder-siege",
+   "family": "nature",
+   "side": 1,
+   "seed": 2553395,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 733,
+   "capture": 1000,
+   "oppCapture": 39,
+   "damage": 156,
+   "oppDamage": 278,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "artillery",
+    "artillery",
+    "scout",
+    "mbt"
+   ]
+  },
+  {
+   "opp": "coder-siege",
+   "family": "city",
+   "side": 0,
+   "seed": 2561314,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 718,
+   "capture": 1001,
+   "oppCapture": 0,
+   "damage": 115,
+   "oppDamage": 200,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "artillery",
+    "artillery",
+    "scout",
+    "mbt"
+   ]
+  },
+  {
+   "opp": "coder-siege",
+   "family": "city",
+   "side": 1,
+   "seed": 2569233,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 676,
+   "capture": 1000,
+   "oppCapture": 36,
+   "damage": 178,
+   "oppDamage": 312,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "artillery",
+    "artillery",
+    "scout",
+    "mbt"
+   ]
+  },
+  {
+   "opp": "coder-siege",
+   "family": "bridge",
+   "side": 0,
+   "seed": 2577152,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 369,
+   "capture": 648,
+   "oppCapture": 42,
+   "damage": 290,
+   "oppDamage": 293.6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "artillery",
+    "artillery",
+    "scout",
+    "mbt"
+   ]
+  },
+  {
+   "opp": "coder-siege",
+   "family": "bridge",
+   "side": 1,
+   "seed": 2585071,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 720,
+   "capture": 1000,
+   "oppCapture": 39,
+   "damage": 127,
+   "oppDamage": 311,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "artillery",
+    "artillery",
+    "scout",
+    "mbt"
+   ]
+  },
+  {
+   "opp": "holder",
+   "family": "nature",
+   "side": 0,
+   "seed": 2592990,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 235,
+   "capture": 136,
+   "oppCapture": 2,
+   "damage": 351,
+   "oppDamage": 132,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "aa",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "holder",
+   "family": "nature",
+   "side": 1,
+   "seed": 2600909,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 283,
+   "capture": 102,
+   "oppCapture": 0,
+   "damage": 351,
+   "oppDamage": 198.4,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "aa",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "holder",
+   "family": "city",
+   "side": 0,
+   "seed": 2608828,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 350,
+   "capture": 1001,
+   "oppCapture": 0,
+   "damage": 0,
+   "oppDamage": 0,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "aa",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "holder",
+   "family": "city",
+   "side": 1,
+   "seed": 2616747,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 350,
+   "capture": 1001,
+   "oppCapture": 0,
+   "damage": 10,
+   "oppDamage": 0,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "aa",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "holder",
+   "family": "bridge",
+   "side": 0,
+   "seed": 2624666,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 259,
+   "capture": 136,
+   "oppCapture": 13,
+   "damage": 377,
+   "oppDamage": 136.4,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "aa",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "holder",
+   "family": "bridge",
+   "side": 1,
+   "seed": 2632585,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 264,
+   "capture": 197,
+   "oppCapture": 7,
+   "damage": 383,
+   "oppDamage": 154,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "aa",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "holder",
+   "family": "nature",
+   "side": 0,
+   "seed": 2640504,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 315,
+   "capture": 2,
+   "oppCapture": 1,
+   "damage": 358,
+   "oppDamage": 265,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "aa",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "holder",
+   "family": "nature",
+   "side": 1,
+   "seed": 2648423,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 270,
+   "capture": 54,
+   "oppCapture": 1,
+   "damage": 298,
+   "oppDamage": 148,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "aa",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "holder",
+   "family": "city",
+   "side": 0,
+   "seed": 2656342,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 350,
+   "capture": 1001,
+   "oppCapture": 0,
+   "damage": 0,
+   "oppDamage": 0,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "aa",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "holder",
+   "family": "city",
+   "side": 1,
+   "seed": 2664261,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 363,
+   "capture": 1000,
+   "oppCapture": 0,
+   "damage": 73,
+   "oppDamage": 0,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "aa",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "holder",
+   "family": "bridge",
+   "side": 0,
+   "seed": 2672180,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 283,
+   "capture": 17,
+   "oppCapture": 1,
+   "damage": 355,
+   "oppDamage": 258.8,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "aa",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "holder",
+   "family": "bridge",
+   "side": 1,
+   "seed": 2680099,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 273,
+   "capture": 188,
+   "oppCapture": 5,
+   "damage": 354,
+   "oppDamage": 148.4,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "aa",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "holder",
+   "family": "nature",
+   "side": 0,
+   "seed": 2688018,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 285,
+   "capture": 163,
+   "oppCapture": 10,
+   "damage": 377,
+   "oppDamage": 131.8,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "aa",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "holder",
+   "family": "nature",
+   "side": 1,
+   "seed": 2695937,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 305,
+   "capture": 53,
+   "oppCapture": 0,
+   "damage": 390,
+   "oppDamage": 197,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "aa",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "holder",
+   "family": "city",
+   "side": 0,
+   "seed": 2703856,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 405,
+   "capture": 1002,
+   "oppCapture": 0,
+   "damage": 131,
+   "oppDamage": 80,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "aa",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "holder",
+   "family": "city",
+   "side": 1,
+   "seed": 2711775,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 350,
+   "capture": 1001,
+   "oppCapture": 0,
+   "damage": 0,
+   "oppDamage": 0,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "aa",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "holder",
+   "family": "bridge",
+   "side": 0,
+   "seed": 2719694,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 304,
+   "capture": 116,
+   "oppCapture": 1,
+   "damage": 390,
+   "oppDamage": 247.8,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "aa",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "holder",
+   "family": "bridge",
+   "side": 1,
+   "seed": 2727613,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 267,
+   "capture": 179,
+   "oppCapture": 2,
+   "damage": 380,
+   "oppDamage": 165,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "aa",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "holder",
+   "family": "nature",
+   "side": 0,
+   "seed": 2735532,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 309,
+   "capture": 42,
+   "oppCapture": 6,
+   "damage": 354,
+   "oppDamage": 277.79999999999995,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "aa",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "holder",
+   "family": "nature",
+   "side": 1,
+   "seed": 2743451,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 305,
+   "capture": 25,
+   "oppCapture": 0,
+   "damage": 322,
+   "oppDamage": 239,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "aa",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "holder",
+   "family": "city",
+   "side": 0,
+   "seed": 2751370,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 520,
+   "capture": 1001,
+   "oppCapture": 0,
+   "damage": 202,
+   "oppDamage": 132,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "aa",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "holder",
+   "family": "city",
+   "side": 1,
+   "seed": 2759289,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 417,
+   "capture": 1003,
+   "oppCapture": 0,
+   "damage": 176,
+   "oppDamage": 18,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "aa",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "holder",
+   "family": "bridge",
+   "side": 0,
+   "seed": 2767208,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 283,
+   "capture": 139,
+   "oppCapture": 1,
+   "damage": 336,
+   "oppDamage": 179.4,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "aa",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "holder",
+   "family": "bridge",
+   "side": 1,
+   "seed": 2775127,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 249,
+   "capture": 164,
+   "oppCapture": 8,
+   "damage": 348,
+   "oppDamage": 129.4,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "aa",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "holder",
+   "family": "nature",
+   "side": 0,
+   "seed": 2783046,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 296,
+   "capture": 289,
+   "oppCapture": 0,
+   "damage": 360,
+   "oppDamage": 156,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "aa",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "holder",
+   "family": "nature",
+   "side": 1,
+   "seed": 2790965,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 274,
+   "capture": 174,
+   "oppCapture": 0,
+   "damage": 373,
+   "oppDamage": 168,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "aa",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "holder",
+   "family": "city",
+   "side": 0,
+   "seed": 2798884,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 350,
+   "capture": 1001,
+   "oppCapture": 0,
+   "damage": 0,
+   "oppDamage": 0,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "aa",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "holder",
+   "family": "city",
+   "side": 1,
+   "seed": 2806803,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 351,
+   "capture": 1002,
+   "oppCapture": 0,
+   "damage": 0,
+   "oppDamage": 0,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "aa",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "holder",
+   "family": "bridge",
+   "side": 0,
+   "seed": 2814722,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 291,
+   "capture": 141,
+   "oppCapture": 0,
+   "damage": 389,
+   "oppDamage": 204.8,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "aa",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "holder",
+   "family": "bridge",
+   "side": 1,
+   "seed": 2822641,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 244,
+   "capture": 136,
+   "oppCapture": 1,
+   "damage": 328,
+   "oppDamage": 170.4,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "aa",
+    "support",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "random",
+   "family": "nature",
+   "side": 0,
+   "seed": 2830560,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 359,
+   "capture": 926,
+   "oppCapture": 0,
+   "damage": 451,
+   "oppDamage": 42,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "aa",
+    "support",
+    "engineer",
+    "drone",
+    "support"
+   ]
+  },
+  {
+   "opp": "random",
+   "family": "nature",
+   "side": 1,
+   "seed": 2838479,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 270,
+   "capture": 640,
+   "oppCapture": 0,
+   "damage": 335,
+   "oppDamage": 38.2,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "aa",
+    "engineer",
+    "artillery",
+    "drone",
+    "drone"
+   ]
+  },
+  {
+   "opp": "random",
+   "family": "city",
+   "side": 0,
+   "seed": 2846398,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 350,
+   "capture": 1001,
+   "oppCapture": 0,
+   "damage": 329,
+   "oppDamage": 65.4,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "support",
+    "aa",
+    "drone",
+    "scout",
+    "drone",
+    "drone"
+   ]
+  },
+  {
+   "opp": "random",
+   "family": "city",
+   "side": 1,
+   "seed": 2854317,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 353,
+   "capture": 1001,
+   "oppCapture": 0,
+   "damage": 269,
+   "oppDamage": 29.4,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "drone",
+    "artillery",
+    "engineer",
+    "drone",
+    "drone",
+    "scout"
+   ]
+  },
+  {
+   "opp": "random",
+   "family": "bridge",
+   "side": 0,
+   "seed": 2862236,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 338,
+   "capture": 781,
+   "oppCapture": 0,
+   "damage": 381,
+   "oppDamage": 54,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "aa",
+    "artillery",
+    "mbt",
+    "support"
+   ]
+  },
+  {
+   "opp": "random",
+   "family": "bridge",
+   "side": 1,
+   "seed": 2870155,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 303,
+   "capture": 776,
+   "oppCapture": 0,
+   "damage": 468,
+   "oppDamage": 33.199999999999996,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "aa",
+    "support",
+    "scout",
+    "engineer",
+    "support"
+   ]
+  },
+  {
+   "opp": "random",
+   "family": "nature",
+   "side": 0,
+   "seed": 2878074,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 375,
+   "capture": 1000,
+   "oppCapture": 0,
+   "damage": 261,
+   "oppDamage": 23.4,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "artillery",
+    "drone",
+    "engineer",
+    "drone",
+    "scout",
+    "scout"
+   ]
+  },
+  {
+   "opp": "random",
+   "family": "nature",
+   "side": 1,
+   "seed": 2885993,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 376,
+   "capture": 1000,
+   "oppCapture": 0,
+   "damage": 284,
+   "oppDamage": 3,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "engineer",
+    "engineer",
+    "engineer",
+    "drone",
+    "artillery"
+   ]
+  },
+  {
+   "opp": "random",
+   "family": "city",
+   "side": 0,
+   "seed": 2893912,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 352,
+   "capture": 1001,
+   "oppCapture": 0,
+   "damage": 299,
+   "oppDamage": 32,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "engineer",
+    "mbt",
+    "support",
+    "engineer",
+    "drone"
+   ]
+  },
+  {
+   "opp": "random",
+   "family": "city",
+   "side": 1,
+   "seed": 2901831,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 363,
+   "capture": 1001,
+   "oppCapture": 0,
+   "damage": 252,
+   "oppDamage": 65.6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "scout",
+    "scout",
+    "mbt",
+    "support",
+    "aa"
+   ]
+  },
+  {
+   "opp": "random",
+   "family": "bridge",
+   "side": 0,
+   "seed": 2909750,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 287,
+   "capture": 663,
+   "oppCapture": 0,
+   "damage": 382,
+   "oppDamage": 79.6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "scout",
+    "engineer",
+    "artillery",
+    "mbt",
+    "scout"
+   ]
+  },
+  {
+   "opp": "random",
+   "family": "bridge",
+   "side": 1,
+   "seed": 2917669,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 295,
+   "capture": 702,
+   "oppCapture": 0,
+   "damage": 393,
+   "oppDamage": 131,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "drone",
+    "mbt",
+    "mbt",
+    "drone",
+    "scout"
+   ]
+  },
+  {
+   "opp": "random",
+   "family": "nature",
+   "side": 0,
+   "seed": 2925588,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 370,
+   "capture": 1002,
+   "oppCapture": 0,
+   "damage": 284,
+   "oppDamage": 52.2,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "drone",
+    "scout",
+    "mbt",
+    "scout",
+    "artillery"
+   ]
+  },
+  {
+   "opp": "random",
+   "family": "nature",
+   "side": 1,
+   "seed": 2933507,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 367,
+   "capture": 1003,
+   "oppCapture": 0,
+   "damage": 314,
+   "oppDamage": 38.8,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "aa",
+    "engineer",
+    "drone",
+    "support",
+    "drone",
+    "scout"
+   ]
+  },
+  {
+   "opp": "random",
+   "family": "city",
+   "side": 0,
+   "seed": 2941426,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 352,
+   "capture": 1001,
+   "oppCapture": 0,
+   "damage": 260,
+   "oppDamage": 52.8,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "support",
+    "mbt",
+    "support"
+   ]
+  },
+  {
+   "opp": "random",
+   "family": "city",
+   "side": 1,
+   "seed": 2949345,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 350,
+   "capture": 1001,
+   "oppCapture": 0,
+   "damage": 213,
+   "oppDamage": 55.6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "aa",
+    "aa",
+    "drone",
+    "scout"
+   ]
+  },
+  {
+   "opp": "random",
+   "family": "bridge",
+   "side": 0,
+   "seed": 2957264,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 329,
+   "capture": 653,
+   "oppCapture": 0,
+   "damage": 416,
+   "oppDamage": 135,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "scout",
+    "support",
+    "drone",
+    "mbt",
+    "drone"
+   ]
+  },
+  {
+   "opp": "random",
+   "family": "bridge",
+   "side": 1,
+   "seed": 2965183,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 246,
+   "capture": 541,
+   "oppCapture": 0,
+   "damage": 356,
+   "oppDamage": 21.4,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "scout",
+    "scout",
+    "drone",
+    "support",
+    "drone",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "random",
+   "family": "nature",
+   "side": 0,
+   "seed": 2973102,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 369,
+   "capture": 1002,
+   "oppCapture": 0,
+   "damage": 311,
+   "oppDamage": 76,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "aa",
+    "drone",
+    "scout",
+    "mbt",
+    "aa"
+   ]
+  },
+  {
+   "opp": "random",
+   "family": "nature",
+   "side": 1,
+   "seed": 2981021,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 333,
+   "capture": 891,
+   "oppCapture": 0,
+   "damage": 413,
+   "oppDamage": 84.2,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "drone",
+    "aa",
+    "mbt",
+    "aa",
+    "scout"
+   ]
+  },
+  {
+   "opp": "random",
+   "family": "city",
+   "side": 0,
+   "seed": 2988940,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 351,
+   "capture": 1001,
+   "oppCapture": 0,
+   "damage": 159,
+   "oppDamage": 13.2,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "artillery",
+    "drone",
+    "scout",
+    "scout"
+   ]
+  },
+  {
+   "opp": "random",
+   "family": "city",
+   "side": 1,
+   "seed": 2996859,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 353,
+   "capture": 1002,
+   "oppCapture": 0,
+   "damage": 293,
+   "oppDamage": 26,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "engineer",
+    "aa",
+    "scout",
+    "drone",
+    "engineer",
+    "drone"
+   ]
+  },
+  {
+   "opp": "random",
+   "family": "bridge",
+   "side": 0,
+   "seed": 3004778,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 350,
+   "capture": 669,
+   "oppCapture": 0,
+   "damage": 427,
+   "oppDamage": 120,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "aa",
+    "aa",
+    "support"
+   ]
+  },
+  {
+   "opp": "random",
+   "family": "bridge",
+   "side": 1,
+   "seed": 3012697,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 262,
+   "capture": 612,
+   "oppCapture": 0,
+   "damage": 339,
+   "oppDamage": 22.4,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "drone",
+    "support",
+    "artillery",
+    "drone",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "random",
+   "family": "nature",
+   "side": 0,
+   "seed": 3020616,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 381,
+   "capture": 992,
+   "oppCapture": 0,
+   "damage": 425,
+   "oppDamage": 174,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ]
+  },
+  {
+   "opp": "random",
+   "family": "nature",
+   "side": 1,
+   "seed": 3028535,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 382,
+   "capture": 1002,
+   "oppCapture": 0,
+   "damage": 334,
+   "oppDamage": 64,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "drone",
+    "mbt",
+    "engineer",
+    "scout",
+    "support"
+   ]
+  },
+  {
+   "opp": "random",
+   "family": "city",
+   "side": 0,
+   "seed": 3036454,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 350,
+   "capture": 1001,
+   "oppCapture": 0,
+   "damage": 359,
+   "oppDamage": 37.2,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "support",
+    "scout",
+    "support",
+    "aa",
+    "scout",
+    "drone"
+   ]
+  },
+  {
+   "opp": "random",
+   "family": "city",
+   "side": 1,
+   "seed": 3044373,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 361,
+   "capture": 1002,
+   "oppCapture": 0,
+   "damage": 351,
+   "oppDamage": 118.4,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "support",
+    "mbt",
+    "mbt",
+    "support"
+   ]
+  },
+  {
+   "opp": "random",
+   "family": "bridge",
+   "side": 0,
+   "seed": 3052292,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 308,
+   "capture": 721,
+   "oppCapture": 0,
+   "damage": 380,
+   "oppDamage": 112,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "scout",
+    "mbt",
+    "mbt",
+    "artillery"
+   ]
+  },
+  {
+   "opp": "random",
+   "family": "bridge",
+   "side": 1,
+   "seed": 3060211,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 312,
+   "capture": 641,
+   "oppCapture": 0,
+   "damage": 442,
+   "oppDamage": 149.8,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "drone",
+    "support",
+    "aa",
+    "drone",
+    "mbt"
+   ]
+  },
+  {
+   "opp": "hunter",
+   "family": "nature",
+   "side": 0,
+   "seed": 3068130,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 404,
+   "capture": 1003,
+   "oppCapture": 18,
+   "damage": 291,
+   "oppDamage": 54,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "artillery",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "hunter",
+   "family": "nature",
+   "side": 1,
+   "seed": 3076049,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 454,
+   "capture": 1002,
+   "oppCapture": 28,
+   "damage": 329,
+   "oppDamage": 64,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "artillery",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "hunter",
+   "family": "city",
+   "side": 0,
+   "seed": 3083968,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 380,
+   "capture": 1003,
+   "oppCapture": 18,
+   "damage": 217,
+   "oppDamage": 36.6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "artillery",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "hunter",
+   "family": "city",
+   "side": 1,
+   "seed": 3091887,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 363,
+   "capture": 1000,
+   "oppCapture": 24,
+   "damage": 216,
+   "oppDamage": 14.6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "artillery",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "hunter",
+   "family": "bridge",
+   "side": 0,
+   "seed": 3099806,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 404,
+   "capture": 1000,
+   "oppCapture": 18,
+   "damage": 326,
+   "oppDamage": 17,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "artillery",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "hunter",
+   "family": "bridge",
+   "side": 1,
+   "seed": 3107725,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 447,
+   "capture": 1000,
+   "oppCapture": 33,
+   "damage": 319,
+   "oppDamage": 102,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "artillery",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "hunter",
+   "family": "nature",
+   "side": 0,
+   "seed": 3115644,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 390,
+   "capture": 1003,
+   "oppCapture": 19,
+   "damage": 228,
+   "oppDamage": 43,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "artillery",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "hunter",
+   "family": "nature",
+   "side": 1,
+   "seed": 3123563,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 390,
+   "capture": 1003,
+   "oppCapture": 26,
+   "damage": 276,
+   "oppDamage": 32,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "artillery",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "hunter",
+   "family": "city",
+   "side": 0,
+   "seed": 3131482,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 401,
+   "capture": 1001,
+   "oppCapture": 18,
+   "damage": 188,
+   "oppDamage": 28,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "artillery",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "hunter",
+   "family": "city",
+   "side": 1,
+   "seed": 3139401,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 384,
+   "capture": 1003,
+   "oppCapture": 31,
+   "damage": 198,
+   "oppDamage": 6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "artillery",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "hunter",
+   "family": "bridge",
+   "side": 0,
+   "seed": 3147320,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 424,
+   "capture": 1001,
+   "oppCapture": 18,
+   "damage": 304,
+   "oppDamage": 71,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "artillery",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "hunter",
+   "family": "bridge",
+   "side": 1,
+   "seed": 3155239,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 442,
+   "capture": 1002,
+   "oppCapture": 28,
+   "damage": 241,
+   "oppDamage": 32,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "artillery",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "hunter",
+   "family": "nature",
+   "side": 0,
+   "seed": 3163158,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 393,
+   "capture": 1003,
+   "oppCapture": 18,
+   "damage": 253,
+   "oppDamage": 68.6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "artillery",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "hunter",
+   "family": "nature",
+   "side": 1,
+   "seed": 3171077,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 432,
+   "capture": 1002,
+   "oppCapture": 27,
+   "damage": 302,
+   "oppDamage": 86,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "artillery",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "hunter",
+   "family": "city",
+   "side": 0,
+   "seed": 3178996,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 396,
+   "capture": 1000,
+   "oppCapture": 18,
+   "damage": 194,
+   "oppDamage": 25.6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "artillery",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "hunter",
+   "family": "city",
+   "side": 1,
+   "seed": 3186915,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 363,
+   "capture": 1003,
+   "oppCapture": 31,
+   "damage": 206,
+   "oppDamage": 14.6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "artillery",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "hunter",
+   "family": "bridge",
+   "side": 0,
+   "seed": 3194834,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 431,
+   "capture": 1000,
+   "oppCapture": 18,
+   "damage": 323,
+   "oppDamage": 17,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "artillery",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "hunter",
+   "family": "bridge",
+   "side": 1,
+   "seed": 3202753,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 225,
+   "capture": 116,
+   "oppCapture": 30,
+   "damage": 337,
+   "oppDamage": 80,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "artillery",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "hunter",
+   "family": "nature",
+   "side": 0,
+   "seed": 3210672,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 374,
+   "capture": 1002,
+   "oppCapture": 18,
+   "damage": 196,
+   "oppDamage": 49,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "artillery",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "hunter",
+   "family": "nature",
+   "side": 1,
+   "seed": 3218591,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 381,
+   "capture": 1000,
+   "oppCapture": 28,
+   "damage": 285,
+   "oppDamage": 48,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "artillery",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "hunter",
+   "family": "city",
+   "side": 0,
+   "seed": 3226510,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 396,
+   "capture": 1000,
+   "oppCapture": 18,
+   "damage": 194,
+   "oppDamage": 25.6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "artillery",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "hunter",
+   "family": "city",
+   "side": 1,
+   "seed": 3234429,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 394,
+   "capture": 1003,
+   "oppCapture": 27,
+   "damage": 193,
+   "oppDamage": 0,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "artillery",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "hunter",
+   "family": "bridge",
+   "side": 0,
+   "seed": 3242348,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 459,
+   "capture": 1000,
+   "oppCapture": 20,
+   "damage": 299,
+   "oppDamage": 0,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "artillery",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "hunter",
+   "family": "bridge",
+   "side": 1,
+   "seed": 3250267,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 257,
+   "capture": 354,
+   "oppCapture": 28,
+   "damage": 332,
+   "oppDamage": 64,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "artillery",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "hunter",
+   "family": "nature",
+   "side": 0,
+   "seed": 3258186,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 391,
+   "capture": 1001,
+   "oppCapture": 0,
+   "damage": 83,
+   "oppDamage": 11,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "artillery",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "hunter",
+   "family": "nature",
+   "side": 1,
+   "seed": 3266105,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 221,
+   "capture": 231,
+   "oppCapture": 29,
+   "damage": 331,
+   "oppDamage": 124,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "artillery",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "hunter",
+   "family": "city",
+   "side": 0,
+   "seed": 3274024,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 396,
+   "capture": 1000,
+   "oppCapture": 18,
+   "damage": 194,
+   "oppDamage": 25.6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "artillery",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "hunter",
+   "family": "city",
+   "side": 1,
+   "seed": 3281943,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 366,
+   "capture": 1002,
+   "oppCapture": 24,
+   "damage": 216,
+   "oppDamage": 14.6,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "artillery",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "hunter",
+   "family": "bridge",
+   "side": 0,
+   "seed": 3289862,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 385,
+   "capture": 1001,
+   "oppCapture": 18,
+   "damage": 321,
+   "oppDamage": 11,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "artillery",
+    "scout",
+    "engineer"
+   ]
+  },
+  {
+   "opp": "hunter",
+   "family": "bridge",
+   "side": 1,
+   "seed": 3297781,
+   "result": "W",
+   "reason": "hill_locked",
+   "ticks": 465,
+   "capture": 1002,
+   "oppCapture": 28,
+   "damage": 338,
+   "oppDamage": 64,
+   "exceptions": 0,
+   "oppExceptions": 0,
+   "timeouts": 0,
+   "oppTimeouts": 0,
+   "attempts": 1,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "aa",
+    "engineer"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "artillery",
+    "scout",
+    "engineer"
+   ]
+  }
+ ]
+}

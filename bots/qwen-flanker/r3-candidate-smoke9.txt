@@ -1,0 +1,9 @@
+nature 20261225 WIN hill_locked 553t cap 1001-7 exc 0 to 0 ok
+nature 20261226 WIN elimination 246t cap 133-5 exc 0 to 0 ok
+nature 20261227 LOSS elimination 316t cap 22-124 exc 0 to 0 ok
+city 20261228 WIN elimination 368t cap 14-18 exc 0 to 0 ok
+city 20261229 WIN elimination 261t cap 50-0 exc 0 to 0 ok
+city 20261230 LOSS elimination 455t cap 38-95 exc 0 to 0 ok
+bridge 20261239 WIN elimination 222t cap 207-8 exc 0 to 0 ok
+bridge 20261240 WIN elimination 243t cap 177-1 exc 0 to 0 ok
+bridge 20261241 WIN elimination 255t cap 191-4 exc 0 to 0 ok

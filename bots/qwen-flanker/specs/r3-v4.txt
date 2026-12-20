@@ -1,0 +1,274 @@
+You are writing a controller file for Thor Arena, a deterministic tank-squad
+game. Output ONLY the JavaScript file content. No markdown fences.
+
+# Structure (mandatory)
+Copy the skeleton below exactly. Your only writing task is the moveTarget
+decision block between // === DECISION BLOCK START === and
+// === DECISION BLOCK END ===. No new helpers, closures, or
+reduce/filter/some/every calls anywhere. Plain if/else and for loops only.
+One change from the previous version is already in the skeleton: draft()
+returns ["mbt", "aa", "scout", "mbt"] — spawn rows are assigned in draft
+order (rows y=10.7, 12.9, 15.1, 17.3 for a 4-unit squad), so this order puts
+the aa on the y=12.9 row, almost level with its slot row y=13.5, and it
+arrives in the fight far sooner. Keep that draft order.
+
+# Game facts
+- Zone: hill = { x:18, y:12, w:4, h:4, capture:[c0,c1], target:1000 }.
+  Ground units in the zone score 1 capture/tick each ONLY while no enemy
+  ground unit is in the zone. First to 1000 wins; elimination also wins.
+- mbt hp130 speed3.2 range6; scout hp45 speed5.6 range4 sight10; aa hp80
+  speed3.4 range7 sight8. Direct fire: if a friendly unit stands in the
+  shot lane, the FRIENDLY unit takes the hit. Stacked friendlies waste
+  fire — de-stacking matters (rule R2a).
+- Mission: contest the zone, arrive early, stay in the zone, focus zone
+  occupants, retreat only in the narrow R1 cases.
+
+# What the previous version got wrong (measured — fix these)
+P1. The aa repeatedly stepped back outside the zone (range-keeping) while
+    its mbts died in the zone without its fire support: aa ended at
+    (14,17) with full hp while both mbts died at (18,15). Fix: R3a.
+P2. Both mbts stacked on the same tile (18,13) holding position; shots
+    were blocked by friendlies and the brawl was lost despite even
+    arrival. Fix: R2a de-stack.
+P3. The scout kited away from its NEAREST enemy only and was killed by
+    the second converging enemy before the mbts arrived (dead by tick
+    ~100 in two losing games). Fix: R2b maximin kite.
+
+# Variables available inside the decision block (precomputed)
+unit, slotCentre [x,y], target (enemy or null), inZone, soleCapturer,
+hpFrac, behind, rearPoint [x,y], nearestEnemy, nearestEnemyDist,
+nearestMbt, nearestMbtDist, nearestFriendly, nearestFriendlyDist,
+enemiesNear (enemies within 6), enemiesInZoneCount, friendlyInZoneCount,
+tick, side, hill, enemies, me, ownDx, zoneTiles (16 zone tile centres),
+obs. Assign moveTarget (starts as slotCentre). Fire is handled after.
+
+# Decision rules (exact priority)
+R1 RETREAT (soleCapturer never retreats):
+   - mbt && hpFrac < 0.15 && !soleCapturer:
+       inZone -> rearPoint; else if nearestFriendly && nearestFriendlyDist
+       > 0.01 -> point 3 tiles toward nearestFriendly.
+   - (scout || aa) && hpFrac < 0.25 && !soleCapturer &&
+     friendlyInZoneCount > 0:
+       inZone -> rearPoint; else if nearestMbt && nearestMbtDist > 0.01
+       -> point 3 tiles toward nearestMbt.
+   Point toward X: dx = X.x-unit.x, dy = X.y-unit.y, d = hypot(dx,dy);
+   if d > 0.01: [unit.x + (dx/d)*3, unit.y + (dy/d)*3].
+   If R1 assigned, skip R2/R3.
+R2 IN ZONE:
+   R2a DE-STACK (all kinds, check first): if nearestFriendly &&
+       nearestFriendlyDist < 0.9 -> moveTarget = slotCentre. (Moving to
+       your own slot separates stacked units and clears shot lanes.)
+   - mbt: if target && this.canFireAt(unit, target, obs) -> [unit.x,
+     unit.y]. Else if enemiesInZoneCount > 0 && target -> target position
+     clamped into the zone rectangle [hill.x+0.5, hill.x+hill.w-0.5] x
+     [hill.y+0.5, hill.y+hill.h-0.5] (Math.max/Math.min inline). Else
+     slotCentre.
+   - aa: if target && dist(unit,target) < 4.5 -> zoneTiles entry with
+     maximum distance to target. Else if target && canFireAt ->
+     [unit.x, unit.y]. Else slotCentre.
+   R2b scout MAXIMIN KITE: if nearestEnemy && nearestEnemyDist < 4.2:
+       choose the zoneTiles entry t maximising score(t), where score(t) =
+       minimum distance from t to any enemy within 7 tiles of unit (if no
+       enemy within 7, score = distance to nearestEnemy). Loop zoneTiles;
+       for each t loop enemies to compute the minimum. Tie-break: smaller
+       distance from t to slotCentre. Else slotCentre.
+R3 OUTSIDE ZONE, only when !behind:
+   R3a aa: if target && canFireAt && dist(unit,target) < 4.5 &&
+       Math.hypot(unit.x-slotCentre[0], unit.y-slotCentre[1]) > 4 ->
+       [unit.x + ownDx*2, unit.y]. (Within 4 tiles of its slot the aa
+       commits into the zone instead of stepping back — fix P1.)
+   - scout && nearestEnemy && nearestEnemyDist < 3.0 && nearestMbt &&
+     nearestMbtDist > 6 -> point 3 tiles toward nearestMbt.
+   - (scout || aa) && tick > 150 && enemiesNear >= 2 && nearestMbt &&
+     nearestMbtDist > 6 -> point 3 tiles toward nearestMbt.
+R4 Otherwise slotCentre.
+In-zone moveTargets stay inside the zone rectangle. Guard divisions (d >
+0.01). Distances via Math.hypot.
+
+# Skeleton — copy exactly, fill only the decision block
+const controller = {
+  pathfinder: null,
+  lastPathTick: {},
+  waypoint: {},
+
+  hello(h) {
+    this.pathfinder = null;
+    this.lastPathTick = {};
+    this.waypoint = {};
+  },
+
+  draft(h) {
+    return ["mbt", "aa", "scout", "mbt"];
+  },
+
+  tick(obs) {
+    const orders = [];
+    const me = obs.me, enemies = obs.enemies, map = obs.map;
+    const hill = obs.hill, side = obs.side, tick = obs.tick;
+    if (!this.pathfinder) this.pathfinder = new BFSPathfinder(obs.rules, map);
+
+    const frontX = side === 0 ? hill.x + hill.w - 1 : hill.x;
+    const rearX = side === 0 ? hill.x : hill.x + hill.w - 1;
+    const midX = side === 0 ? hill.x + 1 : hill.x + hill.w - 2;
+    const ownDx = side === 0 ? -1 : 1;
+    const behind = hill.capture[side] < hill.capture[1 - side] - 80;
+
+    const zoneTiles = [];
+    for (let ty = hill.y; ty < hill.y + hill.h; ty++)
+      for (let tx = hill.x; tx < hill.x + hill.w; tx++)
+        zoneTiles.push([tx + 0.5, ty + 0.5]);
+
+    let friendlyInZoneCount = 0;
+    for (const u of me.units) if (this.isInHillZone(u, hill)) friendlyInZoneCount++;
+
+    let enemiesInZoneCount = 0;
+    let squadFocus = null;
+    for (const e of enemies) {
+      if (this.isInHillZone(e, hill)) {
+        enemiesInZoneCount++;
+        if (!squadFocus || e.hp < squadFocus.hp) squadFocus = e;
+      }
+    }
+    if (!squadFocus) {
+      for (const e of enemies) {
+        let near = false;
+        for (const u of me.units) if (Math.hypot(u.x - e.x, u.y - e.y) <= 10) near = true;
+        if (near && (!squadFocus || e.hp < squadFocus.hp)) squadFocus = e;
+      }
+    }
+    if (!squadFocus) {
+      for (const e of enemies) if (!squadFocus || e.hp < squadFocus.hp) squadFocus = e;
+    }
+
+    for (const unit of me.units) {
+      if (unit.stun > 0) continue;
+      const inZone = this.isInHillZone(unit, hill);
+      const hpFrac = unit.hp / unit.maxHp;
+      const soleCapturer = inZone && friendlyInZoneCount === 1;
+
+      let slot;
+      if (unit.kind === "mbt") {
+        let mi = 0, seen = 0;
+        for (const u of me.units) if (u.kind === "mbt") { if (u.id === unit.id) mi = seen; seen++; }
+        slot = [frontX, hill.y + 1 + mi];
+      } else if (unit.kind === "aa") slot = [rearX, hill.y + 1];
+      else if (unit.kind === "scout") slot = [midX, hill.y + 3];
+      else slot = [frontX, hill.y + 1];
+      const slotCentre = [slot[0] + 0.5, slot[1] + 0.5];
+
+      let target = null;
+      if (squadFocus && this.canFireAt(unit, squadFocus, obs)) target = squadFocus;
+      else {
+        for (const e of enemies)
+          if (this.inRange(unit, e, obs) && (!target || e.hp < target.hp)) target = e;
+      }
+
+      let nearestEnemy = null, nearestEnemyDist = Infinity, enemiesNear = 0;
+      for (const e of enemies) {
+        const d = Math.hypot(e.x - unit.x, e.y - unit.y);
+        if (d < nearestEnemyDist) { nearestEnemyDist = d; nearestEnemy = e; }
+        if (d <= 6) enemiesNear++;
+      }
+      let nearestMbt = null, nearestMbtDist = Infinity;
+      let nearestFriendly = null, nearestFriendlyDist = Infinity;
+      for (const u of me.units) {
+        if (u.id === unit.id) continue;
+        const d = Math.hypot(u.x - unit.x, u.y - unit.y);
+        if (d < nearestFriendlyDist) { nearestFriendlyDist = d; nearestFriendly = u; }
+        if (u.kind === "mbt" && d < nearestMbtDist) { nearestMbtDist = d; nearestMbt = u; }
+      }
+
+      const rearPoint = [rearX + 0.5,
+        Math.max(hill.y + 0.5, Math.min(unit.y, hill.y + hill.h - 0.5))];
+
+      let moveTarget = slotCentre;
+      // === DECISION BLOCK START ===
+      // (your code here: R1, R2/R2a/R2b, R3/R3a; assign moveTarget)
+      // === DECISION BLOCK END ===
+
+      const atSlot = Math.hypot(unit.x - slotCentre[0], unit.y - slotCentre[1]) < 0.4;
+      if (inZone && atSlot && moveTarget === slotCentre) {
+        orders.push({ id: unit.id, hold: true });
+      } else if (inZone && moveTarget[0] >= hill.x && moveTarget[0] < hill.x + hill.w &&
+                 moveTarget[1] >= hill.y && moveTarget[1] < hill.y + hill.h) {
+        orders.push({ id: unit.id, move: moveTarget });
+      } else {
+        let wp = this.waypoint[unit.id];
+        const atWp = wp && Math.hypot(unit.x - wp[0], unit.y - wp[1]) < 0.35;
+        if (tick - (this.lastPathTick[unit.id] ?? -100) > 12 || atWp || !wp) {
+          const path = this.pathfinder.findPath(Math.floor(unit.x), Math.floor(unit.y),
+            Math.floor(moveTarget[0]), Math.floor(moveTarget[1]), !!unit.air);
+          if (path && path.length > 1) {
+            const step = path[Math.min(2, path.length - 1)];
+            wp = [step[0] + 0.5, step[1] + 0.5];
+          } else wp = moveTarget;
+          this.waypoint[unit.id] = wp;
+          this.lastPathTick[unit.id] = tick;
+        }
+        orders.push({ id: unit.id, move: wp });
+      }
+
+      if (target) orders.push({ id: unit.id, fire: target.id });
+    }
+    return orders;
+  },
+
+  canFireAt(unit, target, obs) {
+    if (!target) return false;
+    const k = obs.rules.kinds[unit.kind];
+    if (!k) return false;
+    const d = Math.hypot(unit.x - target.x, unit.y - target.y);
+    return d <= k.range && d >= (k.minRange || 0);
+  },
+
+  inRange(unit, target, obs) {
+    const k = obs.rules.kinds[unit.kind];
+    if (!k) return false;
+    return Math.hypot(unit.x - target.x, unit.y - target.y) <= k.range;
+  },
+
+  isInHillZone(unit, hill) {
+    const tx = Math.floor(unit.x), ty = Math.floor(unit.y);
+    return tx >= hill.x && tx < hill.x + hill.w && ty >= hill.y && ty < hill.y + hill.h;
+  }
+};
+
+class BFSPathfinder {
+  constructor(rules, map) { this.rules = rules; this.map = map; }
+  findPath(startX, startY, endX, endY, isAirUnit = false) {
+    if (startX === endX && startY === endY) return [[startX, startY]];
+    const W = this.map.w, H = this.map.h;
+    const prev = new Int32Array(W * H).fill(-2);
+    const q = [startY * W + startX];
+    prev[startY * W + startX] = -1;
+    let qi = 0;
+    const goal = endY * W + endX;
+    while (qi < q.length) {
+      const cur = q[qi++];
+      if (cur === goal) break;
+      const cx = cur % W, cy = (cur / W) | 0;
+      for (let i = 0; i < 4; i++) {
+        const nx = cx + (i === 0 ? -1 : i === 1 ? 1 : 0);
+        const ny = cy + (i === 2 ? -1 : i === 3 ? 1 : 0);
+        if (nx < 0 || nx >= W || ny < 0 || ny >= H) continue;
+        const n = ny * W + nx;
+        if (prev[n] !== -2) continue;
+        if (!isAirUnit && this.rules.terrainSpeed[this.map.terrain[ny][nx]] <= 0) { prev[n] = -3; continue; }
+        prev[n] = cur;
+        q.push(n);
+      }
+    }
+    if (prev[goal] === -2 || prev[goal] === -3) return null;
+    const path = [];
+    let cur = goal;
+    while (cur !== -1) { path.push([cur % W, (cur / W) | 0]); cur = prev[cur]; }
+    path.reverse();
+    return path;
+  }
+}
+
+# Final self-check
+1. Skeleton exact (draft ["mbt","aa","scout","mbt"]); only decision block new.
+2. R1 first; R2a de-stack before kind rules in zone; R2b maximin for scout.
+3. R3a: aa steps back only when > 4 tiles from slotCentre.
+4. moveTarget always [x, y] numbers; divisions guarded; braces balanced.

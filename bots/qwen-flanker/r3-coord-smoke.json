@@ -1,0 +1,239 @@
+{
+ "candidate": "/home/hatch/workspace/thor-arena-r3-candidates/qwen-flanker.js",
+ "fieldDir": "/home/hatch/workspace/thor-arena-r3-field/controllers",
+ "seedMode": "ladder",
+ "seedBase": 910000,
+ "seeds": 5,
+ "families": [
+  "bridge"
+ ],
+ "sides": [
+  0
+ ],
+ "overall": {
+  "games": 3,
+  "W": 3,
+  "L": 0,
+  "D": 0,
+  "winPct": 100,
+  "avgCapture": 191.7,
+  "avgOppCapture": 4.3,
+  "avgDamage": 344.7,
+  "avgOppDamage": 214.7,
+  "avgTicks": 240,
+  "reasons": {
+   "elimination": 3
+  },
+  "timeouts": 0,
+  "exceptions": 0,
+  "medianFirstZoneTick": 61,
+  "medianOppFirstZoneTick": 60,
+  "avgZoneTicks": 154.7,
+  "avgOppZoneTicks": 61.3,
+  "avgMaxCaptureLead": 187.3
+ },
+ "byOpp": {
+  "house-starter": {
+   "games": 3,
+   "W": 3,
+   "L": 0,
+   "D": 0,
+   "winPct": 100,
+   "avgCapture": 191.7,
+   "avgOppCapture": 4.3,
+   "avgDamage": 344.7,
+   "avgOppDamage": 214.7,
+   "avgTicks": 240,
+   "reasons": {
+    "elimination": 3
+   },
+   "timeouts": 0,
+   "exceptions": 0,
+   "medianFirstZoneTick": 61,
+   "medianOppFirstZoneTick": 60,
+   "avgZoneTicks": 154.7,
+   "avgOppZoneTicks": 61.3,
+   "avgMaxCaptureLead": 187.3
+  }
+ },
+ "famSide": {
+  "bridge/s0": {
+   "games": 3,
+   "W": 3,
+   "L": 0,
+   "D": 0,
+   "winPct": 100,
+   "avgCapture": 191.7,
+   "avgOppCapture": 4.3,
+   "avgDamage": 344.7,
+   "avgOppDamage": 214.7,
+   "avgTicks": 240,
+   "reasons": {
+    "elimination": 3
+   },
+   "timeouts": 0,
+   "exceptions": 0,
+   "medianFirstZoneTick": 61,
+   "medianOppFirstZoneTick": 60,
+   "avgZoneTicks": 154.7,
+   "avgOppZoneTicks": 61.3,
+   "avgMaxCaptureLead": 187.3
+  }
+ },
+ "cells": {
+  "house-starter|bridge|s0": {
+   "games": 3,
+   "W": 3,
+   "L": 0,
+   "D": 0,
+   "winPct": 100,
+   "avgCapture": 191.7,
+   "avgOppCapture": 4.3,
+   "avgDamage": 344.7,
+   "avgOppDamage": 214.7,
+   "avgTicks": 240,
+   "reasons": {
+    "elimination": 3
+   },
+   "timeouts": 0,
+   "exceptions": 0,
+   "medianFirstZoneTick": 61,
+   "medianOppFirstZoneTick": 60,
+   "avgZoneTicks": 154.7,
+   "avgOppZoneTicks": 61.3,
+   "avgMaxCaptureLead": 187.3
+  }
+ },
+ "losses": [],
+ "games": [
+  {
+   "opp": "house-starter",
+   "family": "bridge",
+   "side": 0,
+   "seed": 20261239,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 222,
+   "capture": 207,
+   "oppCapture": 8,
+   "damage": 318,
+   "oppDamage": 149.6,
+   "shots": 26,
+   "hits": 26,
+   "mines": 0,
+   "blocked": 0,
+   "timeouts": 0,
+   "exceptions": 0,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout"
+   ],
+   "firstCaptureTick": 80,
+   "oppFirstCaptureTick": 61,
+   "firstZoneTick": 64,
+   "oppFirstZoneTick": 61,
+   "zoneTicks": 137,
+   "oppZoneTicks": 60,
+   "contestedTicks": 54,
+   "maxCaptureLead": 199,
+   "firstDeathTick": 84,
+   "captureLeadAtFirstDeath": 0,
+   "deaths": 1,
+   "oppDeaths": 4
+  },
+  {
+   "opp": "house-starter",
+   "family": "bridge",
+   "side": 0,
+   "seed": 20261240,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 243,
+   "capture": 177,
+   "oppCapture": 1,
+   "damage": 366,
+   "oppDamage": 239.2,
+   "shots": 31,
+   "hits": 31,
+   "mines": 0,
+   "blocked": 0,
+   "timeouts": 0,
+   "exceptions": 0,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout"
+   ],
+   "firstCaptureTick": 81,
+   "oppFirstCaptureTick": 60,
+   "firstZoneTick": 61,
+   "oppFirstZoneTick": 60,
+   "zoneTicks": 157,
+   "oppZoneTicks": 64,
+   "contestedTicks": 63,
+   "maxCaptureLead": 176,
+   "firstDeathTick": 83,
+   "captureLeadAtFirstDeath": 2,
+   "deaths": 1,
+   "oppDeaths": 4
+  },
+  {
+   "opp": "house-starter",
+   "family": "bridge",
+   "side": 0,
+   "seed": 20261241,
+   "result": "W",
+   "reason": "elimination",
+   "ticks": 255,
+   "capture": 191,
+   "oppCapture": 4,
+   "damage": 350,
+   "oppDamage": 255.2,
+   "shots": 31,
+   "hits": 31,
+   "mines": 0,
+   "blocked": 0,
+   "timeouts": 0,
+   "exceptions": 0,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ],
+   "oppDrafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "scout"
+   ],
+   "firstCaptureTick": 142,
+   "oppFirstCaptureTick": 59,
+   "firstZoneTick": 61,
+   "oppFirstZoneTick": 59,
+   "zoneTicks": 170,
+   "oppZoneTicks": 60,
+   "contestedTicks": 56,
+   "maxCaptureLead": 187,
+   "firstDeathTick": 79,
+   "captureLeadAtFirstDeath": -3,
+   "deaths": 2,
+   "oppDeaths": 4
+  }
+ ]
+}

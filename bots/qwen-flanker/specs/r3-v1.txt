@@ -1,0 +1,252 @@
+You are writing a complete controller file for Thor Arena, a deterministic
+tank-squad game. Output ONLY the JavaScript file content. No markdown fences,
+no explanation, no comments about this prompt.
+
+# Output contract (hard requirements — a violation makes the file unusable)
+- The file defines exactly one top-level `const controller = { ... };` with
+  methods hello(h), draft(h), tick(obs). A helper class BFSPathfinder may be
+  defined AFTER the controller object closes. NEVER put a class, function
+  declaration, or module.exports inside the controller object.
+- tick(obs) returns an array of orders. Order forms:
+  { id: unit.id, move: [x, y] }  — ids are NUMBERS, copy unit.id / enemy.id as-is
+  { id: unit.id, fire: enemy.id }
+  { id: unit.id, hold: true }
+- The controller runs in a restricted VM: available globals are Math (with
+  seeded Math.random), JSON, Array, Object, Number, String, Boolean, Map, Set,
+  console.log. No require, no process, no Date, no setTimeout.
+- Persistent state lives on `this` (e.g. this.waypoint = {}), reset in hello().
+- Every helper used inside tick must be a controller method (this.foo(...)) or
+  a local const defined BEFORE the unit loop in tick. Never reference a
+  variable that is only defined inside another branch or loop iteration.
+- Movement targets are tile CENTRES: [tileX + 0.5, tileY + 0.5].
+- tick must never throw. Guard every array access (enemies may be empty).
+
+# The game (exact rules you are coding against)
+- Map 40x28 tiles. obs.map.terrain[y][x] is a terrain class;
+  obs.rules.terrainSpeed[class] is the ground speed multiplier (0 = impassable
+  for ground units). Hill zone: obs.hill = { x, y, w, h, capture: [c0, c1],
+  target: 1000 }. The zone is the 4x4 block x18-21, y12-15.
+- Capture: each friendly GROUND unit inside the zone scores 1 capture/tick,
+  but ONLY while no enemy ground unit is in the zone (contested = paused for
+  both sides). First side to 1000 capture wins ("hill_locked"); eliminating
+  all enemy units also wins. So a single friendly unit standing in the zone
+  DENIES the enemy all capture while it lives.
+- obs.me.units: your living units { id, kind, x, y, hp, maxHp, air, cooldown,
+  stun, minesLeft }. obs.enemies: VISIBLE enemies only { id, kind, x, y, hp,
+  maxHp, air } (sight-limited). obs.side is 0 (spawn left, x=1.5) or 1
+  (spawn right, x=38.5). obs.tick counts up from 0. obs.rules.kinds[kind]
+  gives { cost, hp, speed (tiles/sec), sight, range, minRange, damage,
+  cooldown, armour, air, canCapture }. 20 ticks = 1 second.
+- Vehicle kinds: mbt cost30 hp130 speed3.2 sight7 range6 dmg16 cd20 heavy;
+  scout cost12 hp45 speed5.6 sight10 range4 dmg6 cd16 light;
+  aa cost22 hp80 speed3.4 sight8 range7 dmg10 cd16 light (2.2x vs air);
+  engineer cost18 hp70 speed3.4 range4 dmg5, lays mines (45 dmg + 60-tick
+  stun) via { id, mine: true }, mineCooldown 100, 6 mines;
+  drone cost14 hp30 speed7 sight11 range5 dmg7, air, CANNOT capture;
+  artillery cost28 range11 minRange4 indirect { id, fireAt: [x,y] };
+  support cost20 hp90 range4, auto-heals nearby allies.
+  Damage vs heavy armour: mbt/artillery deal full, others 0.6x. Draft budget
+  100, squad 3-6 units. Your draft() receives h = { rules, side, seed, family }.
+- Maps: "bridge" has a river at x19-20 with road crossings at y13-14 (the hill
+  rows) and two flank crossings; the hill sits ON the river. "nature" and
+  "city" are open ground with forest/buildings. Ground units cannot enter
+  water or buildings; the sim steers around obstacles but BFS pathfinding is
+  far more reliable. Firing: direct fire needs dist <= range; a friendly unit
+  standing in the shot lane takes the hit instead (avoid firing through
+  friendlies when a clear target exists — the sim handles the rest).
+
+# Why this version exists (measured diagnosis of the current bot)
+The current bot (draft mbt/mbt/scout/aa) survives bridge but cedes the capture
+race: on bridge seeds 20261239/40 vs house-starter (draft mbt/mbt/scout/scout,
+rushes straight at the zone) it loses hill_locked 181-1000 and 252-1000. Its
+first unit enters the zone at tick 123/101; the enemy's at 61/60. Causes:
+(1) its mbts detour via an offset "lane" waypoint instead of driving straight
+to their zone slots; (2) its scout waits at a rally point until an mbt is
+within 7 tiles, throwing away the scout's speed; (3) when hurt or outnumbered
+its units kite/fall back OUT of the zone, handing the enemy uncontested
+capture ticks. On seed 20261241 the same bot wins by elimination — the brawl
+itself is winnable when it actually contests. Your job: contest the bridge.
+Arrive early, stay in the zone, fight from inside it.
+
+# Acceptance criteria (your file will be measured on these)
+1. Bridge seeds 20261239, 20261240, 20261241, candidate side 0 vs
+   house-starter: at least 2 wins, OR average capture >= 450 with no
+   elimination loss before tick 300. Median first-zone-entry tick <= 80.
+2. Bridge battery vs holder, house-starter, gemma-raider, coder-siege,
+   nemotron-phalanx, mcode-bastion (5 seeds x 2 sides each): overall win rate
+   at least 73.3%; vs holder capture difference >= 0; vs house-starter >= 80%.
+3. Full battery vs 10 field bots, all 3 map families: no regression vs the
+   current bot (within 2 points).
+4. No elimination loss before tick 300 on bridge in any test; zero code
+   exceptions; draft legal at every seed.
+
+# Doctrine — implement ALL of these exactly
+D1. draft() returns ["mbt", "mbt", "scout", "aa"] (cost 94).
+D2. Slots (tile coords; move targets are slot tile centres +0.5). Let
+    frontX = side === 0 ? hill.x + hill.w - 1 : hill.x  (enemy-side column)
+    rearX  = side === 0 ? hill.x : hill.x + hill.w - 1  (own-side column)
+    midX   = side === 0 ? hill.x + 1 : hill.x + hill.w - 2
+    mbt index 0 (first mbt in me.units order) -> [frontX, hill.y + 1]
+    mbt index 1 -> [frontX, hill.y + 2]
+    aa -> [rearX, hill.y + 1]
+    scout -> [midX, hill.y + 3]
+    any other kind -> [frontX, hill.y + 1]
+D3. DIRECT COMMITMENT. From tick 0 every unit's move target is its slot
+    centre. No lane detour, no rally wait, no cohesion gate. The scout drives
+    straight to its slot at full speed — it is the early contester.
+D4. Squad focus fire. Compute ONCE per tick, before the unit loop:
+    enemiesInZone = enemies whose floor(x),floor(y) are inside the zone.
+    squadFocus = lowest-hp enemy in enemiesInZone; if none, lowest-hp enemy
+    within 10 tiles of any friendly unit; if none, lowest-hp visible enemy;
+    if no enemies, null.
+    Per unit: target = squadFocus if this.canFireAt(unit, squadFocus, obs),
+    else the lowest-hp enemy this.inRange(unit, e, obs). If target exists,
+    ALWAYS push a fire order for it (even when retreating or kiting).
+D5. CONTEST: STAY IN THE ZONE. If a unit is inside the zone, its move target
+    must stay inside the zone rectangle (x in [hill.x + 0.5, hill.x + hill.w
+    - 0.5], y in [hill.y + 0.5, hill.y + hill.h - 0.5]) except in the retreat
+    cases of D8. Being in the zone pauses enemy capture — leaving it is
+    surrendering points.
+D6. In-zone behaviour:
+    - mbt in zone: if target exists and canFireAt -> hold position
+      (moveTarget = [unit.x, unit.y]). If an enemy is in the zone but target
+      is out of range -> move toward the target, clamped inside the zone
+      rectangle (D5 bounds). If no enemies visible -> move to slot centre.
+    - aa in zone: if target exists and dist(unit,target) < 4.5 -> move to the
+      zone tile centre that maximises distance to target (check all 16 zone
+      tiles); else if target in range -> hold; else move to slot centre.
+    - scout in zone (KITE INSIDE THE ZONE): find nearest enemy; if its
+      distance < 4.2 -> move to the zone tile centre maximising distance to
+      that enemy (check all 16 zone tiles; tie-break: closer to scout slot).
+      If no enemy within 4.2 -> move to slot centre. The scout never leaves
+      the zone to kite.
+D7. Capture-behind commitment. behind = hill.capture[side] <
+    hill.capture[1 - side] - 80. While behind, D9's fallback and D10's
+    range-keeping are DISABLED: every unit drives to its slot / holds its
+    in-zone behaviour and fights. Contesting is the only way back.
+D8. Retreat (the ONLY reasons to leave or fall back; fire orders still apply):
+    Let friendlyInZone = friendly ground units in zone; soleCapturer = this
+    unit is in the zone and friendlyInZone.length === 1.
+    - A soleCapturer NEVER retreats (D6 kiting/holding only).
+    - mbt with hp/maxHp < 0.15 and not soleCapturer: fall back to
+      [rearX + 0.5, clamp(unit.y, hill.y + 0.5, hill.y + hill.h - 0.5)]
+      if in zone; if outside zone, move 3 tiles toward the nearest friendly
+      unit.
+    - scout/aa with hp/maxHp < 0.25 and another friendly ground unit is in
+      the zone: fall back to the same rear-edge point if in zone; if outside
+      zone, move toward nearest mbt.
+    - No other retreats. In particular: no retreat at 35-40% hp, no
+      outnumbered retreat for mbts, no retreat toward spawn.
+D9. Outside-zone light fallback (scout/aa only, only when NOT behind, only
+    when tick > 150): if >= 2 enemies within 6 tiles and nearest mbt is
+    > 6 tiles away, moveTarget = unit position + 3 tiles in the direction of
+    the nearest mbt. Otherwise moveTarget = slot centre.
+D10. Range-keeping outside the zone (only when NOT behind): aa with target in
+    range and dist < 4.5 steps 2 tiles away from target along x toward own
+    side (ownDx = side === 0 ? -1 : 1; [unit.x + ownDx * 2, unit.y]).
+    Mbts never range-keep: they advance to slot and brawl. Scout outside
+    zone: if nearest enemy < 3.0 and nearest mbt > 6 away, moveTarget =
+    point 3 tiles toward nearest mbt; else slot centre.
+D11. Waypoint movement (use for every moveTarget that is NOT a D6 in-zone
+    kite/hold adjustment; for D6 adjustments issue the move directly):
+    re-path when tick - (this.lastPathTick[unit.id] ?? -100) > 12, or the
+    cached waypoint is within 0.35, or no waypoint cached. Path via
+    this.pathfinder.findPath(floor(x), floor(y), floor(tx), floor(ty), unit.air).
+    If path && path.length > 1: step = path[Math.min(2, path.length - 1)];
+    order move to [step[0] + 0.5, step[1] + 0.5]; cache it. Else order move
+    directly to moveTarget and cache it. If the unit is within 0.4 of its
+    slot centre and in the zone and no D6 adjustment applies, push
+    { id: unit.id, hold: true } instead of a move.
+D12. Skip units with unit.stun > 0 (push no orders for them this tick).
+
+# Working skeleton — build your file on this structure
+Keep this structure, these method names, and this BFS exactly. Replace the
+tick body with the doctrine above. The skeleton's helpers are correct; do not
+"improve" them.
+
+const controller = {
+  pathfinder: null,
+  lastPathTick: {},
+  waypoint: {},
+
+  hello(h) {
+    this.pathfinder = null;
+    this.lastPathTick = {};
+    this.waypoint = {};
+  },
+
+  draft(h) {
+    return ["mbt", "mbt", "scout", "aa"];
+  },
+
+  tick(obs) {
+    const orders = [];
+    const { me, enemies, map, hill, side, tick } = obs;
+    if (!this.pathfinder) this.pathfinder = new BFSPathfinder(obs.rules, map);
+    // ... your doctrine implementation here ...
+    return orders;
+  },
+
+  canFireAt(unit, target, obs) {
+    if (!target) return false;
+    const k = obs.rules.kinds[unit.kind];
+    if (!k) return false;
+    const d = Math.hypot(unit.x - target.x, unit.y - target.y);
+    return d <= k.range && d >= (k.minRange || 0);
+  },
+
+  inRange(unit, target, obs) {
+    const k = obs.rules.kinds[unit.kind];
+    if (!k) return false;
+    return Math.hypot(unit.x - target.x, unit.y - target.y) <= k.range;
+  },
+
+  isInHillZone(unit, hill) {
+    const tx = Math.floor(unit.x), ty = Math.floor(unit.y);
+    return tx >= hill.x && tx < hill.x + hill.w && ty >= hill.y && ty < hill.y + hill.h;
+  }
+};
+
+class BFSPathfinder {
+  constructor(rules, map) { this.rules = rules; this.map = map; }
+  findPath(startX, startY, endX, endY, isAirUnit = false) {
+    if (startX === endX && startY === endY) return [[startX, startY]];
+    const W = this.map.w, H = this.map.h;
+    const prev = new Int32Array(W * H).fill(-2);
+    const q = [startY * W + startX];
+    prev[startY * W + startX] = -1;
+    let qi = 0;
+    const goal = endY * W + endX;
+    while (qi < q.length) {
+      const cur = q[qi++];
+      if (cur === goal) break;
+      const cx = cur % W, cy = (cur / W) | 0;
+      for (let i = 0; i < 4; i++) {
+        const nx = cx + (i === 0 ? -1 : i === 1 ? 1 : 0);
+        const ny = cy + (i === 2 ? -1 : i === 3 ? 1 : 0);
+        if (nx < 0 || nx >= W || ny < 0 || ny >= H) continue;
+        const n = ny * W + nx;
+        if (prev[n] !== -2) continue;
+        if (!isAirUnit && this.rules.terrainSpeed[this.map.terrain[ny][nx]] <= 0) { prev[n] = -3; continue; }
+        prev[n] = cur;
+        q.push(n);
+      }
+    }
+    if (prev[goal] === -2 || prev[goal] === -3) return null;
+    const path = [];
+    let cur = goal;
+    while (cur !== -1) { path.push([cur % W, (cur / W) | 0]); cur = prev[cur]; }
+    path.reverse();
+    return path;
+  }
+}
+
+# Final self-check before you output
+1. File parses: one controller object, BFS class after it, balanced braces.
+2. draft returns ["mbt","mbt","scout","aa"].
+3. All ids numeric (unit.id, target.id copied directly).
+4. No lane waypoint, no rally wait, no retreat except D8/D9.
+5. Scout kites only inside the zone (D6). Units in zone stay in zone (D5).
+6. Fire order pushed whenever target in range, including while kiting.
+7. Helpers defined before use; nothing referenced out of scope.
+8. Waypoints are tile centres (+0.5); BFS step is path[Math.min(2, len-1)].

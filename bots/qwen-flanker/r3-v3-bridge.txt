@@ -1,0 +1,9 @@
+bots/qwen-flanker/r3-v3.js mode=bridge: W56 L4 D0 (93.3% of 60) avgCap 444.4 medianFirstZone 61 exc 0 to 1 earlyElims 0
+  vs holder               100% W10 L0 D0 cap 42.6v0 (diff 42.6) fz 62v97 exc 0 earlyElim 0
+  vs house-starter        100% W10 L0 D0 cap 225.5v4.8 (diff 220.7) fz 60v59 exc 0 earlyElim 0
+  vs gemma-raider          80% W8 L2 D0 cap 918.5v0.8 (diff 917.7) fz 60v60 exc 0 earlyElim 0
+  vs coder-siege          100% W10 L0 D0 cap 1000.8v2.7 (diff 998.1) fz 61v60 exc 0 earlyElim 0
+  vs nemotron-phalanx     100% W10 L0 D0 cap 439.3v0 (diff 439.3) fz 63v114 exc 0 earlyElim 0
+  vs mcode-bastion         80% W8 L2 D0 cap 40v3.3 (diff 36.7) fz 61v100 exc 0 earlyElim 0
+draft sweep legal: true (["mbt","mbt","scout","aa"] cost 94)
+wrote bots/qwen-flanker/r3-v3-bridge.json

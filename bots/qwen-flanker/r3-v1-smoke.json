@@ -1,0 +1,217 @@
+{
+ "candidate": "bots/qwen-flanker/r3-v1.js",
+ "plan": {
+  "mode": "smoke",
+  "seeds": [
+   20261239,
+   20261240,
+   20261241
+  ],
+  "family": "bridge",
+  "side": 0,
+  "vs": [
+   "house-starter"
+  ]
+ },
+ "draftSweep": [
+  {
+   "seed": 1,
+   "side": 0,
+   "draft": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ],
+   "cost": 94,
+   "legal": true
+  },
+  {
+   "seed": 1,
+   "side": 1,
+   "draft": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ],
+   "cost": 94,
+   "legal": true
+  },
+  {
+   "seed": 1000,
+   "side": 0,
+   "draft": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ],
+   "cost": 94,
+   "legal": true
+  },
+  {
+   "seed": 1000,
+   "side": 1,
+   "draft": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ],
+   "cost": 94,
+   "legal": true
+  },
+  {
+   "seed": 20261225,
+   "side": 0,
+   "draft": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ],
+   "cost": 94,
+   "legal": true
+  },
+  {
+   "seed": 20261225,
+   "side": 1,
+   "draft": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ],
+   "cost": 94,
+   "legal": true
+  },
+  {
+   "seed": 500000,
+   "side": 0,
+   "draft": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ],
+   "cost": 94,
+   "legal": true
+  },
+  {
+   "seed": 500000,
+   "side": 1,
+   "draft": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ],
+   "cost": 94,
+   "legal": true
+  }
+ ],
+ "summary": {
+  "games": 3,
+  "W": 0,
+  "L": 3,
+  "D": 0,
+  "winPct": 0,
+  "avgCapture": 0,
+  "medianFirstZone": null,
+  "exceptions": 1,
+  "timeouts": 0,
+  "earlyElims": 0,
+  "perOpp": {
+   "house-starter": {
+    "games": 3,
+    "W": 0,
+    "L": 3,
+    "D": 0,
+    "winPct": 0,
+    "avgCapture": 0,
+    "avgOppCapture": 1001.7,
+    "captureDiff": -1001.7,
+    "medianFirstZone": null,
+    "medianOppFirstZone": 60,
+    "exceptions": 1,
+    "timeouts": 0,
+    "earlyElims": 0
+   }
+  }
+ },
+ "games": [
+  {
+   "opp": "house-starter",
+   "seed": 20261239,
+   "family": "bridge",
+   "side": 0,
+   "winner": "L",
+   "reason": "hill_locked",
+   "ticks": 342,
+   "capture": 0,
+   "oppCapture": 1003,
+   "damage": 0,
+   "oppDamage": 0,
+   "firstZone": null,
+   "oppFirstZone": 61,
+   "exceptions": 1,
+   "timeouts": 0,
+   "earlyElim": false,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ]
+  },
+  {
+   "opp": "house-starter",
+   "seed": 20261240,
+   "family": "bridge",
+   "side": 0,
+   "winner": "L",
+   "reason": "hill_locked",
+   "ticks": 339,
+   "capture": 0,
+   "oppCapture": 1001,
+   "damage": 0,
+   "oppDamage": 0,
+   "firstZone": null,
+   "oppFirstZone": 60,
+   "exceptions": 0,
+   "timeouts": 0,
+   "earlyElim": false,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ]
+  },
+  {
+   "opp": "house-starter",
+   "seed": 20261241,
+   "family": "bridge",
+   "side": 0,
+   "winner": "L",
+   "reason": "hill_locked",
+   "ticks": 331,
+   "capture": 0,
+   "oppCapture": 1001,
+   "damage": 0,
+   "oppDamage": 0,
+   "firstZone": null,
+   "oppFirstZone": 59,
+   "exceptions": 0,
+   "timeouts": 0,
+   "earlyElim": false,
+   "drafts": [
+    "mbt",
+    "mbt",
+    "scout",
+    "aa"
+   ]
+  }
+ ]
+}

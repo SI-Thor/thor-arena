@@ -1,0 +1,10 @@
+Testing bots/nemotron-phalanx/r2-v4.js — 3 seeds × 3 families × 2 spawns per opponent
+
+vs house-starter   11%  W2 L16 D0  avg blocked_share 1%  timeouts 0  exceptions 774
+vs brawler          6%  W1 L17 D0  avg blocked_share 3%  timeouts 0  exceptions 746
+vs holder          39%  W7 L11 D0  avg blocked_share 1%  timeouts 0  exceptions 551
+vs random          67%  W12 L6 D0  avg blocked_share 1%  timeouts 0  exceptions 299
+vs hunter          61%  W11 L7 D0  avg blocked_share 1%  timeouts 1  exceptions 386
+
+overall win rate: 37% over 90 games
+targets: >60% vs brawler, >50% vs hunter before uploading.

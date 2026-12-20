@@ -1,0 +1,31 @@
+=== PROBE siege-r2-v1 ===
+draft: ["artillery","artillery","scout","mbt"]
+probe match vs random nature seed5: winner=0 reason=elimination ticks=522 capture=859,0 diag={"moveTicks":485,"blockedTicks":0,"shots":21,"hits":5,"damage":301,"timeouts":0,"exceptions":0,"minesLaid":0,"blocked_share":0}
+end positions: artillery#1 s0 (16.441,14.505) hp65; artillery#2 s0 (15.401,14.517) hp65; scout#3 s0 (18.18,14.573) hp45; mbt#4 s0 (18.058,15.137) hp130; artillery#5 s1 (24.307,11.898) hp-12; scout#6 s1 (22.381,12.288) hp-4; scout#7 s1 (23.449,14.16) hp-3; artillery#8 s1 (24.738,13.383) hp-12; scout#9 s1 (21.503,12.501) hp-5
+  mine artillery inZone=false
+  mine artillery inZone=false
+  mine scout inZone=true
+  mine mbt inZone=true
+
+=== DETAIL (seeds 3 x 3 fam x 2 spawns = 18/opponent) ===
+vs house-starter  17% W3 L15 D0 avgDmg 237.1 medDmg 247 avgCap 88.0 shots 286 mines 0 blocked 1% to 0 ex 0 engaged 18/18
+vs brawler        11% W2 L16 D0 avgDmg 210.5 medDmg 209 avgCap 32.8 shots 282 mines 0 blocked 4% to 0 ex 0 engaged 18/18
+vs holder         83% W15 L3 D0 avgDmg 253.6 medDmg 385.6 avgCap 304.2 shots 226 mines 0 blocked 2% to 1 ex 0 engaged 16/18
+vs random         83% W15 L3 D0 avgDmg 321.8 medDmg 341 avgCap 603.6 shots 760 mines 0 blocked 2% to 2 ex 0 engaged 18/18
+vs hunter         89% W16 L2 D0 avgDmg 237.4 medDmg 273 avgCap 888.9 shots 422 mines 0 blocked 2% to 1 ex 0 engaged 18/18
+overall win rate: 57% over 90 games
+
+=== FLOOR BATTERY (ladder seeds 500000+n*7919) ===
+vs random: W25 L5 D0 avgDmg 320.7 medDmg 351 avgCap 653.4 dmgShare 0.74 engaged 29/30 (97%) shots 1043 mines 0 moveZero 0 to 1 ex 0
+vs brawler: W6 L24 D0 avgDmg 171.6 medDmg 170.5 avgCap 94.8 dmgShare 0.49 engaged 29/30 (97%) shots 444 mines 0 moveZero 0 to 0 ex 0
+vs house-starter: W3 L27 D0 avgDmg 215.8 medDmg 209 avgCap 58.9 dmgShare 0.50 engaged 29/30 (97%) shots 458 mines 0 moveZero 0 to 0 ex 0
+AGGREGATE(90g): avgDmg 236.0 dmgShare 0.58 engaged 97% vsRandom W+D 25/30
+FLOOR CHECKS: avgDmg>=50: true | medVsRandom>0: true | engaged>=60%: true | dmgShare>=0.15: true | W+D>=3 or (cap>=150&&dmg>=50): true | moveTicks>0 all: true | ex=0: true
+
+=== DRAFT SWEEP ===
+seed 1: ["artillery","artillery","scout","mbt"] cost=98 legal=true
+seed 1000: ["artillery","artillery","scout","mbt"] cost=98 legal=true
+seed 20261225: ["artillery","artillery","scout","mbt"] cost=98 legal=true
+seed 500000: ["artillery","artillery","scout","mbt"] cost=98 legal=true
+seed 987654321: ["artillery","artillery","scout","mbt"] cost=98 legal=true
+seed 424242: ["artillery","artillery","scout","mbt"] cost=98 legal=true

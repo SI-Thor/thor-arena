@@ -1,0 +1,59 @@
+STOP RESTRUCTURING. Four iterations died on the same class of bug: squad state read from places that do not hold it (this.waypoint uninitialized; bare `me` in a helper; pathfinder.getUnitsInZone destructuring a controller; now this.me / this.side / this.hill — the controller object NEVER has me/side/hill properties; those exist only as obs fields and tick() locals). Your r2-v4 changed nothing that matters: identical trajectory, same throw at tick 181, same forfeit.
+
+NEW APPROACH FOR r2-v5 — START FROM THE SKELETON VERBATIM AND MAKE ONLY THE FIVE EDITS BELOW. The skeleton in the spec is proven exception-free (0 exceptions in 90 games). Copy it exactly — same state fields, same hello(), same tick structure, same waypoint block, same findFocusTarget/canFireAt/inRange/isInHillZone/getRetreatTarget, same BFSPathfinder class with ONLY constructor + findPath. Then apply ONLY these edits. Do not add helper methods. Do not rename anything. Every value you need inside tick() comes from obs or the destructured locals (me, enemies, map, hill, side, tick) — all five edits live inside tick() where those locals exist.
+
+EDIT 1 — draft: return ["mbt", "mbt", "support", "engineer"];
+
+EDIT 2 — retreat guard. In tick(), right after `const orders = [];` and the destructure, add:
+```
+    const inZoneGround = me.units.filter(u => !u.air && this.isInHillZone(u, hill));
+    const lastCapturerId = inZoneGround.length === 1 ? inZoneGround[0].id : -1;
+```
+Then change the skeleton retreat condition `if (unit.hp / unit.maxHp < 0.3)` to `if (unit.hp / unit.maxHp < 0.25 && unit.id !== lastCapturerId)`. (Note: isInHillZone(unit, hill) works because hill has x/y/w/h.)
+
+EDIT 3 — support hold-fire. Replace the skeleton fire block:
+```
+      if (target && this.canFireAt(unit, target, obs)) {
+```
+with:
+```
+      const supportHoldingFire = unit.kind === "support" && me.units.some(a => a.id !== unit.id && a.hp / a.maxHp < 0.7 && Math.hypot(a.x - unit.x, a.y - unit.y) <= 3);
+      if (target && this.canFireAt(unit, target, obs) && !supportHoldingFire) {
+```
+
+EDIT 4 — slot goals. Replace the skeleton's whole moveTarget computation (the `let moveTarget = null; ... if (this.isInHillZone(unit, this.hillZone)) { ... } else { ... }` block) with:
+```
+      const frontX = side === 0 ? hill.x + hill.w - 1 : hill.x;
+      const rearX = side === 0 ? hill.x : hill.x + hill.w - 1;
+      const supportX = side === 0 ? frontX - 1 : frontX + 1;
+      const outsideX = side === 0 ? hill.x + hill.w : hill.x - 1;
+      const entries = [[frontX, hill.y + 1], [frontX, hill.y + 2], [outsideX, hill.y + 1], [outsideX, hill.y + 2]];
+      let moveTarget = null;
+      if (unit.kind === "mbt") {
+        const idx = me.units.filter(u => u.kind === "mbt").findIndex(u => u.id === unit.id);
+        moveTarget = [frontX + 0.5, hill.y + (idx === 0 ? 1 : 2) + 0.5];
+      } else if (unit.kind === "support") {
+        moveTarget = [supportX + 0.5, hill.y + 1.5];
+      } else if (unit.kind === "engineer") {
+        const nextEntry = entries.find(([ex, ey]) => !obs.myMines.some(m => m.x === ex && m.y === ey));
+        moveTarget = nextEntry ? [nextEntry[0] + 0.5, nextEntry[1] + 0.5] : [rearX + 0.5, hill.y + 2.5];
+      } else {
+        moveTarget = [hill.x + hill.w / 2, hill.y + hill.h / 2];
+      }
+```
+Keep the skeleton waypoint block that follows UNCHANGED (it consumes moveTarget; note moveTarget is now already a tile centre — findPath floors it, which is correct).
+
+EDIT 5 — engineer mining. Replace the skeleton block `if (unit.kind === "engineer" && unit.minesLeft > 0 && this.isInHillZone(unit, this.hillZone)) { orders.push({ id: unit.id, mine: true }); }` with:
+```
+      if (unit.kind === "engineer" && unit.minesLeft > 0) {
+        const onEntry = entries.some(([ex, ey]) => Math.floor(unit.x) === ex && Math.floor(unit.y) === ey && !obs.myMines.some(m => m.x === ex && m.y === ey));
+        if (onEntry) orders.push({ id: unit.id, mine: true });
+      }
+```
+(entries is in scope: same tick() loop iteration, defined in Edit 4 before this block. The sim enforces the 100-tick mine cooldown; no tracker needed.)
+
+Also: in hello() add `this.waypoint = {};` reset is unnecessary — the skeleton initializes this.waypoint lazily with ??= inside tick; keep that line exactly as the skeleton has it.
+
+FINAL SELF-CHECK before output: search your file for "this.me", "this.side", "this.hill", "getUnitsInZone", "getSlot", "getMoveTarget", "isLastCapturingUnit" — NONE may appear. Search for "findPath" — it must be CALLED in tick (waypoint block), not just defined. Exceptions must be 0: if any expression could read a property of undefined, rewrite it using obs/me/hill/side/tick locals only.
+
+Acceptance for r2-v5: exceptions 0 in all 90 local-test games; probe vs coder-lancer: capture > 0, minesLaid > 0, frozen=false; overall win rate above the skeleton's level vs holder/random.

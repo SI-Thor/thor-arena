@@ -1,0 +1,24 @@
+r2-v1 (seat v3b) independent measurement, coordinator VM
+
+Testing bots/mcode-bastion/r2-v1.js — 3 seeds × 3 families × 2 spawns per opponent
+
+vs house-starter  100%  W18 L0 D0  avg blocked_share 0%  timeouts 48  exceptions 1
+vs brawler        100%  W18 L0 D0  avg blocked_share 0%  timeouts 30  exceptions 4
+vs holder         100%  W18 L0 D0  avg blocked_share 0%  timeouts 13  exceptions 0
+vs random         100%  W18 L0 D0  avg blocked_share 0%  timeouts 19  exceptions 0
+vs hunter         100%  W18 L0 D0  avg blocked_share 0%  timeouts 16  exceptions 1
+
+overall win rate: 100% over 90 games
+targets: >60% vs brawler, >50% vs hunter before uploading.
+
+side0 vs brawler (15g): W15 L0 D0 {"nature/s0":{"W":5,"L":0,"D":0},"city/s0":{"W":5,"L":0,"D":0},"bridge/s0":{"W":5,"L":0,"D":0}}
+side1 vs brawler (15g): W15 L0 D0 {"nature/s1":{"W":5,"L":0,"D":0},"city/s1":{"W":5,"L":0,"D":0},"bridge/s1":{"W":5,"L":0,"D":0}}
+nature vs brawler (10g): W10 L0 D0 {"nature/s0":{"W":5,"L":0,"D":0},"nature/s1":{"W":5,"L":0,"D":0}}
+vs random ladder-seeds (30g): W30 L0 D0 {"nature/s0":{"W":5,"L":0,"D":0},"nature/s1":{"W":5,"L":0,"D":0},"city/s0":{"W":5,"L":0,"D":0},"city/s1":{"W":5,"L":0,"D":0},"bridge/s0":{"W":5,"L":0,"D":0},"bridge/s1":{"W":5,"L":0,"D":0}}
+
+seeds-5 local-test: 150/150 (30-0 vs each of house-starter,brawler,holder,random,hunter), exceptions 0
+fresh seeds 6-20 (90g/opp): brawler 88-2 (losses city/s0 seed7004 elim t341 dmg283v374; city/s0 seed13004 elim t389 dmg347v402), house-starter 90-0, holder 90-0, hunter 90-0, random 90-0, exceptions 0
+v2 same fresh seeds vs brawler: 61-29
+reassembly: 19 chunks, node --check OK, token-identical (5416 tokens) to staged cand-v3b.mjs modulo header comment + pane whitespace
+
+exception hunt: intermittent 1-4 exceptions in first local-test run; reruns 0. Root cause: sim runs tick under 60ms vm timeout (wall-clock); this VM load avg ~3 on 1.5 CPUs. Measured tick compute: avg 0.30ms, max spikes 35-44ms under contention for BOTH v2 and r2-v1 — environmental, not a code throw (instrumented hunt over 150 games caught 0 JS throws). MAX_FAULTS=50, so ladder risk is negligible on Thor hardware; still, keep tick lean.

@@ -1,0 +1,46 @@
+r2-v4 moves (236 moveTicks, numeric ids, draft legal) and even wins 3% — but at tick 149, the first tick a target is in range, it throws "this.canFireAt is not a function" and throws every tick after (50 exceptions, forfeit). Your controller calls this.canFireAt in two places but the canFireAt method is missing — you kept findFocusTarget, isInHillZone, and inRange, and dropped canFireAt.
+
+FIX 1 — add this exact method to the controller, right after findFocusTarget:
+```
+  canFireAt(unit, target, obs) {
+    const distance = Math.hypot(unit.x - target.x, unit.y - target.y);
+    const k = obs.rules.kinds[unit.kind];
+    return distance <= k.range && distance >= k.minRange;
+  },
+```
+
+FIX 2 — only stop to shoot when inside the zone. Your current code sets moveTarget = [unit.x, unit.y] whenever a target is in range, anywhere on the map — units halt at first contact outside the zone and never capture. Change the condition `if (target && this.canFireAt(unit, target, obs))` in the movement-goal section to `if (target && this.isInHillZone(unit, this.hillZone) && this.canFireAt(unit, target, obs))`. Outside the zone, units keep moving to their slots while firing (the combat order is pushed separately, so they shoot on the move).
+
+FIX 3 — replace your movement-order block (from `if (moveTarget) {` through its closing brace, the part with pathRecheck) with the skeleton's waypoint block, which also re-paths when the waypoint is reached:
+```
+      if (moveTarget) {
+        this.waypoint ??= {};
+        const wp = this.waypoint[unit.id];
+        const atWp = wp && Math.hypot(unit.x - wp[0], unit.y - wp[1]) < 0.35;
+        if (tick - (this.lastPathTick[unit.id] ?? -100) > 15 || atWp || !wp) {
+          const path = this.pathfinder.findPath(
+            Math.floor(unit.x),
+            Math.floor(unit.y),
+            Math.floor(moveTarget[0]),
+            Math.floor(moveTarget[1]),
+            unit.air
+          );
+          if (path && path.length > 1) {
+            const step = path[Math.min(2, path.length - 1)];
+            const centre = [step[0] + 0.5, step[1] + 0.5];
+            orders.push({ id: unit.id, move: centre });
+            this.waypoint[unit.id] = centre;
+            this.lastPathTick[unit.id] = tick;
+          } else {
+            orders.push({ id: unit.id, move: moveTarget });
+            this.waypoint[unit.id] = moveTarget;
+            this.lastPathTick[unit.id] = tick;
+          }
+        }
+      }
+```
+Note: this.waypoint must be initialized — your controller already has `waypoint: {}` state and the ??= guard covers resets. Do not store moveTarget into this.waypoint before this block (your v4 did; remove that line — the block manages waypoint itself).
+
+Keep everything else in v4 identical: draft, hillZone/pathfinder init, slot computation, retreat, combat orders, mining orders, helpers, BFSPathfinder.
+
+Self-check: grep your output for "canFireAt(unit, target, obs) {" — the method definition must exist, not only calls. Trace the first contact tick by hand: target non-null, canFireAt exists and returns a boolean, fire order pushed, no throw. Acceptance: exceptions 0 in probe and all 90 test games; shots > 0; capture > 0; win rate > 3%.

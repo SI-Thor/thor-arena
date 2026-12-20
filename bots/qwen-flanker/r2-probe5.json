@@ -1,0 +1,141 @@
+{
+ "file": "bots/qwen-flanker/r2-v5.js",
+ "vs": "brawler",
+ "seed": 3,
+ "family": "bridge",
+ "staticScan": {
+  "stringIdPattern": false,
+  "hillZoneRead": false,
+  "unitRangeRead": false,
+  "sightFieldRead": false,
+  "terrainSpeed2d": false,
+  "seedBudget": false,
+  "earlyReturnEmpty": false,
+  "hasController": true,
+  "bytes": 12759
+ },
+ "draftSweep": {
+  "1": {
+   "draft": [
+    "mbt",
+    "scout",
+    "drone",
+    "engineer",
+    "aa"
+   ],
+   "cost": 96,
+   "legal": true
+  },
+  "1000": {
+   "draft": [
+    "mbt",
+    "scout",
+    "drone",
+    "engineer",
+    "aa"
+   ],
+   "cost": 96,
+   "legal": true
+  },
+  "500000": {
+   "draft": [
+    "mbt",
+    "scout",
+    "drone",
+    "engineer",
+    "aa"
+   ],
+   "cost": 96,
+   "legal": true
+  },
+  "20261225": {
+   "draft": [
+    "mbt",
+    "scout",
+    "drone",
+    "engineer",
+    "aa"
+   ],
+   "cost": 96,
+   "legal": true
+  }
+ },
+ "draft500000": {
+  "draft": [
+   "mbt",
+   "scout",
+   "drone",
+   "engineer",
+   "aa"
+  ],
+  "cost": 96,
+  "legal": true
+ },
+ "match": {
+  "winner": 1,
+  "reason": "hill_locked",
+  "ticks": 724,
+  "capture": [
+   6,
+   1000
+  ],
+  "drafts": [
+   [
+    "mbt",
+    "scout",
+    "drone",
+    "engineer",
+    "aa"
+   ],
+   [
+    "mbt",
+    "mbt",
+    "aa",
+    "scout"
+   ]
+  ],
+  "diag": {
+   "moveTicks": 789,
+   "blockedTicks": 39,
+   "shots": 18,
+   "hits": 18,
+   "damage": 179,
+   "timeouts": 0,
+   "exceptions": 0,
+   "minesLaid": 1,
+   "blocked_share": 5
+  },
+  "foeDiag": {
+   "moveTicks": 1239,
+   "blockedTicks": 3,
+   "shots": 25,
+   "hits": 25,
+   "damage": 304,
+   "timeouts": 0,
+   "exceptions": 0,
+   "minesLaid": 0,
+   "blocked_share": 0
+  }
+ },
+ "draftInfo": [
+  "controller",
+  "controller"
+ ],
+ "orders": {
+  "totalOrders": 1662,
+  "numericIds": 1662,
+  "numericFrac": 1,
+  "moveOrders": 1354,
+  "fireOrders": 295,
+  "ticksWithOrders": 724
+ },
+ "movement": {
+  "firstContactTick": 43,
+  "lastMoveTick": 257,
+  "matchTicks": 724,
+  "stationaryTail": 467,
+  "frozen": false,
+  "movedAfterContact": true,
+  "minSquadDist": 0.05
+ }
+}

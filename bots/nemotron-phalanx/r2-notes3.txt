@@ -1,0 +1,40 @@
+Progress: r2-v3 moves, shoots (damage 139.5 in the probe), and wins 37% overall — but it still forfeits most games. Fix the wiring below exactly; do not restructure again.
+
+1. THE THROW: at tick 181 (engineer at 9 hp) tick() throws "Cannot read properties of undefined (reading 'units')", then throws every tick until 50 exceptions forfeit the match. Chain: retreat check -> isLastCapturingUnit() -> getUnitsInZone() -> pathfinder.getUnitsInZone(this) -> `const { me, hill } = controller` — the controller object has no `me` or `hill` properties, so me is undefined. Same disease in pathfinder.getUnitsByKind (`const { me } = this` — the pathfinder has no me), getSide() returns null (this.side never set), getHill() returns null.
+   FIX BY DELETION: BFSPathfinder must contain ONLY constructor(rules, map) and findPath(...). Delete getUnitsInZone, getUnitsByKind, getSide, getHill from BOTH classes. Compute every squad query inside tick() from obs directly:
+   - const inZoneGround = me.units.filter(u => !u.air && this.isInHillZone(u, this.hillZone));
+   - retreat allowed only if NOT (inZoneGround.length === 1 && inZoneGround[0].id === unit.id).
+   - const mbts = me.units.filter(u => u.kind === "mbt"); index = mbts.findIndex(u => u.id === unit.id).
+   Rule: helpers receive everything as parameters (unit, obs) and read obs.me / obs.side / obs.hill. Nothing reads squad state from `this` except pathfinder, waypoint, lastPathTick, hillZone.
+
+2. SLOTS ARE DEAD CODE: getSlot() is defined but never called; getMoveTarget sends everyone to the zone centre, or chases the target's position when in zone (units walk out of the zone after enemies). Replace getMoveTarget with a slot computed in tick():
+   - const frontX = side === 0 ? hill.x + hill.w - 1 : hill.x;
+   - const rearX  = side === 0 ? hill.x : hill.x + hill.w - 1;
+   - const supportX = side === 0 ? frontX - 1 : frontX + 1;
+   - mbt index 0 -> [frontX, hill.y + 1]; mbt index 1 -> [frontX, hill.y + 2];
+   - support -> [supportX, hill.y + 1];
+   - engineer -> entry-tile cycle (point 4); if all entries mined -> [rearX, hill.y + 2].
+   Goal is ALWAYS the slot. Never chase target.x/target.y. Firing happens from the slot when in range.
+
+3. BFS IS STILL NOT CALLED: findPath exists but movement orders go straight at the goal (blocked_share 1-3% now, will be worse on city seeds at ladder scale). Paste the skeleton's waypoint block into tick() for every unit whose goal is its slot:
+   ```
+   this.waypoint ??= {};
+   const wp = this.waypoint[unit.id];
+   const atWp = wp && Math.hypot(unit.x - wp[0], unit.y - wp[1]) < 0.35;
+   let moveCentre = null;
+   if (tick - (this.lastPathTick[unit.id] ?? -100) > 15 || atWp || !wp) {
+     const path = this.pathfinder.findPath(Math.floor(unit.x), Math.floor(unit.y), Math.floor(goal[0]), Math.floor(goal[1]), unit.air);
+     if (path && path.length > 1) { const s = path[Math.min(2, path.length - 1)]; moveCentre = [s[0] + 0.5, s[1] + 0.5]; }
+     else moveCentre = [Math.floor(goal[0]) + 0.5, Math.floor(goal[1]) + 0.5];
+     this.waypoint[unit.id] = moveCentre; this.lastPathTick[unit.id] = tick;
+   } else moveCentre = wp;
+   ```
+   (goal = slot tile [gx, gy] as tile coords; final approach aims at goal centre.)
+
+4. ENGINEER MINING: entries = [[frontX, hill.y+1], [frontX, hill.y+2], [outsideX, hill.y+1], [outsideX, hill.y+2]] where outsideX = side === 0 ? hill.x + hill.w : hill.x - 1. Engineer goal = first entry tile [ex,ey] with no mine in obs.myMines at (ex,ey). If Math.floor(unit.x)===ex && Math.floor(unit.y)===ey && unit.minesLeft > 0 -> set mine:true on its order (the sim enforces the 100-tick cooldown; you may also track last mine tick). Delete mineCooldownTracker gating that requires standing on a tile it never targets.
+
+5. ONE ORDER PER UNIT: build `const order = { id: unit.id };` then set fields: if canFire and not support-holding-fire -> order.fire = target.id (artillery: order.fireAt = [target.x, target.y]). If distance to slot centre < 0.4 -> order.hold = true; else order.move = moveCentre. Engineer on entry tile -> order.mine = true. Push order once. Support hold-fire: if unit.kind === "support" and any ally with id !== unit.id within 3 tiles has hp/maxHp < 0.7 -> do not set order.fire.
+
+6. Retreat target: [unit.x + (side === 0 ? -5 : 5), unit.y] (5 tiles toward own edge), still firing if in range (set order.fire too). Keep the retreat branch but route it through the same one-order construction.
+
+Acceptance for r2-v4: exceptions 0 across all 90 local-test games; probe vs coder-lancer: capture > 0, frozen=false, minesLaid > 0; win rate vs random >= 50%.

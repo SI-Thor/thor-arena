@@ -1,0 +1,42 @@
+r2-v4 regressed (39% local-test, house-starter 0-18 again): the pair-cohesion entry gate stalls zone entry against fast hill-rushers — units wait at lane goals while the opponent captures uncontested, then enter late into a lost fight. REMOVE the cohesion gate concept entirely.
+
+Start from your r2-v2 code (included below — it is your best version: floor battery 44/90 wins, vs brawler 12-18, vs random 24-6). Keep its draft ["mbt","scout","drone","engineer","aa"], its lane→slot movement, engineer entry mining, retreat guard, and waypoint handling. Apply ONLY these additions:
+
+ADD 1 — focus fire prefers enemies in the zone. Replace findFocusTarget's body with:
+```
+    let target = null;
+    let bestScore = Infinity;
+    for (const enemy of enemies) {
+      if (!this.inRange(unit, enemy, obs)) continue;
+      const inZone = this.isInHillZone(enemy, obs.hill);
+      const score = enemy.hp - (inZone ? 1000 : 0);
+      if (score < bestScore) { bestScore = score; target = enemy; }
+    }
+    return target;
+```
+
+ADD 2 — mbt range-keeping. After moveTarget is chosen and after the in-zone stop rule:
+```
+      if (unit.kind === "mbt" && target && !this.isInHillZone(unit, hz)) {
+        const d = Math.hypot(target.x - unit.x, target.y - unit.y);
+        if (d < 4.5) moveTarget = [unit.x + (side === 0 ? -2 : 2), unit.y];
+      }
+```
+(Use whatever variable your v2 code uses for the hill zone object — this.hillZone if hz is not defined. The mbt steps back toward its own edge while its separate fire order keeps shooting.)
+
+ADD 3 — aa holds its firing position. After ADD 2:
+```
+      if (unit.kind === "aa" && target && this.canFireAt(unit, target, obs)) {
+        const allyCapturing = me.units.some(u => u.id !== unit.id && !u.air && this.isInHillZone(u, hz));
+        if (allyCapturing) moveTarget = [unit.x, unit.y];
+      }
+```
+aa range 7 outranges mbt 6: it shoots from outside while allies capture; if nobody is capturing, it advances to its slot as in v2.
+
+ADD 4 — scout/drone kiting (from v3, it worked): if scout or drone and nearest visible enemy within 3.5 and no friendly mbt within 6, moveTarget = 3 tiles toward own edge from current position.
+
+ADD 5 — BFS cost hardening: index-pointer queue instead of shift(); repath interval 20 ticks. (v4 accumulated VM tick timeouts under load.)
+
+Do NOT add any entry-timing gate, allyNear wait, or tick-based hold. Units go to slots as fast as lanes allow, as in v2.
+
+Acceptance for r2-v5: floor battery wins > 44/90, vs house-starter ≥ 8-22 (v2 level) with target 11+, vs brawler ≥ 12-18, exceptions 0, probe capture > 50.

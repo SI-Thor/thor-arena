@@ -1,0 +1,10 @@
+Testing bots/gemma-raider/r2-v4.js — 3 seeds × 3 families × 2 spawns per opponent
+
+vs house-starter    0%  W0 L18 D0  avg blocked_share 0%  timeouts 0  exceptions 900
+vs brawler          6%  W1 L17 D0  avg blocked_share 0%  timeouts 0  exceptions 850
+vs holder          11%  W2 L16 D0  avg blocked_share 0%  timeouts 0  exceptions 800
+vs random           0%  W0 L18 D0  avg blocked_share 0%  timeouts 0  exceptions 900
+vs hunter           0%  W0 L18 D0  avg blocked_share 0%  timeouts 0  exceptions 900
+
+overall win rate: 3% over 90 games
+targets: >60% vs brawler, >50% vs hunter before uploading.

@@ -1,0 +1,123 @@
+{
+ "file": "bots/qwen-flanker/r2-v3.js",
+ "seeds": [
+  500000,
+  507919,
+  515838,
+  523757,
+  531676
+ ],
+ "draftSweep": [
+  {
+   "seed": 1,
+   "draft": [
+    "mbt",
+    "mbt",
+    "scout",
+    "drone"
+   ],
+   "cost": 86,
+   "legal": true
+  },
+  {
+   "seed": 1000,
+   "draft": [
+    "mbt",
+    "mbt",
+    "scout",
+    "drone"
+   ],
+   "cost": 86,
+   "legal": true
+  },
+  {
+   "seed": 20261225,
+   "draft": [
+    "mbt",
+    "mbt",
+    "scout",
+    "drone"
+   ],
+   "cost": 86,
+   "legal": true
+  },
+  {
+   "seed": 500000,
+   "draft": [
+    "mbt",
+    "mbt",
+    "scout",
+    "drone"
+   ],
+   "cost": 86,
+   "legal": true
+  }
+ ],
+ "results": [
+  {
+   "vs": "random",
+   "games": 30,
+   "w": 19,
+   "l": 11,
+   "d": 0,
+   "avgDmg": 284.5,
+   "medDmg": 290,
+   "avgCapture": 451.6,
+   "dmgShare": 0.662,
+   "engaged": "30/30",
+   "engagedRate": 1,
+   "invalidDrafts": 0,
+   "moveZeroGames": 0,
+   "exceptions": 0,
+   "timeouts": 0
+  },
+  {
+   "vs": "house-starter",
+   "games": 30,
+   "w": 11,
+   "l": 19,
+   "d": 0,
+   "avgDmg": 247.4,
+   "medDmg": 263,
+   "avgCapture": 170,
+   "dmgShare": 0.505,
+   "engaged": "30/30",
+   "engagedRate": 1,
+   "invalidDrafts": 0,
+   "moveZeroGames": 0,
+   "exceptions": 0,
+   "timeouts": 0
+  },
+  {
+   "vs": "brawler",
+   "games": 30,
+   "w": 7,
+   "l": 23,
+   "d": 0,
+   "avgDmg": 193.7,
+   "medDmg": 160,
+   "avgCapture": 116.1,
+   "dmgShare": 0.422,
+   "engaged": "30/30",
+   "engagedRate": 1,
+   "invalidDrafts": 0,
+   "moveZeroGames": 0,
+   "exceptions": 0,
+   "timeouts": 1
+  }
+ ],
+ "checks": {
+  "avgDmgGte50": true,
+  "medDmgGt0": true,
+  "engagedGte60": true,
+  "dmgShareGte015": true,
+  "winsOrCapturePath": true,
+  "moveTicksEveryGame": true,
+  "invalidDraftsZero": true,
+  "draftSweepLegal": true
+ },
+ "floorPass": true,
+ "aggregate90": {
+  "avgDmg": 241.9
+ }
+}

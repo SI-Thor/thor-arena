@@ -1,0 +1,28 @@
+r2-v5 is correct and strong: 0 exceptions, 81% local-test, competence floor PASS (vs random 29-1, avg dmg 253, engaged 30/30), and it beats coder-lancer by hill lock 1001-76 in the probe — the freeze is fixed. This iteration is polish only. Start from your r2-v5 code and make ONLY the two edits below. Change nothing else.
+
+EDIT A — focus fire prefers enemies inside the hill zone (they block your capture). Replace the body of findFocusTarget(unit, enemies, obs) with:
+```
+    let target = null;
+    let bestScore = Infinity;
+    for (const enemy of enemies) {
+      if (!this.inRange(unit, enemy, obs)) continue;
+      const inZone = this.isInHillZone(enemy, obs.hill);
+      const score = enemy.hp - (inZone ? 1000 : 0);
+      if (score < bestScore) { bestScore = score; target = enemy; }
+    }
+    return target;
+```
+(isInHillZone works on enemy views: they have x/y. obs.hill has x/y/w/h.)
+
+EDIT B — MBT range-keeping vs brawler-style closers. Your weakest matchup is brawler (56% local-test): enemy MBTs close under 4 tiles and win the DPS race against stationary phalanx units outside the zone. In tick(), immediately AFTER the slot computation block (after `moveTarget` is assigned for every kind, before the waypoint block), insert:
+```
+      if (unit.kind === "mbt" && target && target.kind === "mbt" && !this.isInHillZone(unit, hill)) {
+        const d = Math.hypot(target.x - unit.x, target.y - unit.y);
+        if (d < 4) {
+          moveTarget = [Math.max(0.5, Math.min(map.w - 0.5, unit.x + (side === 0 ? -2 : 2))), unit.y];
+        }
+      }
+```
+This steps the mbt back toward its own edge while it keeps firing (the fire order is already pushed separately when canFire). Units inside the zone never step back (they are capturing).
+
+Self-check: exceptions must stay 0; grep for "this.me", "getSlot", "getUnitsInZone" — none may appear; findPath must still be called in the waypoint block. Acceptance: local-test vs brawler improves over 56% without losing ground vs house-starter/holder; floor still passes.

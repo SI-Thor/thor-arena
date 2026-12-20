@@ -1,0 +1,135 @@
+{
+ "file": "bots/gemma-raider/r2-v5.js",
+ "vs": "brawler",
+ "seed": 3,
+ "family": "bridge",
+ "staticScan": {
+  "stringIdPattern": false,
+  "hillZoneRead": false,
+  "unitRangeRead": false,
+  "sightFieldRead": false,
+  "terrainSpeed2d": false,
+  "seedBudget": false,
+  "earlyReturnEmpty": false,
+  "hasController": true,
+  "bytes": 6961
+ },
+ "draftSweep": {
+  "1": {
+   "draft": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ],
+   "cost": 90,
+   "legal": true
+  },
+  "1000": {
+   "draft": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ],
+   "cost": 90,
+   "legal": true
+  },
+  "500000": {
+   "draft": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ],
+   "cost": 90,
+   "legal": true
+  },
+  "20261225": {
+   "draft": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ],
+   "cost": 90,
+   "legal": true
+  }
+ },
+ "draft500000": {
+  "draft": [
+   "mbt",
+   "mbt",
+   "scout",
+   "engineer"
+  ],
+  "cost": 90,
+  "legal": true
+ },
+ "match": {
+  "winner": 1,
+  "reason": "hill_locked",
+  "ticks": 1322,
+  "capture": [
+   21,
+   1000
+  ],
+  "drafts": [
+   [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ],
+   [
+    "mbt",
+    "mbt",
+    "aa",
+    "scout"
+   ]
+  ],
+  "diag": {
+   "moveTicks": 537,
+   "blockedTicks": 0,
+   "shots": 30,
+   "hits": 30,
+   "damage": 350,
+   "timeouts": 0,
+   "exceptions": 0,
+   "minesLaid": 0,
+   "blocked_share": 0
+  },
+  "foeDiag": {
+   "moveTicks": 866,
+   "blockedTicks": 0,
+   "shots": 24,
+   "hits": 24,
+   "damage": 318,
+   "timeouts": 0,
+   "exceptions": 0,
+   "minesLaid": 0,
+   "blocked_share": 0
+  }
+ },
+ "draftInfo": [
+  "controller",
+  "controller"
+ ],
+ "orders": {
+  "totalOrders": 3639,
+  "numericIds": 3639,
+  "numericFrac": 1,
+  "moveOrders": 3162,
+  "fireOrders": 477,
+  "ticksWithOrders": 1322
+ },
+ "movement": {
+  "firstContactTick": 48,
+  "lastMoveTick": 368,
+  "matchTicks": 1322,
+  "stationaryTail": 954,
+  "frozen": false,
+  "movedAfterContact": true,
+  "minSquadDist": 0.04
+ }
+}

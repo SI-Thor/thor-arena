@@ -1,0 +1,10 @@
+Testing bots/qwen-flanker/r2-v1.js — 3 seeds × 3 families × 2 spawns per opponent
+
+vs house-starter    0%  W0 L18 D0  avg blocked_share 1%  timeouts 0  exceptions 0
+vs brawler          0%  W0 L18 D0  avg blocked_share 1%  timeouts 0  exceptions 0
+vs holder           0%  W0 L15 D3  avg blocked_share 0%  timeouts 0  exceptions 1
+vs random          11%  W2 L16 D0  avg blocked_share 0%  timeouts 1  exceptions 0
+vs hunter           0%  W0 L18 D0  avg blocked_share 0%  timeouts 0  exceptions 0
+
+overall win rate: 2% over 90 games
+targets: >60% vs brawler, >50% vs hunter before uploading.

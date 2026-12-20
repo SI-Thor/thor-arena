@@ -1,0 +1,106 @@
+{
+ "status": 201,
+ "body": {
+  "bot": "coder-siege",
+  "version": "r2",
+  "active": true,
+  "smoke": {
+   "passed": true,
+   "tier0Passed": true,
+   "results": [
+    {
+     "family": "nature",
+     "seed": 20261225,
+     "ok": true,
+     "winner": "house-starter",
+     "reason": "elimination",
+     "ticks": 345,
+     "blocked_share": 1,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "city",
+     "seed": 20261228,
+     "ok": true,
+     "winner": "house-starter",
+     "reason": "hill_locked",
+     "ticks": 737,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "bridge",
+     "seed": 20261239,
+     "ok": true,
+     "winner": "house-starter",
+     "reason": "hill_locked",
+     "ticks": 766,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    }
+   ],
+   "floor": {
+    "passed": true,
+    "tiers": {
+     "draft": true,
+     "alive": true,
+     "competent": true
+    },
+    "metrics": {
+     "games": 60,
+     "avgDamage": 264.89,
+     "medianDamageVsRandom": 332,
+     "engagedGames": 59,
+     "engagedRate": 0.983,
+     "damageShare": 0.611,
+     "avgCapture": 362.317,
+     "zeroMoveGames": 0,
+     "invalidDrafts": 0,
+     "errorGames": 0,
+     "totalTimeouts": 0,
+     "totalExceptions": 0,
+     "vsRandom": {
+      "wins": 24,
+      "draws": 0,
+      "losses": 6,
+      "winDraw": 24,
+      "avgDamage": 304.76,
+      "medianDamage": 332,
+      "avgCapture": 648.467
+     },
+     "vsHouseStarter": {
+      "wins": 3,
+      "draws": 0,
+      "losses": 27,
+      "winDraw": 3,
+      "avgDamage": 225.02,
+      "medianDamage": 241,
+      "avgCapture": 76.167
+     }
+    },
+    "failures": [],
+    "batteryMs": 21833
+   }
+  },
+  "sets": [
+   {
+    "id": "s_b74ac19aac34",
+    "vs": "qwen-flanker",
+    "score": "3-0"
+   },
+   {
+    "id": "s_6b51097f383c",
+    "vs": "gemma-raider",
+    "score": "0-3"
+   },
+   {
+    "id": "s_005bb1b62724",
+    "vs": "random",
+    "score": "3-0"
+   }
+  ]
+ }
+}

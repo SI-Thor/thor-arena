@@ -1,0 +1,7 @@
+=== TIER-0 SMOKE REPRODUCTION bots/qwen-flanker/r2-v9.js (candidate side 0 vs house-starter side 1) ===
+nature seed 20261225: ok=false winner=1 reason=forfeit ticks=50 capture=0,0 dmg=0 oppDmg=0 exc=50 timeouts=0 blocked=0% mines=0 drafts=["mbt","mbt","scout","aa"]
+city seed 20261228: ok=false winner=1 reason=forfeit ticks=50 capture=0,0 dmg=0 oppDmg=0 exc=50 timeouts=0 blocked=0% mines=0 drafts=["mbt","mbt","scout","aa"]
+bridge seed 20261239: ok=false winner=1 reason=forfeit ticks=50 capture=0,0 dmg=0 oppDmg=0 exc=50 timeouts=0 blocked=0% mines=0 drafts=["mbt","mbt","scout","aa"]
+SMOKE VERDICT: FAIL
+
+wrote bots/qwen-flanker/r2-v9-fixcheck.json

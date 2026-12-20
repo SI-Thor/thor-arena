@@ -1,0 +1,16 @@
+=== TIER-0 SMOKE REPRODUCTION bots/qwen-flanker/r2-candidate.js (candidate side 0 vs house-starter side 1) ===
+nature seed 20261225: ok=true winner=1 reason=hill_locked ticks=1335 capture=123,1000 dmg=256 oppDmg=271 exc=0 timeouts=0 blocked=0% mines=2 drafts=["mbt","scout","drone","engineer","aa"]
+city seed 20261228: ok=true winner=1 reason=hill_locked ticks=753 capture=9,1001 dmg=215 oppDmg=342 exc=0 timeouts=0 blocked=0% mines=1 drafts=["mbt","scout","drone","engineer","aa"]
+bridge seed 20261239: ok=false winner=1 reason=elimination ticks=287 capture=176,35 dmg=220 oppDmg=374 exc=0 timeouts=0 blocked=0% mines=1 drafts=["mbt","scout","drone","engineer","aa"]
+SMOKE VERDICT: FAIL
+
+=== COMPETENCE FLOOR bots/qwen-flanker/r2-candidate.js (batteryPlan: 30 vs random + 30 vs house-starter, ladder seeds) ===
+draft sweep: all legal (27/27) sample draft=["mbt","scout","drone","engineer","aa"] cost=96
+vs random: W23 L7 D0 avgDmg 315.7 medDmg 331.7 avgCap 640.367
+vs house-starter: W5 L25 D0 avgDmg 238.533 avgCap 160.4
+aggregate: avgDmg 277.117 engaged 60/60 (1) share 0.575 avgCap 400.383 zeroMove 0 invalidDrafts 0 exc 21 timeouts 70
+battery bridge games: 20, early-elim losses (<300t): 2 [["house-starter",515838,283],["house-starter",571271,247]]
+tiers: {"draft":true,"alive":true,"competent":true}
+FLOOR VERDICT: PASS
+
+wrote bots/qwen-flanker/r2-candidate-fixcheck.json

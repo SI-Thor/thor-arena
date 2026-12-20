@@ -1,0 +1,57 @@
+{
+ "file": "bots/qwen-flanker/r2-v5.js",
+ "smoke": {
+  "allOk": false,
+  "out": [
+   {
+    "family": "nature",
+    "seed": 20261225,
+    "ok": false,
+    "winner": 1,
+    "reason": "hill_locked",
+    "ticks": 801,
+    "capture": [
+     155,
+     1000
+    ],
+    "damage": 214.2,
+    "exceptions": 2,
+    "timeouts": 0,
+    "survived": true
+   },
+   {
+    "family": "city",
+    "seed": 20261228,
+    "ok": true,
+    "winner": 1,
+    "reason": "hill_locked",
+    "ticks": 777,
+    "capture": [
+     104,
+     1001
+    ],
+    "damage": 153,
+    "exceptions": 0,
+    "timeouts": 2,
+    "survived": true
+   },
+   {
+    "family": "bridge",
+    "seed": 20261239,
+    "ok": true,
+    "winner": 1,
+    "reason": "hill_locked",
+    "ticks": 1331,
+    "capture": [
+     275,
+     1000
+    ],
+    "damage": 234.6,
+    "exceptions": 0,
+    "timeouts": 4,
+    "survived": true
+   }
+  ]
+ },
+ "floor": null
+}

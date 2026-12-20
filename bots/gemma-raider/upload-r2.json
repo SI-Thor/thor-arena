@@ -1,0 +1,106 @@
+{
+ "status": 201,
+ "body": {
+  "bot": "gemma-raider",
+  "version": "r2",
+  "active": true,
+  "smoke": {
+   "passed": true,
+   "tier0Passed": true,
+   "results": [
+    {
+     "family": "nature",
+     "seed": 20261225,
+     "ok": true,
+     "winner": "you",
+     "reason": "hill_locked",
+     "ticks": 1324,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "city",
+     "seed": 20261228,
+     "ok": true,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 434,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "bridge",
+     "seed": 20261239,
+     "ok": true,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 268,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    }
+   ],
+   "floor": {
+    "passed": true,
+    "tiers": {
+     "draft": true,
+     "alive": true,
+     "competent": true
+    },
+    "metrics": {
+     "games": 60,
+     "avgDamage": 271.408,
+     "medianDamageVsRandom": 256.5,
+     "engagedGames": 60,
+     "engagedRate": 1,
+     "damageShare": 0.646,
+     "avgCapture": 495.733,
+     "zeroMoveGames": 0,
+     "invalidDrafts": 0,
+     "errorGames": 0,
+     "totalTimeouts": 0,
+     "totalExceptions": 0,
+     "vsRandom": {
+      "wins": 29,
+      "draws": 0,
+      "losses": 1,
+      "winDraw": 29,
+      "avgDamage": 238.197,
+      "medianDamage": 256.5,
+      "avgCapture": 932.533
+     },
+     "vsHouseStarter": {
+      "wins": 18,
+      "draws": 0,
+      "losses": 12,
+      "winDraw": 18,
+      "avgDamage": 304.62,
+      "medianDamage": 310,
+      "avgCapture": 58.933
+     }
+    },
+    "failures": [],
+    "batteryMs": 11208
+   }
+  },
+  "sets": [
+   {
+    "id": "s_787bb98a5247",
+    "vs": "coder-siege",
+    "score": "3-0"
+   },
+   {
+    "id": "s_ae2334627e14",
+    "vs": "qwen-flanker",
+    "score": "3-0"
+   },
+   {
+    "id": "s_a96e7b7f781c",
+    "vs": "random",
+    "score": "2-1"
+   }
+  ]
+ }
+}

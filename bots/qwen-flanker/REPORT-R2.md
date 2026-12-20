@@ -1,0 +1,93 @@
+# qwen-flanker — Round-2 report (Ollama qwen3.5:9b seat)
+
+Candidate: `bots/qwen-flanker/r2-candidate.js` (= r2-v11 after the bridge-survival fix-up below; originally r2-v2, selected on floor-battery wins — see selection note, then replaced by the fix-up). Not uploaded (coordinator uploads). No git operations performed.
+
+## Diagnosis (round 1)
+
+Every order id was a string (`${tick}-${unit.id}`); the sim matches numeric ids, so 1404 orders in one probe game applied 0. Behind that: hill.zone and unit.range reads (nonexistent fields) made all hill/range logic dead, and BFS returned path[0] (the start tile) as the move step. Result: 0 damage, 0 capture in all 12 ladder games and 90 battery games (0-10-2, rating 785). Detail: `bots/qwen-flanker/DIAGNOSTICS-R2.md`. Baseline reproduced on this VM: v2 probe 1380 orders, 0 numeric ids.
+
+## Bug-fix probe result
+
+Probe: seed 3, bridge, candidate as side 0 vs brawler; replay order audit (id types, applied orders via diagnostics); draft sweep {1, 1000, 20261225, 500000}.
+
+- r2-candidate (v2): orders 1163, **100% numeric ids** (round 1: 0%), moveTicks 709, shots 20/20, damage 242, minesLaid 1, exceptions 0, capture 11 (eliminated at tick 281 in this hard probe game — brawler fields 3 mbt + aa). Draft ["mbt","scout","drone","engineer","aa"] (96) legal at all sweep seeds. String-id bug fixed from r2-v1 onward (v1 probe: 2251 orders, 100% numeric, damage 247).
+
+## Iterations (seat-generated on Thor Ollama, think:false, temp 0.4, num_predict 9000, num_ctx 16384)
+
+Generation: first-byte 15–131 s (qwen runner reload/queue under fleet load), totals 154–244 s. Prompts 10.6–12.4k tokens, outputs 3.0–3.8k tokens.
+
+| Iter | What the seat produced | Probe / local-test outcome |
+|---|---|---|
+| r2-v1 | Skeleton-adapted flanker; numeric ids fixed immediately. Flank goal = [centreX ± 6, centreY] — 6 tiles short of the zone on the approach axis, no convergence step. Waypoint cache double-added +0.5. 74-pt draft. | Fights (dmg 247) but capture 0; local-test 2%. |
+| r2-v2 | Two-phase lane (Y-offset ±6) → slot convergence; 96-pt roster (mbt/scout/drone/engineer/aa); engineer entry mining; retreat guard; waypoint fix. | Capture > 0; local-test 44% (random 72%, hunter 100%, brawler 28%, holder 22%, house-starter 0%). **Floor PASS, 44/90 battery wins. Selected.** |
+| r2-v3 | Two-mbt roster (86); scout cohesion wait; in-zone focus preference; scout/drone kiting; BFS index-queue. | Local-test 42% (house-starter 28%, brawler 11%); floor PASS but 37/90 wins — roster trade hurt vs brawler. |
+| r2-v4 | v2 roster + pair-cohesion entry gate + mbt range-keeping + aa hold. | Regression: 39%, house-starter 0-18 (gate stalls entry vs hill-rushers), 5 VM-timeout exceptions under host load. |
+| r2-v5 | Rebased on v2 + focus preference + mbt range-keeping + aa hold + kiting + BFS hardening (no cohesion gate). | Local-test 51% (best local), floor PASS 36/90 wins (house-starter 4-26 on floor seeds). |
+
+Selection: v2 vs v5 are close (combined local-test + floor wins: v2 84/180, v5 82/180, v3 75/180). v2 selected because the floor battery uses ladder-style seeds and v2 leads there (44 vs 36 wins; vs house-starter 8-22 vs 4-26; vs brawler 12-18 vs 9-21). v5's range-keeping/aa-hold edits helped local-test seeds but hurt floor seeds.
+
+## Best local numbers (r2-candidate = v2)
+
+- local-test (18 games/opponent): house-starter 0% (0-18), brawler 28% (5-13), holder 22% (4-14), random 72% (13-5), hunter 100% (18-0). Overall 44%. One VM tick-timeout exception in 90 games (tick 2135 vs hunter, host-load wall-clock; reproduced as "Script execution timed out after 60ms", not a code throw).
+- Floor battery (ladder seeds, 30/opponent): random 24-6, house-starter 8-22, brawler 12-18.
+
+## Floor self-check (ladder seeds 500000+n×7919, 30 games/opponent, serial, this VM)
+
+vs random: W24 L6 D0, avg dmg 281.3 (≥50 ✓), median dmg >0 ✓ (per-game median in r2-floor2.json), engaged 30/30 (≥60% ✓), dmg share 0.652 (≥0.15 ✓), W+D 24 (≥3 ✓), avg capture 588.8, moveTicks >0 every game ✓, invalid drafts 0 ✓, draft legal at seeds {1, 1000, 20261225, 500000} ✓.
+vs house-starter: 8-22-0, avg dmg 226.1, avg capture 222, share 0.455.
+vs brawler: 12-18-0, avg dmg 222.1, avg capture 187.6, share 0.462.
+**Verdict: FLOOR PASS on every check.** Aggregate 90-game avg damage 243.2 (weakest competent reference hunter: 119.7; inert ceiling 3.2). The floor is cleared by engagement/damage margins, not by win rate vs strong opponents — vs house-starter/brawler this bot is competent-but-weak, honestly reported.
+
+## Scaffolding disclosure
+
+- The seat received the starter controller verbatim in the spec as the base to adapt, a field whitelist, and hard requirements. Iteration feedback specified enumerated edits with exact code snippets (lane→slot goal block, slot assignments, entry mining, retreat guard, focus-fire scoring, range-keeping, kiting, BFS queue hardening). All candidate code was generated by the seat; coordinator-side changes were limited to markdown fence-stripping (raw outputs kept as r2-vN.raw.txt).
+- Spec: `specs/r2-qwen-flanker.txt`; iteration prompts `specs/r2-qwen-flanker-iter{2..5}.txt` (iter5 rebased on r2-v2 code); feedback notes `bots/qwen-flanker/r2-notes{1..4}.txt`; probes `r2-probe{1..5}.json`; tests `r2-test{1..5}.txt`; floors `r2-floor{2,3,5}.json`.
+
+## Remaining deficits (honest)
+
+- Loses the close-range DPS race to massed-mbt squads (brawler 12-18, house-starter 8-22 on floor seeds). Single-mbt roster caps volley at 44 vs brawler's 58.
+- Probe game (bridge vs brawler) still ends in elimination with capture 11 — bridge chokepoints punish its lane approach; ground squad dies and the drone (cannot capture) survives alone.
+- Flank lanes add travel time vs direct hill rushes; on nature maps house-starter often contests the zone first.
+- v5's range-keeping variant is worth a future look if ladder seeds shift; on current evidence v2 is the safer upload.
+
+## Bridge-survival fix-up (2026-12-19/20, Ollama qwen3.5:9b seat)
+
+Trigger: r2-v2 passed the competence floor but FAILED Tier-0 smoke on the live Thor server — bridge seed 20261239 vs house-starter, elimination at 287 ticks (survival rule: not eliminated <300). Nature/city passed. Fix-up reproduced the failure exactly on this VM (287 ticks, capture 176-35, dmg 220-374) and iterated with the seat. Candidate is now **r2-v11**. Not uploaded (coordinator uploads); no git.
+
+### Autopsy (recordStates, bridge 20261239, candidate side 0)
+
+River at x19-20, crossings y6-7 / y13-14 (hill rows) / y23-24; hill x18-21, y12-15 sits on the river. Deaths: drone t87 alone on the enemy bank (23.9,14.5); scout t107 in the zone — while the mbt was still at ~(15,11), sent north by the lane goal [slotX, centreY-6]=(21.5,8) across the y6-7 crossing. Fast units fought the whole enemy squad alone (piecemeal entry). Then 1 mbt + engineer + aa faced 2 fresh mbts and lost the DPS race (volley vs heavy ~33 vs 32 + double heavy hp); the mbt retreated toward spawn x=5 WITHOUT firing (retreat branch pushed move only) and died t216; engineer t247; aa t287. Enemy mbt#7 ended at 127 hp — focus concentrated on one mbt, but the race was already lost. Fourth bug: the candidate BFS could never return a path (target test compared tile centres n+0.5 to integer tiles with 0.1 epsilon), so every re-path explored the whole map and fell back to a double-centred direct move — wasted compute (battery showed 21 exceptions / 70 timeouts under VM load) with sim steering carrying the movement.
+
+### Iterations (seat-generated on Thor Ollama, think:false, temp 0.4, num_predict 9000, num_ctx 16384; first-byte 9-13 s, totals 142-222 s; Ollama queue shared with Neon Brass, no long waits observed)
+
+| Iter | Spec strategy | Outcome |
+|---|---|---|
+| r2-v6 | Enumerated edits to r2-v2 (2-mbt draft, cohesion rally, own-side lane, retreat-with-fire, squad focus, BFS replacement) | SyntaxError: BFS class placed inside controller object; main fire order missing; northern lane kept. Never ran. |
+| r2-v7 | Fixes F1-F7 to r2-v6 | Same class-inside-object SyntaxError; fire block in a second loop referencing out-of-scope `target`. Never ran. |
+| r2-v8 | Fixes G1-G5 (BFS as method, no "class") | Still unparseable: module.exports inside object; mid-loop comment corruption; slots outside zone. Never ran. |
+| r2-v9 | Fresh rewrite from parse-verified skeleton + survival doctrine | Parses; forfeit tick 50 all smoke games: `mbts is not defined` (scope), `inRange` reads free `obs`, movement parks at approach line, retreat direction inverted. |
+| r2-v10 | Fixes H1-H7 to r2-v9 (mbt helpers before loop, wholesale movement/retreat block, inRange(obs)) | **Smoke PASS**: nature WIN 710, city elim loss 353, bridge WIN elim 333. Local-test 81%. Floor PASS (random 29-1, house-starter 14-16, avg dmg 283, share 0.662). |
+| r2-v11 | Margin hardening: mbt outnumbered fallback (<35% hp, ≥2 enemies ≤7) + index-queue BFS. Diff vs v10 is exactly these two changes. | **Smoke PASS, wider margins**: nature WIN 567, city WIN elim 319, bridge hill_locked 1265. Local-test 87%. Floor PASS (house-starter 21-9, share 0.668). **Selected.** |
+
+Process lesson (recorded in r2-fix-notes1..5.txt): the seat copy-edits its previous long file and structural defects far from edit sites persist; its round-2 successes and r2-v9/v10 came from fresh writes off the working skeleton. Three edit-iterations (v6-v8) never reached the smoke test.
+
+### Final numbers (r2-candidate = r2-v11, this VM, exact server smoke seeds/orientation)
+
+- Tier-0 smoke reproduction (candidate side 0 vs house-starter): nature 20261225 WIN hill_locked 567 ticks (capture 1002-23, dmg 314-182, exc 0, timeouts 0); city 20261228 WIN elimination 319 (capture 114-0, dmg 354-216, exc 0, timeouts 0); bridge 20261239 hill_locked loss 1265 (capture 181-1000, dmg 254-280, exc 0, timeouts 0). **PASS** — bridge survival margin is now 965 ticks past the 300 rule (r2-v2: eliminated at 287).
+- Local-test (--seeds 3, 18 games/opponent): house-starter 78% (14-4), brawler 61% (11-7), holder 94% (17-1), random 100% (18-0), hunter 100% (18-0). Overall 87% (r2-v2: 44%).
+- Competence floor (server batteryPlan: 30 vs random + 30 vs house-starter, ladder seeds 500000+(n+1)×7919): draft sweep 27/27 legal (["mbt","mbt","scout","aa"], 94 pts); vs random 29-1 (avg dmg 256.3, median 277, avg capture 884.4); vs house-starter 21-9 (avg dmg 315.3); aggregate avg dmg 285.8 (≥50 ✓), engaged 60/60 (≥60% ✓), damage share 0.668 (≥0.15 ✓), W+D vs random 29 (≥3 ✓), moveTicks >0 every game ✓, invalid drafts 0 ✓, exceptions 0, timeouts 0, early-elim (<300t) bridge losses in battery 0/20. **FLOOR PASS all tiers.**
+- Bridge order audit: 2717 orders, 100% numeric ids, shots 34/34, moveTicks 879.
+
+### What changed vs r2-v2
+
+Draft ["mbt","scout","drone","engineer","aa"] (96) → ["mbt","mbt","scout","aa"] (94): second mbt doubles heavy hp and raises volley vs heavy 33→41.6; aa range 7 outranges mbt 6. Cohesion rally at the zone's own-side edge for scout/aa until an mbt is within 7; approach lane on the own side (approachX, centreY±3) instead of across the river; squad focus fire (lowest-hp enemy, in-zone preference); retreat thresholds mbt 20% / light 40% with short fallbacks toward mbt support and fire-while-retreating; outnumbered fallback for light units and (v11) mbts <35% hp; mbt/aa range-keeping; working BFS (index queue, path[min(2,…)] step, no double-centred fallback).
+
+### Scaffolding disclosure (fix-up)
+
+Specs `specs/r2-qwen-flanker-fix{1..6}.txt` carried the autopsy, acceptance criteria, and enumerated edits with exact code snippets (movement/retreat block, BFS bodies, fallback snippets) following the round-2 iteration pattern; the fresh-rewrite spec reused the round-2 working skeleton verbatim. All candidate code was generated by the seat; coordinator-side changes were limited to markdown fence-stripping (raw outputs kept as r2-vN.raw.txt; generation logs r2-v{9,10,11}-gen.log). Test harness: `bots/qwen-flanker/r2-fix-harness.mjs` (exact server SMOKE seeds/orientation + competence-floor batteryPlan/evaluateFloor). Iteration notes `r2-fix-notes{1..5}.txt`; test logs `r2-v{10,11}-{smoke,test,floor}.txt`, `r2-candidate-fixcheck.txt/json`.
+
+### Remaining deficits (honest)
+
+- Bridge smoke is now a hill-lock loss (181-1000 capture): the squad survives by kiting/fallback but cedes capture against house-starter's direct rush on this seed. Survival margin is large; bridge capture pressure is the next improvement, not a Tier-0 risk.
+- City smoke win at 319 ticks is an elimination win — comfortable, but the underlying brawl is close (v10 lost it at 353). Thor wall-clock tick timeouts are the only nondeterminism vs this VM reproduction; v11's faster BFS and 0 timeouts across 153 VM test games mitigate, live smoke remains the arbiter.
+- No engineer/drone in the roster: no mines, vision rests on the scout (sight 10). Floor and local-test numbers show no competence cost on current seeds.

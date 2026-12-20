@@ -1,0 +1,11 @@
+
+=== COMPETENCE FLOOR bots/qwen-flanker/r2-v11.js (batteryPlan: 30 vs random + 30 vs house-starter, ladder seeds) ===
+draft sweep: all legal (27/27) sample draft=["mbt","mbt","scout","aa"] cost=94
+vs random: W29 L1 D0 avgDmg 256.3 medDmg 277 avgCap 884.4
+vs house-starter: W21 L9 D0 avgDmg 315.347 avgCap 137.467
+aggregate: avgDmg 285.823 engaged 60/60 (1) share 0.668 avgCap 510.933 zeroMove 0 invalidDrafts 0 exc 0 timeouts 0
+battery bridge games: 20, early-elim losses (<300t): 0 []
+tiers: {"draft":true,"alive":true,"competent":true}
+FLOOR VERDICT: PASS
+
+wrote bots/qwen-flanker/r2-v11-fixcheck.json

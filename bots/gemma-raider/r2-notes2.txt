@@ -1,0 +1,23 @@
+Your r2-v2 kept your previous structure and now throws on tick 0: "Cannot read properties of null (reading 'x')" — 50 exceptions, forfeit, 0%. Two scope/state bugs: (1) this.hillZone is set to null in hello() and never initialized from obs.hill in tick(), so this.hillZone.x throws; (2) your movement loop references `target`, which was declared with `let` inside the combat loop — it does not exist in the movement loop. You also kept the broken LOS grid indexing and observation mutations from v1, and kept the 74-point draft.
+
+DISCARD YOUR PREVIOUS CODE ENTIRELY. Do not reuse any of it. Your task now is mechanical: output the WORKING SKELETON from the spec above, copied exactly, with only the two edits listed. The skeleton is in the spec under "WORKING SKELETON". Copy it character-for-character except:
+
+EDIT 1 — in draft(h), return ["mbt", "mbt", "scout", "engineer"]; (the skeleton already returns exactly this — keep it).
+
+EDIT 2 — in tick(), replace the skeleton's moveTarget computation (from `let moveTarget = null;` through the closing brace of the if/else that assigns moveTarget) with:
+```
+      const slotOffsets = [[0.5, 0.5], [3.5, 0.5], [0.5, 3.5], [3.5, 3.5], [1.5, 1.5], [2.5, 2.5]];
+      const slotIdx = me.units.findIndex(u => u.id === unit.id);
+      const off = slotOffsets[slotIdx % slotOffsets.length];
+      let moveTarget = [this.hillZone.x + off[0], this.hillZone.y + off[1]];
+      if (this.isInHillZone(unit, this.hillZone) && target && this.canFireAt(unit, target, obs)) {
+        moveTarget = null;
+      }
+```
+Everything else stays exactly as the skeleton: state fields (pathfinder, lastPathTick, hillZone, retreatDirection), hello() resets, hillZone initialization from obs.hill at the top of tick (`if (!this.hillZone) { this.hillZone = { x: hill.x, y: hill.y, w: hill.w, h: hill.h }; }`), pathfinder creation, per-unit loop with findFocusTarget, retreat below 30% hp, fire block, waypoint block with `this.waypoint ??= {};`, engineer mine block, helpers findFocusTarget/canFireAt/isInHillZone/isAtWaypoint/getRetreatTarget/inRange, and the BFSPathfinder class.
+
+Trace tick 0 by hand before outputting: hillZone gets set from obs.hill (not null). For the first unit: target = findFocusTarget(...) = null (no enemies visible). hp full, no retreat. Fire block skipped. moveTarget = slot (hillZone.x + 0.5, hillZone.y + 0.5) — hillZone is set, no throw. Waypoint block: this.waypoint ??= {} initializes; findPath runs; orders.push({ id: unit.id, move: centre }). Engineer mine block: not in zone, skipped. orders returned non-empty. If your code cannot reproduce this trace, it is wrong.
+
+Forbidden in your output (search and remove): "Combat Resolution", "Movement Phase", "rules.terrain[", "unit.cooldown =", "obs.me.units =", "sightRange", "blocked". Required in your output: "this.waypoint ??= {}", "findPath(", "slotOffsets", "return [\"mbt\", \"mbt\", \"scout\", \"engineer\"]".
+
+Acceptance: probe orders > 0, moveTicks > 0, shots > 0, capture > 0, exceptions 0; local-test > 0% vs every opponent.

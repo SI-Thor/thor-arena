@@ -1,0 +1,12 @@
+Fix-up iteration 2 (r2-v7) — seat output defects (spec: specs/r2-qwen-flanker-fix2.txt; generation 2026-12-20T00:24:11Z, first byte 13 s, total 216 s, eval_count 4538; raw kept as r2-v7.raw.txt; coordinator change: fence-strip only).
+
+Applied correctly: F2 fire orders exist, F3 squadFocus, F4 mbtIndex slots, F5 rallyTile + approachX lane.
+
+Defects:
+1. F1 REPEATED: class BFSPathfinder still inside the controller object (line 316), module.exports inside the object. Same SyntaxError. The seat copied r2-v6's broken tail.
+2. F2 misplaced: main fire block put in a SECOND loop after the unit loop, referencing `target` (const scoped to the first loop) — would throw ReferenceError every tick.
+3. F6 not applied: old low-hp branch still contains the `|| true` tautology; no full-hp outnumbered fallback.
+4. F7 not applied: waypoint fallbacks still add +0.5 to centred targets (lines 217/223); step is path[1].
+5. Slot collision: scout slot [frontX, hz.y+2] equals second mbt's slot; aa at [rearX, hz.y+2] (spec: scout y+3, aa [rearX, y+1]).
+
+Iteration 3 (specs/r2-qwen-flanker-fix3.txt) removes the structural trap: BFS becomes a controller METHOD (legal inside an object literal), the word "class" is banned from the output, fire block placement is pinned inside the unit loop.

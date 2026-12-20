@@ -1,0 +1,136 @@
+{
+ "file": "bots/nemotron-phalanx/r2-v2.js",
+ "vs": "brawler",
+ "seed": 3,
+ "family": "bridge",
+ "staticScan": {
+  "stringIdPattern": false,
+  "hillZoneRead": false,
+  "unitRangeRead": false,
+  "sightFieldRead": false,
+  "terrainSpeed2d": false,
+  "seedBudget": false,
+  "earlyReturnEmpty": false,
+  "hasController": true,
+  "bytes": 8994
+ },
+ "draftSweep": {
+  "1": {
+   "draft": [
+    "mbt",
+    "mbt",
+    "engineer",
+    "support"
+   ],
+   "cost": 98,
+   "legal": true
+  },
+  "1000": {
+   "draft": [
+    "mbt",
+    "mbt",
+    "engineer",
+    "support"
+   ],
+   "cost": 98,
+   "legal": true
+  },
+  "500000": {
+   "draft": [
+    "mbt",
+    "mbt",
+    "engineer",
+    "support"
+   ],
+   "cost": 98,
+   "legal": true
+  },
+  "20261225": {
+   "draft": [
+    "mbt",
+    "mbt",
+    "engineer",
+    "support"
+   ],
+   "cost": 98,
+   "legal": true
+  }
+ },
+ "draft500000": {
+  "draft": [
+   "mbt",
+   "mbt",
+   "engineer",
+   "support"
+  ],
+  "cost": 98,
+  "legal": true
+ },
+ "match": {
+  "winner": 1,
+  "reason": "forfeit",
+  "ticks": 50,
+  "capture": [
+   0,
+   0
+  ],
+  "drafts": [
+   [
+    "mbt",
+    "mbt",
+    "engineer",
+    "support"
+   ],
+   [
+    "scout",
+    "scout",
+    "drone",
+    "mbt",
+    "engineer"
+   ]
+  ],
+  "diag": {
+   "moveTicks": 0,
+   "blockedTicks": 0,
+   "shots": 0,
+   "hits": 0,
+   "damage": 0,
+   "timeouts": 0,
+   "exceptions": 50,
+   "minesLaid": 0,
+   "blocked_share": 0
+  },
+  "foeDiag": {
+   "moveTicks": 200,
+   "blockedTicks": 0,
+   "shots": 0,
+   "hits": 0,
+   "damage": 0,
+   "timeouts": 1,
+   "exceptions": 0,
+   "minesLaid": 0,
+   "blocked_share": 0
+  }
+ },
+ "draftInfo": [
+  "controller",
+  "controller"
+ ],
+ "orders": {
+  "totalOrders": 0,
+  "numericIds": 0,
+  "numericFrac": 0,
+  "moveOrders": 0,
+  "fireOrders": 0,
+  "ticksWithOrders": 0
+ },
+ "movement": {
+  "firstContactTick": null,
+  "lastMoveTick": 0,
+  "matchTicks": 50,
+  "stationaryTail": 50,
+  "frozen": false,
+  "movedAfterContact": false,
+  "minSquadDist": 19.59
+ }
+}

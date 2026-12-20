@@ -1,0 +1,11 @@
+1. CRITICAL BUG — your tick() throws on tick 0 of every game: "Cannot set properties of undefined (setting '1')". 50 exceptions = forfeit, 0 orders in all 90 test games. Cause: you read `const wp = this.waypoint?.[unit.id]` but never initialize this.waypoint, then `this.waypoint[unit.id] = centre` throws. The skeleton had `this.waypoint ??= {};` before that block — you dropped it. Fix: initialize `waypoint: {}` in the controller state AND reset it in hello() and at obs.tick === 0. More generally: every `this.X[...]` assignment needs X initialized first. Audit all state fields (pathfinder, lastPathTick, hillZone, waypoint) for this pattern.
+
+2. Your r2-v1 is the skeleton almost verbatim with only the draft changed. The skeleton structure does fix the freeze (fire is gated by canFireAt range check; movement to the hill always happens), but the PHALANX doctrine is not implemented yet:
+   - All units move to the exact hill CENTRE. Give each unit its own slot inside the zone (mbts on the enemy-facing edge, support one tile behind an mbt, engineer toward the enemy-side entry edge). Stacked units block each other's movement and shots.
+   - Support: do not fire its gun when a damaged ally is within 3 tiles (firing sets the shared cooldown 24 and delays the automatic heal). Support moves to its zone slot first, then stays near the mbt.
+   - Engineer: mine the enemy-side ENTRY tiles of the zone (edge facing enemy spawn, and tiles just outside it), moving between entry tiles as mineCooldown (100 ticks) allows — not only "mine when in zone" at whatever tile it stands on.
+   - In-range units should hold position and fire ({id, hold:true, fire:targetId} combined is allowed) rather than drifting; out-of-range units keep advancing. Add range-keeping: mbt steps back toward its slot if an enemy mbt closes under 4 tiles while it is outside the zone.
+
+3. Draft ["mbt","mbt","engineer","support"] (98) is legal at all probe seeds — keep it.
+
+Acceptance for r2-v2: exceptions 0 in local-test; probe vs coder-lancer (seed 3, bridge) shows capture > 0 and no stationary freeze (movement continues / match decided by hill or elimination, not a 6000-tick stationary tail); damage > 0 vs every house opponent.

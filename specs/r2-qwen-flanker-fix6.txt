@@ -1,0 +1,423 @@
+You are an expert JavaScript game-AI programmer writing a bot for Thor Arena, a deterministic tank-squad tactics game. Output ONLY the complete JavaScript file content — no markdown fences, no explanation, no commentary before or after the code.
+
+Iteration 6 (margin hardening) of the qwen-flanker survival fix-up. Your iteration-5 file (r2-v10, full source at the end) PASSES everything on the VM:
+- Smoke: nature WIN hill_locked 710; city loss by elimination at 353 ticks; bridge WIN by elimination at 333.
+- Local-test 81% overall (house-starter 56%, brawler 61%, holder 94%, random 94%, hunter 100%).
+- Competence floor PASS (vs random 29-1, vs house-starter 14-16, avg damage 283, engaged 60/60, share 0.662).
+
+Two margins are thin, and the live server runs on slower hardware where a tick that exceeds the 60 ms VM limit drops that tick's orders. Apply fixes I1-I3 to r2-v10 to widen the margins. Change NOTHING else: same draft, slots, rally, focus, retreat thresholds, fire block, file structure.
+
+## CITY AUTOPSY (seed 20261228, elimination at 353 — design against this)
+
+Close brawl at the zone's west edge. Your scout dies t218, both your mbts die t243/t247 (foe mbts still at 59/79 hp), your aa kites west and is chased down at t353. Your mbts traded at point-blank range inside the zone until they died: mbt#2 was at 17 hp at t200 still in the zone, and its <20% retreat came too late to save it. Your mbts never fall back when outnumbered — only scout/aa do.
+
+## I1 — MBT OUTNUMBERED FALLBACK
+
+In the H2 block, after the low-hp retreat branch and before the movement-goal computation, add an mbt fallback: an mbt below 35% hp with >= 2 enemies within 7 tiles falls back 3 tiles toward its own edge (it keeps firing via the fire block). It does not apply when the mbt is the sole capturer. Exact code:
+
+```js
+      if (!shouldRetreat && unit.kind === "mbt" && !soleCapturer && unit.hp / unit.maxHp < 0.35) {
+        const nearEnemiesMbt = enemies.filter(e => Math.hypot(e.x - unit.x, e.y - unit.y) <= 7).length;
+        if (nearEnemiesMbt >= 2) {
+          shouldRetreat = true;
+          retreatTarget = [Math.max(0.5, Math.min(map.w - 0.5, unit.x + ownDx * 3)), unit.y];
+        }
+      }
+```
+
+(ownDx, soleCapturer, shouldRetreat, retreatTarget are already defined in your H2 block. Place this right after the existing retreat/fallback if-else chain.)
+
+## I2 — FASTER BFS (tick-cost hardening)
+
+Replace the BFSPathfinder class body with this index-queue version (same interface: findPath(startX, startY, endX, endY, isAirUnit) returns an array of [x,y] tiles from start to goal, or null):
+
+```js
+class BFSPathfinder {
+  constructor(rules, map) {
+    this.rules = rules;
+    this.map = map;
+  }
+
+  findPath(startX, startY, endX, endY, isAirUnit = false) {
+    if (startX === endX && startY === endY) return [[startX, startY]];
+    const W = this.map.w, H = this.map.h;
+    const prev = new Int32Array(W * H).fill(-2);
+    const q = [startY * W + startX];
+    prev[startY * W + startX] = -1;
+    let qi = 0;
+    const goal = endY * W + endX;
+    while (qi < q.length) {
+      const cur = q[qi++];
+      if (cur === goal) break;
+      const cx = cur % W, cy = (cur / W) | 0;
+      for (let i = 0; i < 4; i++) {
+        const nx = cx + (i === 0 ? -1 : i === 1 ? 1 : 0);
+        const ny = cy + (i === 2 ? -1 : i === 3 ? 1 : 0);
+        if (nx < 0 || nx >= W || ny < 0 || ny >= H) continue;
+        const n = ny * W + nx;
+        if (prev[n] !== -2) continue;
+        if (!isAirUnit && this.rules.terrainSpeed[this.map.terrain[ny][nx]] <= 0) { prev[n] = -3; continue; }
+        prev[n] = cur;
+        q.push(n);
+      }
+    }
+    if (prev[goal] === -2 || prev[goal] === -3) return null;
+    const path = [];
+    let cur = goal;
+    while (cur !== -1) { path.push([cur % W, (cur / W) | 0]); cur = prev[cur]; }
+    path.reverse();
+    return path;
+  }
+}
+```
+
+Note: when start === goal the old class returned [] and your waypoint code treats length <= 1 as "move directly" — returning [[startX, startY]] (length 1) takes the same branch. Keep the class AFTER the controller object, exactly where it is now.
+
+## I3 — SELF-CHECK
+
+- [ ] Only two changes vs r2-v10: the I1 block and the BFS class body. Draft, slots, rally, focus, thresholds, fire block, structure unchanged.
+- [ ] Every order id is unit.id (number). No mutation of unit/obs fields.
+- [ ] Range only from obs.rules.kinds[unit.kind].range; hill only from obs.hill.x/y/w/h; passability only via obs.rules.terrainSpeed[obs.map.terrain[y][x]] > 0.
+
+## ACCEPTANCE (must beat or match r2-v10)
+
+- Smoke: bridge win or not eliminated < 600; nature win/pass; city not eliminated before tick 450 (r2-v10: 353) or a win. Exceptions 0, timeouts <= max(5, 5% ticks) everywhere.
+- Local-test (--seeds 3 vs house-starter,brawler,holder,random,hunter): overall >= 75%.
+- Competence floor: PASS (avg damage >= 50, median vs random > 0, engaged >= 60%, share >= 0.15, W+D vs random >= 3, moveTicks > 0 always, draft legal).
+
+## YOUR r2-v10 CODE (apply I1-I3 to this)
+
+const controller = {
+  // State variables to persist between ticks
+  pathfinder: null,
+  lastPathTick: {}, // per-unit: id -> tick of last re-path
+  hillZone: null,
+  retreatDirection: null,
+  waypoint: {}, // Cache for waypoints to avoid redundant pathfinding
+
+  hello(h) {
+    // Reset state at start of match
+    this.pathfinder = null;
+    this.lastPathTick = {};
+    this.hillZone = null;
+    this.retreatDirection = null;
+    this.waypoint = {};
+  },
+
+  draft(h) {
+    // DOCTRINE: Draft a standard squad: 2 MBTs, 1 Scout, 1 AA.
+    // Total cost: 30 + 30 + 12 + 22 = 94 (under 100).
+    // This roster provides heavy armor staying power, eyes, and air superiority.
+    return ["mbt", "mbt", "scout", "aa"];
+  },
+
+  tick(obs) {
+    const orders = [];
+    const { me, enemies, map, hill, side, tick } = obs;
+    
+    // Initialize hill zone if not already set
+    if (!this.hillZone) {
+      this.hillZone = {
+        x: hill.x,
+        y: hill.y,
+        w: hill.w,
+        h: hill.h
+      };
+    }
+
+    // Determine retreat direction (toward own spawn edge)
+    if (!this.retreatDirection) {
+      this.retreatDirection = side === 0 ? 1 : -1; // Move toward left (0) or right (1)
+    }
+
+    // Create pathfinder if needed
+    if (!this.pathfinder) {
+      this.pathfinder = new BFSPathfinder(obs.rules, map);
+    }
+
+    // --- SQUAD FOCUS FIRE SETUP ---
+    // Determine the primary target for the squad once per tick.
+    // Priority: Lowest HP enemy inside hill zone -> Lowest HP enemy overall.
+    let squadFocus = null;
+    if (enemies.length > 0) {
+      // First, look for enemies in the hill zone
+      const enemiesInHill = enemies.filter(e => 
+        Math.floor(e.x) >= this.hillZone.x && 
+        Math.floor(e.x) < this.hillZone.x + this.hillZone.w &&
+        Math.floor(e.y) >= this.hillZone.y && 
+        Math.floor(e.y) < this.hillZone.y + this.hillZone.h
+      );
+
+      if (enemiesInHill.length > 0) {
+        squadFocus = enemiesInHill.reduce((prev, curr) => prev.hp < curr.hp ? prev : curr);
+      } else {
+        // Fallback to lowest HP enemy overall
+        squadFocus = enemies.reduce((prev, curr) => prev.hp < curr.hp ? prev : curr);
+      }
+    }
+
+    // --- UNIT LOOP ---
+    for (const unit of me.units) {
+      // Skip if unit is dead
+      if (unit.hp <= 0) continue;
+
+      // Determine target enemy (focus fire)
+      let target = squadFocus;
+
+      // Fallback: if focus target is out of range, find the nearest valid target in range
+      if (!target || !this.canFireAt(unit, target, obs)) {
+        target = this.findNearestTargetInRange(unit, enemies, obs);
+      }
+
+      // --- H1 — MBT HELPERS BEFORE THE LOOP ---
+      const mbts = me.units.filter(u => u.kind === "mbt");
+      const nearestMbt = (unit) => mbts.length ? mbts.reduce((a, b) => Math.hypot(b.x - unit.x, b.y - unit.y) < Math.hypot(a.x - unit.x, a.y - unit.y) ? b : a) : null;
+      const nearestMbtDist = (unit) => { const m = nearestMbt(unit); return m ? Math.hypot(m.x - unit.x, m.y - unit.y) : Infinity; };
+
+      // --- H2 — REPLACE THE WHOLE MOVEMENT/RETREAT BLOCK ---
+      const hz = this.hillZone;
+      const centreY = hz.y + hz.h / 2;
+      const frontX = side === 0 ? hz.x + hz.w - 1 : hz.x;
+      const rearX = side === 0 ? hz.x : hz.x + hz.w - 1;
+      const ownDx = side === 0 ? -1 : 1;
+      const inZoneGround = me.units.filter(u => !u.air && this.isInHillZone(u, hz));
+      const soleCapturer = inZoneGround.length === 1 && inZoneGround[0].id === unit.id;
+
+      let slot;
+      if (unit.kind === "mbt") {
+        const mbtIndex = me.units.filter(u => u.kind === "mbt").findIndex(u => u.id === unit.id);
+        slot = [frontX, hz.y + 1 + mbtIndex];
+      } else if (unit.kind === "aa") slot = [rearX, hz.y + 1];
+      else if (unit.kind === "scout") slot = [frontX, hz.y + 3];
+      else slot = [frontX, hz.y + 1];
+      const slotCentre = [slot[0] + 0.5, slot[1] + 0.5];
+      const distSlot = Math.hypot(unit.x - slotCentre[0], unit.y - slotCentre[1]);
+      const approachX = side === 0 ? hz.x - 3.5 : hz.x + hz.w + 2.5;
+      const laneGoal = [approachX, centreY + (side === 0 ? -3 : 3)];
+      const distLane = Math.hypot(unit.x - laneGoal[0], unit.y - laneGoal[1]);
+      const rallyTile = [rearX + 0.5, centreY];
+
+      let shouldRetreat = false;
+      let retreatTarget = null;
+      const hpThreshold = unit.kind === "mbt" ? 0.2 : 0.4;
+      if (unit.hp / unit.maxHp < hpThreshold && !soleCapturer) {
+        shouldRetreat = true;
+        const nm = nearestMbt(unit);
+        if (unit.kind !== "mbt" && nm && Math.hypot(nm.x - unit.x, nm.y - unit.y) <= 10) {
+          retreatTarget = [nm.x, nm.y];
+        } else {
+          retreatTarget = [Math.max(0.5, Math.min(map.w - 0.5, unit.x + ownDx * 4)), unit.y];
+        }
+      } else if (!unit.air && unit.kind !== "mbt" && !soleCapturer) {
+        const nearEnemies = enemies.filter(e => Math.hypot(e.x - unit.x, e.y - unit.y) <= 7).length;
+        if (nearEnemies >= 2 && nearestMbtDist(unit) > 5) {
+          shouldRetreat = true;
+          retreatTarget = [Math.max(0.5, Math.min(map.w - 0.5, unit.x + ownDx * 3)), unit.y];
+        }
+      }
+
+      let moveTarget;
+      if (shouldRetreat) {
+        moveTarget = retreatTarget;
+      } else if (unit.air) {
+        moveTarget = [frontX + (side === 0 ? 2.5 : -1.5), centreY];
+      } else if (unit.kind === "mbt") {
+        moveTarget = (distSlot > 9 && distLane > 2) ? laneGoal : slotCentre;
+      } else {
+        const rallyApplies = !this.isInHillZone(unit, hz) && distSlot > 3 && nearestMbtDist(unit) > 7 && tick <= 700;
+        moveTarget = rallyApplies ? rallyTile : ((distSlot > 9 && distLane > 2) ? laneGoal : slotCentre);
+      }
+      if (!shouldRetreat && this.isInHillZone(unit, hz) && target && this.canFireAt(unit, target, obs)) {
+        moveTarget = [unit.x, unit.y];
+      }
+      if (!shouldRetreat && target && !this.isInHillZone(unit, hz)) {
+        const d = Math.hypot(target.x - unit.x, target.y - unit.y);
+        if (unit.kind === "mbt" && d < 3.5) moveTarget = [unit.x + ownDx * 2, unit.y];
+        else if (unit.kind === "aa" && d < 5 && this.canFireAt(unit, target, obs)) moveTarget = [unit.x + ownDx * 2, unit.y];
+      }
+      const finalMoveTarget = moveTarget;
+
+      // --- H5 — CACHED WAYPOINT ORDER ---
+      if (finalMoveTarget) {
+        // Check waypoint cache
+        const wp = this.waypoint[unit.id];
+        const atWp = wp && Math.hypot(unit.x - wp[0], unit.y - wp[1]) < 0.35;
+        
+        // Re-path every 15 ticks or when reaching waypoint
+        if (tick - (this.lastPathTick[unit.id] ?? -100) > 15 || atWp || !wp) {
+          const path = this.pathfinder.findPath(
+            Math.floor(unit.x),
+            Math.floor(unit.y),
+            Math.floor(finalMoveTarget[0]),
+            Math.floor(finalMoveTarget[1]),
+            unit.air
+          );
+
+          if (path && path.length > 1) {
+            const step = path[Math.min(2, path.length - 1)];
+            const centre = [step[0] + 0.5, step[1] + 0.5];
+            orders.push({ id: unit.id, move: centre });
+            this.waypoint[unit.id] = centre;
+            this.lastPathTick[unit.id] = tick;
+          } else {
+            // No path or single point, try direct move to target (might be blocked)
+            orders.push({ id: unit.id, move: finalMoveTarget });
+            this.waypoint[unit.id] = finalMoveTarget;
+            this.lastPathTick[unit.id] = tick;
+          }
+        } else if (!wp) {
+           // No waypoint set yet, issue direct move to target (will set waypoint next tick or on arrival)
+           orders.push({ id: unit.id, move: finalMoveTarget });
+           this.waypoint[unit.id] = finalMoveTarget;
+           this.lastPathTick[unit.id] = tick;
+        }
+      }
+
+      // --- FIRE ORDER LOGIC ---
+      if (target && target.hp > 0) {
+        // Check range again to ensure valid fire order
+        if (this.canFireAt(unit, target, obs)) {
+          if (unit.kind === "artillery") {
+            orders.push({ id: unit.id, fireAt: [target.x, target.y] });
+          } else {
+            orders.push({ id: unit.id, fire: target.id });
+          }
+        }
+      }
+
+      // --- H4 — DELETE THE ENGINEER BLOCK ---
+      // Removed entire engineer block to prevent mutation and unused logic.
+    }
+
+    return orders;
+  },
+
+  // Find the enemy unit with the lowest HP in range
+  findNearestTargetInRange(unit, enemies, obs) {
+    let lowestHp = Infinity;
+    let target = null;
+
+    for (const enemy of enemies) {
+      if (enemy.hp > 0 && this.inRange(unit, enemy, obs)) {
+        if (enemy.hp < lowestHp) {
+          lowestHp = enemy.hp;
+          target = enemy;
+        }
+      }
+    }
+
+    return target;
+  },
+
+  // Check if a unit can fire at a target
+  canFireAt(unit, target, obs) {
+    const dx = unit.x - target.x;
+    const dy = unit.y - target.y;
+    const distance = Math.sqrt(dx*dx + dy*dy);
+    
+    const weaponRange = obs.rules.kinds[unit.kind]?.range || 0;
+    const minRange = obs.rules.kinds[unit.kind]?.minRange || 0;
+
+    // Check range and minimum range (for artillery)
+    return distance <= weaponRange && distance >= minRange;
+  },
+
+  // Check if unit is in hill zone
+  isInHillZone(unit, hillZone) {
+    const unitTileX = Math.floor(unit.x);
+    const unitTileY = Math.floor(unit.y);
+    return (
+      unitTileX >= hillZone.x && 
+      unitTileX < hillZone.x + hillZone.w &&
+      unitTileY >= hillZone.y && 
+      unitTileY < hillZone.y + hillZone.h
+    );
+  },
+
+  // Check if two units are in range of each other
+  inRange(unit, target, obs) {
+    const dx = unit.x - target.x;
+    const dy = unit.y - target.y;
+    const distance = Math.sqrt(dx*dx + dy*dy);
+    const weaponRange = obs.rules.kinds[unit.kind]?.range || 0;
+    return distance <= weaponRange;
+  }
+};
+
+// BFS Pathfinding Class
+class BFSPathfinder {
+  constructor(rules, map) {
+    this.rules = rules;
+    this.map = map;
+  }
+
+  findPath(startX, startY, endX, endY, isAirUnit = false) {
+    // If start equals end, return no path (or empty array)
+    if (startX === endX && startY === endY) {
+      return [];
+    }
+
+    // Queue for BFS
+    const queue = [[startX, startY]];
+    // Visited set to avoid cycles
+    const visited = new Set();
+    visited.add(`${startX},${startY}`);
+    
+    // Parent map to reconstruct path
+    const parent = new Map();
+    parent.set(`${startX},${startY}`, null);
+
+    // Directions: up, down, left, right
+    const directions = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+
+    while (queue.length > 0) {
+      const [x, y] = queue.shift();
+      
+      // Check if we reached the target
+      if (x === endX && y === endY) {
+        // Reconstruct path
+        const path = [];
+        let current = `${x},${y}`;
+        while (current !== null) {
+          const [px, py] = current.split(',').map(Number);
+          path.unshift([px, py]);
+          current = parent.get(current);
+        }
+        return path;
+      }
+
+      // Explore neighbors
+      for (const [dx, dy] of directions) {
+        const nx = x + dx;
+        const ny = y + dy;
+        const key = `${nx},${ny}`;
+
+        // Check bounds
+        if (nx < 0 || nx >= this.map.w || ny < 0 || ny >= this.map.h) {
+          continue;
+        }
+
+        // Check if passable
+        if (!isAirUnit) {
+          const terrainClass = this.map.terrain[ny][nx];
+          const speed = this.rules.terrainSpeed[terrainClass];
+          if (speed <= 0) {
+            continue;
+          }
+        }
+
+        // Check if already visited
+        if (visited.has(key)) {
+          continue;
+        }
+
+        visited.add(key);
+        parent.set(key, `${x},${y}`);
+        queue.push([nx, ny]);
+      }
+    }
+
+    // No path found
+    return null;
+  }
+}

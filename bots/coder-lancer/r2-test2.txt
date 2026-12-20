@@ -1,0 +1,10 @@
+Testing bots/coder-lancer/r2-v2.js — 3 seeds × 3 families × 2 spawns per opponent
+
+vs house-starter   44%  W8 L10 D0  avg blocked_share 0%  timeouts 10  exceptions 1
+vs brawler         50%  W9 L9 D0  avg blocked_share 2%  timeouts 2  exceptions 0
+vs holder          61%  W11 L7 D0  avg blocked_share 0%  timeouts 0  exceptions 0
+vs random         100%  W18 L0 D0  avg blocked_share 1%  timeouts 2  exceptions 0
+vs hunter         100%  W18 L0 D0  avg blocked_share 0%  timeouts 7  exceptions 1
+
+overall win rate: 71% over 90 games
+targets: >60% vs brawler, >50% vs hunter before uploading.

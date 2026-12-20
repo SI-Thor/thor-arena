@@ -1,0 +1,135 @@
+{
+ "file": "bots/qwen-flanker/r2-v3.js",
+ "vs": "brawler",
+ "seed": 3,
+ "family": "bridge",
+ "staticScan": {
+  "stringIdPattern": false,
+  "hillZoneRead": false,
+  "unitRangeRead": false,
+  "sightFieldRead": false,
+  "terrainSpeed2d": false,
+  "seedBudget": false,
+  "earlyReturnEmpty": false,
+  "hasController": true,
+  "bytes": 11541
+ },
+ "draftSweep": {
+  "1": {
+   "draft": [
+    "mbt",
+    "mbt",
+    "scout",
+    "drone"
+   ],
+   "cost": 86,
+   "legal": true
+  },
+  "1000": {
+   "draft": [
+    "mbt",
+    "mbt",
+    "scout",
+    "drone"
+   ],
+   "cost": 86,
+   "legal": true
+  },
+  "500000": {
+   "draft": [
+    "mbt",
+    "mbt",
+    "scout",
+    "drone"
+   ],
+   "cost": 86,
+   "legal": true
+  },
+  "20261225": {
+   "draft": [
+    "mbt",
+    "mbt",
+    "scout",
+    "drone"
+   ],
+   "cost": 86,
+   "legal": true
+  }
+ },
+ "draft500000": {
+  "draft": [
+   "mbt",
+   "mbt",
+   "scout",
+   "drone"
+  ],
+  "cost": 86,
+  "legal": true
+ },
+ "match": {
+  "winner": 1,
+  "reason": "elimination",
+  "ticks": 293,
+  "capture": [
+   14,
+   141
+  ],
+  "drafts": [
+   [
+    "mbt",
+    "mbt",
+    "scout",
+    "drone"
+   ],
+   [
+    "mbt",
+    "mbt",
+    "aa",
+    "scout"
+   ]
+  ],
+  "diag": {
+   "moveTicks": 542,
+   "blockedTicks": 0,
+   "shots": 18,
+   "hits": 18,
+   "damage": 243,
+   "timeouts": 0,
+   "exceptions": 0,
+   "minesLaid": 0,
+   "blocked_share": 0
+  },
+  "foeDiag": {
+   "moveTicks": 794,
+   "blockedTicks": 3,
+   "shots": 26,
+   "hits": 26,
+   "damage": 344,
+   "timeouts": 0,
+   "exceptions": 0,
+   "minesLaid": 0,
+   "blocked_share": 0
+  }
+ },
+ "draftInfo": [
+  "controller",
+  "controller"
+ ],
+ "orders": {
+  "totalOrders": 940,
+  "numericIds": 940,
+  "numericFrac": 1,
+  "moveOrders": 658,
+  "fireOrders": 282,
+  "ticksWithOrders": 293
+ },
+ "movement": {
+  "firstContactTick": 43,
+  "lastMoveTick": 292,
+  "matchTicks": 293,
+  "stationaryTail": 1,
+  "frozen": false,
+  "movedAfterContact": true,
+  "minSquadDist": 0.07
+ }
+}

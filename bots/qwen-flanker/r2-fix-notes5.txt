@@ -1,0 +1,16 @@
+Fix-up iterations 5-6 (r2-v10, r2-v11) — outcomes.
+
+r2-v10 (spec specs/r2-qwen-flanker-fix5.txt; generation 2026-12-20T00:43:46Z, first byte 13 s, total 174 s, eval_count 3589; raw r2-v10.raw.txt; fence-strip only):
+- Smoke PASS: nature WIN hill_locked 710 (capture 1000-43); city elimination loss 353 (margin 53 ticks over the 300 rule); bridge WIN elimination 333 (capture 19-171, dmg 321-278).
+- Bridge autopsy: squad kites from its own bank (mbts at x10-14), enemy scouts die chasing west (t89/t134), candidate scout dies at its slot t126, mbt duel won by focus fire (foe mbts die t295/t333).
+- City autopsy: point-blank brawl; candidate mbts die t243/t247 with foe mbts at 59/79 hp; aa kites to t353. MBTs never fell back when outnumbered; <20% retreat too late.
+- Local-test 81% (house-starter 56%, brawler 61%, holder 94%, random 94%, hunter 100%). Two exceptions in one brawler run were VM wall-clock (60 ms limit under host load; re-scan 0/0) — sim counts VM timeouts as exceptions.
+- Floor PASS: vs random 29-1, vs house-starter 14-16, avg dmg 283.0, engaged 60/60, share 0.662, exc 0, timeouts 0, 0 early-elim bridge losses in battery.
+
+r2-v11 (spec specs/r2-qwen-flanker-fix6.txt; generation 2026-12-20T00:48:02Z, first byte 9 s, total 142 s, eval_count 3643; raw r2-v11.raw.txt; fence-strip only). Diff vs v10 is exactly I1 (mbt outnumbered fallback <35% hp, >=2 enemies within 7) + I2 (index-queue BFS), verified by diff.
+- Smoke PASS with wider margins: nature WIN hill_locked 567; city WIN elimination 319 (was loss 353); bridge hill_locked loss 1265 (was WIN 333 — survival margin now 965 ticks past the rule instead of a 333-tick win; capture 181-1000, dmg 254-280).
+- Local-test 87% (house-starter 78%, brawler 61%, holder 94%, random 100%, hunter 100%), exc 0, timeouts 0.
+- Floor PASS: vs random 29-1, vs house-starter 21-9, avg dmg 285.8, median vs random 277, engaged 60/60, share 0.668, avg capture 510.9, draft sweep 27/27 legal, exc 0, timeouts 0, 0 early-elim bridge losses.
+- Bridge order audit: 2717 orders, 2717 numeric ids, shots 34/34.
+
+Selection: r2-v11 installed as r2-candidate.js. It trades v10's bridge win for a 1265-tick hill-lock survival and flips city to a win; worst-case Tier-0 margin is strictly larger, local-test and floor numbers are better, and the faster BFS reduces Thor wall-clock timeout risk.

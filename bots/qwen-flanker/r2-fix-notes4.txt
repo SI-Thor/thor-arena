@@ -1,0 +1,16 @@
+Fix-up iteration 4 (r2-v9, fresh skeleton rewrite) — seat output defects (spec: specs/r2-qwen-flanker-fix4.txt; generation 2026-12-20T00:39:12Z, first byte 12 s, total 222 s, eval_count 4740; raw kept as r2-v9.raw.txt; coordinator change: fence-strip only).
+
+Parses (skeleton structure restored: class after controller object). Smoke: forfeit at tick 50 in all three games — 50 exceptions. First-exception probe (direct tick loop, bridge seed 20261239): `tick threw at 0: mbts is not defined` (line 146).
+
+Defects (code-verified):
+1. `mbts` defined inside the low-hp retreat branch (line 107) but referenced in the cohesion rally condition (line 146) — ReferenceError every tick. Rally also used mbts[0] distance, not nearest.
+2. `inRange(unit, target)` references free variable `obs` (not a parameter) — ReferenceError whenever findNearestTargetInRange runs with enemies present.
+3. `mbtsNear` computed via reduce() with no initial value — throws TypeError when no mbt is alive.
+4. Movement goals park units at the approach line: mbts outside the zone always target laneGoal [approachX, centreY]; the phase-rule transition to slotCentre (distSlot/distLane) is missing, and slots are assigned by in-zone index instead of kind/mbtIndex.
+5. Retreat direction inverted: retreatDirection = side===0 ? 1 : -1, retreat target unit.x + retreatDirection*4 moves side-0 units EAST (toward the enemy).
+6. Sole-capturer guard ineffective: isSoleCapturer = (friendlyGroundInZone === 1) without checking the unit is that capturer, and the low-hp branch sets shouldRetreat regardless.
+7. Range-keeping absent (comment only). Engineer block mutates unit.minesLeft (roster has no engineer; mutation forbidden). Cached-waypoint branch pushes no order when a waypoint exists.
+
+Correctly applied: draft ["mbt","mbt","scout","aa"], squadFocus with in-zone preference, target fallback structure, fire block (fires while retreating via flag structure), BFS step path[min(2,...)], direct-target fallback, waypoint cache fields.
+
+Iteration 5 (specs/r2-qwen-flanker-fix5.txt) replaces the movement/retreat block wholesale with an exact doctrine block and fixes both ReferenceErrors.

@@ -1,0 +1,123 @@
+{
+ "file": "bots/gemma-raider/r2-v5.js",
+ "seeds": [
+  500000,
+  507919,
+  515838,
+  523757,
+  531676
+ ],
+ "draftSweep": [
+  {
+   "seed": 1,
+   "draft": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ],
+   "cost": 90,
+   "legal": true
+  },
+  {
+   "seed": 1000,
+   "draft": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ],
+   "cost": 90,
+   "legal": true
+  },
+  {
+   "seed": 20261225,
+   "draft": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ],
+   "cost": 90,
+   "legal": true
+  },
+  {
+   "seed": 500000,
+   "draft": [
+    "mbt",
+    "mbt",
+    "scout",
+    "engineer"
+   ],
+   "cost": 90,
+   "legal": true
+  }
+ ],
+ "results": [
+  {
+   "vs": "random",
+   "games": 30,
+   "w": 28,
+   "l": 2,
+   "d": 0,
+   "avgDmg": 227.1,
+   "medDmg": 242,
+   "avgCapture": 861.1,
+   "dmgShare": 0.703,
+   "engaged": "30/30",
+   "engagedRate": 1,
+   "invalidDrafts": 0,
+   "moveZeroGames": 0,
+   "exceptions": 0,
+   "timeouts": 0
+  },
+  {
+   "vs": "house-starter",
+   "games": 30,
+   "w": 20,
+   "l": 10,
+   "d": 0,
+   "avgDmg": 273.8,
+   "medDmg": 304.5,
+   "avgCapture": 176.2,
+   "dmgShare": 0.533,
+   "engaged": "30/30",
+   "engagedRate": 1,
+   "invalidDrafts": 0,
+   "moveZeroGames": 0,
+   "exceptions": 0,
+   "timeouts": 0
+  },
+  {
+   "vs": "brawler",
+   "games": 30,
+   "w": 22,
+   "l": 8,
+   "d": 0,
+   "avgDmg": 286.8,
+   "medDmg": 324.20000000000005,
+   "avgCapture": 185,
+   "dmgShare": 0.536,
+   "engaged": "30/30",
+   "engagedRate": 1,
+   "invalidDrafts": 0,
+   "moveZeroGames": 0,
+   "exceptions": 0,
+   "timeouts": 0
+  }
+ ],
+ "checks": {
+  "avgDmgGte50": true,
+  "medDmgGt0": true,
+  "engagedGte60": true,
+  "dmgShareGte015": true,
+  "winsOrCapturePath": true,
+  "moveTicksEveryGame": true,
+  "invalidDraftsZero": true,
+  "draftSweepLegal": true
+ },
+ "floorPass": true,
+ "aggregate90": {
+  "avgDmg": 262.6
+ }
+}

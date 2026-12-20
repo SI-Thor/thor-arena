@@ -1,0 +1,88 @@
+Good news first: the round-1 bugs are FIXED. Orders are 100% numeric ids (2251/2251), shots 24, damage 247, mines laid 6, exceptions 0. The bot is connected and fights.
+
+Bad news: it wins 2% (2/90) because it never captures. Probe vs brawler: capture 0, hill_locked loss. Cause, in your movement goal code:
+
+```
+const offset = side === 0 ? -6 : 6;
+moveTarget = [centreX + offset, centreY];
+```
+
+For side 0 that goal is (14, 14) — six tiles SHORT of the hill zone (zone x 18-22). Your units advance to that point and stop forever: the goal never becomes the zone, there is no convergence step, and the offset is on the approach axis (x) instead of perpendicular (y). They fight from outside the zone and capture nothing. Two more defects: (a) the cached-waypoint branch adds +0.5 to an already-centred waypoint (`const centre = [wp[0] + 0.5, wp[1] + 0.5]` where wp was stored as step+0.5), drifting targets to tile corners; (b) in-zone units chase [target.x, target.y] when the target is out of range, walking out of the zone. Also your 74-point draft (1 mbt) loses every DPS race (volley 34 vs 44-48).
+
+Apply these edits to your r2-v1 (keep the rest: init, fire block, BFS, helpers):
+
+EDIT 1 — draft: return ["mbt", "scout", "drone", "engineer", "aa"]; (30+12+14+18+22 = 96; volley 44, keeps the engineer, aa range 7 covers the drone).
+
+EDIT 2 — replace the whole movement-goal block (from `let moveTarget = null;` through the if/else that assigns it) with a two-phase lane→slot design:
+```
+      const hz = this.hillZone;
+      const centreX = hz.x + hz.w / 2, centreY = hz.y + hz.h / 2;
+      const frontX = side === 0 ? hz.x + hz.w - 1 : hz.x;
+      const rearX = side === 0 ? hz.x : hz.x + hz.w - 1;
+      const idx = me.units.findIndex(u => u.id === unit.id);
+      const lane = (idx % 2 === 0) ? -6 : 6;
+      // Slot inside the zone (tile coords)
+      let slot;
+      if (unit.kind === "mbt") slot = [frontX, hz.y + 1];
+      else if (unit.kind === "aa") slot = [rearX, hz.y + 2];
+      else if (unit.kind === "scout") slot = [frontX, hz.y + 2];
+      else if (unit.kind === "engineer") slot = [rearX, hz.y + 1];
+      else slot = [frontX, hz.y + 1]; // drone hovers over front edge
+      const slotCentre = [slot[0] + 0.5, slot[1] + 0.5];
+      let moveTarget;
+      if (unit.air) {
+        // Drone: vision screen over the zone's enemy edge
+        moveTarget = [frontX + (side === 0 ? 2.5 : -1.5), centreY];
+      } else if (unit.kind === "scout") {
+        moveTarget = slotCentre; // scout goes straight in (fast eyes)
+      } else {
+        const distSlot = Math.hypot(unit.x - slotCentre[0], unit.y - slotCentre[1]);
+        const laneGoal = [slotCentre[0], centreY + lane];
+        const distLane = Math.hypot(unit.x - laneGoal[0], unit.y - laneGoal[1]);
+        // Phase 1: flank lane (offset in Y). Phase 2: converge to slot.
+        moveTarget = (distSlot > 10 && distLane > 2) ? laneGoal : slotCentre;
+      }
+      // In zone + target in range: stay on slot and shoot (never chase target position)
+      if (this.isInHillZone(unit, hz) && target && this.canFireAt(unit, target, obs)) {
+        moveTarget = [unit.x, unit.y];
+      }
+```
+Note the lane offset is in Y (perpendicular), the lane goal shares the slot's x, and convergence is explicit (distSlot <= 10 or lane reached → slot). The drone target x: frontX+2.5 as side 0 puts it 2 tiles past the zone's enemy edge (frontX is hz.x+3, +2.5 → hz.x+5.5, just outside); as side 1 frontX-1.5 → hz.x-1.5. Good.
+
+EDIT 3 — fix the cached-waypoint branch: replace
+```
+          // Use cached waypoint
+          const centre = [wp[0] + 0.5, wp[1] + 0.5];
+          orders.push({ id: unit.id, move: centre });
+```
+with
+```
+          orders.push({ id: unit.id, move: wp });
+```
+(wp is already a tile centre.)
+
+EDIT 4 — retreat guard: before the unit loop add
+```
+    const inZoneGround = me.units.filter(u => !u.air && this.isInHillZone(u, this.hillZone));
+    const lastCapturerId = inZoneGround.length === 1 ? inZoneGround[0].id : -1;
+```
+and change the retreat condition to `if (unit.hp / unit.maxHp < 0.25 && unit.id !== lastCapturerId)`.
+
+EDIT 5 — engineer mines zone entries, not just "in zone": replace the engineer mine block condition target: keep mining when in zone, but set the engineer's slot goal to cycle entry tiles: in EDIT 2's engineer slot, use entries = [[frontX, hz.y+1],[frontX, hz.y+2]] and pick the first entry with no mine in obs.myMines; if both mined, slot = [rearX, hz.y+1]. Implement inside the slot selection:
+```
+      else if (unit.kind === "engineer") {
+        const entries = [[frontX, hz.y + 1], [frontX, hz.y + 2]];
+        const nextEntry = entries.find(([ex, ey]) => !obs.myMines.some(m => m.x === ex && m.y === ey));
+        slot = nextEntry || [rearX, hz.y + 1];
+      }
+```
+and the mine block fires when standing on an unmined entry tile:
+```
+      if (unit.kind === "engineer" && unit.minesLeft > 0 && !unit.stun) {
+        const onEntry = [[frontX, hz.y + 1], [frontX, hz.y + 2]].some(([ex, ey]) => Math.floor(unit.x) === ex && Math.floor(unit.y) === ey && !obs.myMines.some(m => m.x === ex && m.y === ey));
+        if (onEntry) orders.push({ id: unit.id, mine: true });
+      }
+```
+(frontX/hz are in scope from EDIT 2.)
+
+Acceptance for r2-v2: probe capture > 0 and damage > 0 vs brawler; local-test win rate > 30% overall with wins vs random and holder; exceptions 0.

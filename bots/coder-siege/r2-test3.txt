@@ -1,0 +1,10 @@
+Testing bots/coder-siege/r2-v3.js — 3 seeds × 3 families × 2 spawns per opponent
+
+vs house-starter    6%  W1 L17 D0  avg blocked_share 0%  timeouts 0  exceptions 450
+vs brawler          6%  W1 L17 D0  avg blocked_share 2%  timeouts 0  exceptions 450
+vs holder          17%  W3 L15 D0  avg blocked_share 2%  timeouts 0  exceptions 452
+vs random          22%  W4 L14 D0  avg blocked_share 2%  timeouts 0  exceptions 450
+vs hunter          44%  W8 L10 D0  avg blocked_share 3%  timeouts 1  exceptions 450
+
+overall win rate: 19% over 90 games
+targets: >60% vs brawler, >50% vs hunter before uploading.

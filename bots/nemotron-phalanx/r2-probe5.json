@@ -1,0 +1,136 @@
+{
+ "file": "bots/nemotron-phalanx/r2-v5.js",
+ "vs": "brawler",
+ "seed": 3,
+ "family": "bridge",
+ "staticScan": {
+  "stringIdPattern": false,
+  "hillZoneRead": false,
+  "unitRangeRead": false,
+  "sightFieldRead": false,
+  "terrainSpeed2d": false,
+  "seedBudget": false,
+  "earlyReturnEmpty": false,
+  "hasController": true,
+  "bytes": 7296
+ },
+ "draftSweep": {
+  "1": {
+   "draft": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ],
+   "cost": 98,
+   "legal": true
+  },
+  "1000": {
+   "draft": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ],
+   "cost": 98,
+   "legal": true
+  },
+  "500000": {
+   "draft": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ],
+   "cost": 98,
+   "legal": true
+  },
+  "20261225": {
+   "draft": [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ],
+   "cost": 98,
+   "legal": true
+  }
+ },
+ "draft500000": {
+  "draft": [
+   "mbt",
+   "mbt",
+   "support",
+   "engineer"
+  ],
+  "cost": 98,
+  "legal": true
+ },
+ "match": {
+  "winner": 0,
+  "reason": "hill_locked",
+  "ticks": 701,
+  "capture": [
+   1001,
+   76
+  ],
+  "drafts": [
+   [
+    "mbt",
+    "mbt",
+    "support",
+    "engineer"
+   ],
+   [
+    "scout",
+    "scout",
+    "drone",
+    "mbt",
+    "engineer"
+   ]
+  ],
+  "diag": {
+   "moveTicks": 892,
+   "blockedTicks": 0,
+   "shots": 35,
+   "hits": 35,
+   "damage": 260,
+   "timeouts": 0,
+   "exceptions": 0,
+   "minesLaid": 4,
+   "blocked_share": 0
+  },
+  "foeDiag": {
+   "moveTicks": 544,
+   "blockedTicks": 0,
+   "shots": 20,
+   "hits": 20,
+   "damage": 191.8,
+   "timeouts": 0,
+   "exceptions": 0,
+   "minesLaid": 0,
+   "blocked_share": 0
+  }
+ },
+ "draftInfo": [
+  "controller",
+  "controller"
+ ],
+ "orders": {
+  "totalOrders": 2471,
+  "numericIds": 2471,
+  "numericFrac": 1,
+  "moveOrders": 1602,
+  "fireOrders": 668,
+  "ticksWithOrders": 641
+ },
+ "movement": {
+  "firstContactTick": 56,
+  "lastMoveTick": 485,
+  "matchTicks": 701,
+  "stationaryTail": 216,
+  "frozen": false,
+  "movedAfterContact": true,
+  "minSquadDist": 0.82
+ }
+}

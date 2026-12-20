@@ -1,0 +1,8 @@
+Fix-up iteration 3 (r2-v8) — seat output defects (spec: specs/r2-qwen-flanker-fix3.txt; generation started 2026-12-20T00:28:18Z, first byte 12 s, file written ~00:34Z; ssh pipe broke after completion, file recovered from Thor; raw kept as r2-v8.raw.txt; coordinator change: fence-strip only).
+
+Progress: "class" eliminated, bfsPath method integrated, G3/G4 partially applied. Defects:
+1. STILL DOES NOT PARSE: `module.exports = controller;` placed INSIDE the controller object (after bfsPath's trailing comma), object closes after it. SyntaxError: Unexpected token '.' at line 550.
+2. Mid-loop corruption: a `/* ... */` comment block and "// Now continuing with the rest of the code..." inserted inside the unit loop; movement block duplicated (two bfsPath call sites, lines 192/425).
+3. Slot offsets wrong: aa [rearX, hz.y+3], scout [frontX, hz.y+4] — hz.y+4 is OUTSIDE the 4-row zone (spec: aa y+1, scout y+3).
+
+Pattern across iterations 1-3: the seat copies its previous long file and edits locally; structural defects far from the edit sites persist, and copy-edit drift grows. The seat's round-2 successes (r2-v1..v5, all parseable) came from fresh writes off the working skeleton. Iteration 4 therefore switches strategy: fresh rewrite from the parse-verified skeleton + survival doctrine (specs/r2-qwen-flanker-fix4.txt), instead of edits to a broken file. Iterations 1-3 never reached the smoke test; this is reported honestly in REPORT-R2.md.

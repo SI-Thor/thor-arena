@@ -1,0 +1,31 @@
+r2-v3 is close: correct draft, skeleton structure, hillZone initialized. ONE missing line kills it: tick 0 throws "Cannot read properties of null (reading 'findPath')" because this.pathfinder is never created. Your tick() initializes hillZone but not the pathfinder. Add this exact block in tick() right after the hillZone initialization and BEFORE the unit loop:
+
+```
+    if (!this.pathfinder) {
+      this.pathfinder = new BFSPathfinder(obs.rules, map);
+    }
+```
+
+Two more required fixes (everything else in v3 stays):
+
+FIX 2 — slots. Your v3 sends every unit to the hill centre. Replace your moveTarget computation (from `let moveTarget = null;` through the end of the if/else that assigns it) with:
+```
+      const slotOffsets = [[0.5, 0.5], [3.5, 0.5], [0.5, 3.5], [3.5, 3.5], [1.5, 1.5], [2.5, 2.5]];
+      const slotIdx = me.units.findIndex(u => u.id === unit.id);
+      const off = slotOffsets[slotIdx % slotOffsets.length];
+      let moveTarget = [this.hillZone.x + off[0], this.hillZone.y + off[1]];
+      if (this.isInHillZone(unit, this.hillZone) && target && this.canFireAt(unit, target, obs)) {
+        moveTarget = null;
+      }
+```
+
+FIX 3 — engineer mining in the zone. Your v3 only mines while retreating. Add after the movement-order block, still inside the unit loop:
+```
+      if (unit.kind === "engineer" && unit.minesLeft > 0 && this.isInHillZone(unit, this.hillZone)) {
+        orders.push({ id: unit.id, mine: true });
+      }
+```
+
+Trace tick 0 again with the pathfinder fix: hillZone set; pathfinder created; unit 1: target null; no retreat; no fire; moveTarget = slot [hillZone.x+0.5, hillZone.y+0.5]; repath condition true (lastPathTick undefined -> -100); findPath returns a path; orders.push({id, move: centre}). Non-empty orders, no throw. That is the acceptance trace.
+
+Required strings in output: "new BFSPathfinder(obs.rules, map)", "slotOffsets", "mine: true" (twice: retreat + zone). Acceptance: probe orders > 0, moveTicks > 0, shots > 0, capture > 0, exceptions 0, minesLaid > 0 in at least the probe or test games; local-test > 0% vs every opponent.

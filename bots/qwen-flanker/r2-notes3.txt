@@ -1,0 +1,30 @@
+r2-v3 passes the competence floor (vs random 19-11, avg dmg 284) but is weaker than r2-v2 where it matters: floor battery wins v2 44/90 vs v3 37/90; vs brawler v2 12-18 vs v3 7-23. The two-mbt roster traded away the aa (range 7) and engineer, and your mbts still enter the zone piecemeal and lose the close-range DPS race to brawler's three mbts (volley 58, hp pool 470 vs your 335). Combine v2's roster with v3's cohesion/kiting/focus edits, and add range-keeping:
+
+EDIT 1 — draft: return ["mbt", "scout", "drone", "engineer", "aa"]; (96 pts, your v2 roster). Slots: mbt → [frontX, hz.y+1]; aa → [rearX, hz.y+2] (range 7 covers the zone from the back row); scout → [frontX, hz.y+2]; engineer → entry-tile cycle (entries [[frontX, hz.y+1],[frontX, hz.y+2]], first unmined per obs.myMines, else [rearX, hz.y+1]) with the on-entry mine order from v2; drone → hover as now.
+
+EDIT 2 — pair cohesion for zone entry. Compute per unit:
+```
+      const allyNear = me.units.some(u => u.id !== unit.id && !u.air && Math.hypot(u.x - unit.x, u.y - unit.y) < 7);
+```
+Phase-2 (slot) entry for ground units requires allyNear OR tick > 600 (solo survivors must not wait forever). If phase-2 conditions are met but allyNear is false and tick <= 600, goal stays laneGoal. Scout keeps its mbtNear wait from v3.
+
+EDIT 3 — mbt range-keeping. After moveTarget is chosen (and after the in-zone stop rule):
+```
+      if (unit.kind === "mbt" && target && !this.isInHillZone(unit, hz)) {
+        const d = Math.hypot(target.x - unit.x, target.y - unit.y);
+        if (d < 4.5) moveTarget = [unit.x + (side === 0 ? -2 : 2), unit.y];
+      }
+```
+The mbt steps back toward its own edge while its fire order (pushed separately when in range) keeps shooting. Brawler mbts must close through your fire to reach their preferred range; do not meet them at 2 tiles.
+
+EDIT 4 — aa positioning: aa range 7 outranges mbt 6. If aa has a target in range and is not in the zone, it may hold position and fire (moveTarget = [unit.x, unit.y]) instead of closing to its slot — but only while at least one friendly ground unit is in the zone (someone must capture):
+```
+      if (unit.kind === "aa" && target && this.canFireAt(unit, target, obs) && inZoneGround.length > 0) {
+        moveTarget = [unit.x, unit.y];
+      }
+```
+(inZoneGround from the retreat-guard computation; if not already computed before the loop, compute it there.)
+
+Keep from v3: focus-fire in-zone preference, scout/drone kiting, BFS index-pointer queue, 20-tick repath, retreat guard, waypoint cache fix, numeric ids.
+
+Acceptance for r2-v4: floor battery wins > 44/90 (beat v2), vs brawler ≥ 12-18, vs house-starter ≥ 11-19, exceptions 0, probe vs brawler capture > 50.

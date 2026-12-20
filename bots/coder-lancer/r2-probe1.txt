@@ -1,0 +1,33 @@
+=== PROBE lancer-r2-v1 ===
+draft: ["scout","scout","drone","mbt","engineer","scout"]
+probe match vs random nature seed5: winner=0 reason=elimination ticks=468 capture=741,0 diag={"moveTicks":599,"blockedTicks":0,"shots":37,"hits":37,"damage":276,"timeouts":1,"exceptions":0,"minesLaid":0,"blocked_share":0}
+end positions: scout#1 s0 (21.499,14.729) hp13; scout#2 s0 (22,16) hp45; drone#3 s0 (23,14) hp21; mbt#4 s0 (19.677,14.5) hp130; engineer#5 s0 (21,16) hp70; scout#6 s0 (23,17) hp39; artillery#7 s1 (24.662,12.514) hp-3; scout#8 s1 (23.946,10.793) hp-1; scout#9 s1 (24.808,14.105) hp-3; artillery#10 s1 (25.633,12.62) hp-4; scout#11 s1 (25.844,15.543) hp0
+  mine scout inZone=true
+  mine scout inZone=false
+  mine drone inZone=false
+  mine mbt inZone=true
+  mine engineer inZone=false
+  mine scout inZone=false
+
+=== DETAIL (seeds 3 x 3 fam x 2 spawns = 18/opponent) ===
+vs house-starter  22% W4 L14 D0 avgDmg 279.3 medDmg 295.19999999999993 avgCap 169.1 shots 757 mines 15 blocked 1% to 4 ex 0 engaged 18/18
+vs brawler        22% W4 L14 D0 avgDmg 211.5 medDmg 241.39999999999998 avgCap 185.4 shots 506 mines 19 blocked 2% to 3 ex 0 engaged 18/18
+vs holder         61% W11 L7 D0 avgDmg 197.6 medDmg 202.6 avgCap 463.1 shots 565 mines 31 blocked 1% to 3 ex 0 engaged 18/18
+vs random         94% W17 L1 D0 avgDmg 305.5 medDmg 331 avgCap 754.2 shots 784 mines 32 blocked 1% to 1 ex 1 engaged 18/18
+vs hunter         100% W18 L0 D0 avgDmg 234.7 medDmg 255.59999999999997 avgCap 1001.1 shots 604 mines 31 blocked 2% to 0 ex 0 engaged 18/18
+overall win rate: 60% over 90 games
+
+=== FLOOR BATTERY (ladder seeds 500000+n*7919) ===
+vs random: W25 L5 D0 avgDmg 299.9 medDmg 303.1 avgCap 770.9 dmgShare 0.69 engaged 30/30 (100%) shots 1299 mines 64 moveZero 0 to 8 ex 3
+vs brawler: W10 L20 D0 avgDmg 196.0 medDmg 183.59999999999997 avgCap 163.0 dmgShare 0.39 engaged 30/30 (100%) shots 801 mines 28 moveZero 0 to 9 ex 0
+vs house-starter: W13 L17 D0 avgDmg 283.4 medDmg 297.69999999999993 avgCap 179.4 dmgShare 0.47 engaged 30/30 (100%) shots 1246 mines 34 moveZero 0 to 9 ex 0
+AGGREGATE(90g): avgDmg 259.8 dmgShare 0.51 engaged 100% vsRandom W+D 25/30
+FLOOR CHECKS: avgDmg>=50: true | medVsRandom>0: true | engaged>=60%: true | dmgShare>=0.15: true | W+D>=3 or (cap>=150&&dmg>=50): true | moveTicks>0 all: true | ex=0: false
+
+=== DRAFT SWEEP ===
+seed 1: ["scout","scout","drone","mbt","engineer","scout"] cost=98 legal=true
+seed 1000: ["scout","scout","drone","mbt","engineer","scout"] cost=98 legal=true
+seed 20261225: ["scout","scout","drone","mbt","engineer","scout"] cost=98 legal=true
+seed 500000: ["scout","scout","drone","mbt","engineer","scout"] cost=98 legal=true
+seed 987654321: ["scout","scout","drone","mbt","engineer","scout"] cost=98 legal=true
+seed 424242: ["scout","scout","drone","mbt","engineer","scout"] cost=98 legal=true

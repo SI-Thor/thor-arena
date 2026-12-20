@@ -1,0 +1,13 @@
+Fix-up iteration 1 (r2-v6) — seat output defects (spec: specs/r2-qwen-flanker-fix1.txt; generation 2026-12-20T00:19:53Z, first byte 13 s, total 203 s, eval_count 4322; raw kept as r2-v6.raw.txt; coordinator change: fence-strip only).
+
+1. SYNTAX ERROR: `class BFSPathfinder` placed inside the controller object literal (after inRange), `module.exports` inside the object too. node --check: SyntaxError: Unexpected identifier 'BFSPathfinder' (line 310). File cannot load.
+2. MAIN FIRE ORDER MISSING: fire orders exist only in the retreat branch and the two range-keeping branches; normal in-zone combat never fires. (grep "fire:": lines 91, 114, 128 only.)
+3. Both mbts assigned slot [frontX, hz.y+1] (stacking); spec required mbt-index slots y+1/y+2, scout y+3.
+4. Scout "rally" reuses the old northern laneGoal [slotX, centreY-6]; aa has no rally. Spec required rally tile [rearX+0.5, centreY] for scout+aa and approach laneGoal on own side (approachX, centreY±3).
+5. Outnumbered fallback nested inside the low-hp branch with a `|| true` tautology; spec required a full-hp fallback.
+6. Squad focus target not implemented (per-unit lowest-hp only).
+7. Waypoint fallback still adds +0.5 to centred targets.
+
+Correctly applied: draft ["mbt","mbt","scout","aa"] (94), retreat thresholds (mbt 20%, light 40%), retreat-with-fire, mbt/aa range-keeping, corrected BFS class body, numeric ids.
+
+Iteration 2 spec (specs/r2-qwen-flanker-fix2.txt) enumerates fixes F1-F7 with exact snippets, following the round-2 iteration pattern.

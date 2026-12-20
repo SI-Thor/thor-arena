@@ -1,0 +1,189 @@
+{
+ "status": 201,
+ "body": {
+  "bot": "coder-lancer",
+  "version": "r2",
+  "active": true,
+  "smoke": {
+   "passed": true,
+   "tier0Passed": true,
+   "survival": {
+    "earlyElims": {
+     "nature": 0,
+     "city": 0,
+     "bridge": 0
+    },
+    "passed": true
+   },
+   "results": [
+    {
+     "family": "nature",
+     "seed": 20261225,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "hill_locked",
+     "ticks": 517,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "nature",
+     "seed": 20261226,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "house-starter",
+     "reason": "elimination",
+     "ticks": 349,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "nature",
+     "seed": 20261227,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "house-starter",
+     "reason": "elimination",
+     "ticks": 298,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "city",
+     "seed": 20261228,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "house-starter",
+     "reason": "elimination",
+     "ticks": 294,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "city",
+     "seed": 20261229,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "hill_locked",
+     "ticks": 1190,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "city",
+     "seed": 20261230,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 407,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "bridge",
+     "seed": 20261239,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "house-starter",
+     "reason": "elimination",
+     "ticks": 414,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "bridge",
+     "seed": 20261240,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "you",
+     "reason": "elimination",
+     "ticks": 321,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    },
+    {
+     "family": "bridge",
+     "seed": 20261241,
+     "ok": true,
+     "earlyElim": false,
+     "winner": "house-starter",
+     "reason": "elimination",
+     "ticks": 382,
+     "blocked_share": 0,
+     "timeouts": 0,
+     "exceptions": 0
+    }
+   ],
+   "floor": {
+    "passed": true,
+    "tiers": {
+     "draft": true,
+     "alive": true,
+     "competent": true
+    },
+    "metrics": {
+     "games": 60,
+     "avgDamage": 216.162,
+     "medianDamageVsRandom": 146,
+     "engagedGames": 60,
+     "engagedRate": 1,
+     "damageShare": 0.508,
+     "avgCapture": 645.433,
+     "zeroMoveGames": 0,
+     "invalidDrafts": 0,
+     "errorGames": 0,
+     "totalTimeouts": 0,
+     "totalExceptions": 0,
+     "vsRandom": {
+      "wins": 30,
+      "draws": 0,
+      "losses": 0,
+      "winDraw": 30,
+      "avgDamage": 163.65,
+      "medianDamage": 146,
+      "avgCapture": 975.333
+     },
+     "vsHouseStarter": {
+      "wins": 12,
+      "draws": 0,
+      "losses": 18,
+      "winDraw": 12,
+      "avgDamage": 268.673,
+      "medianDamage": 263.6,
+      "avgCapture": 315.533
+     }
+    },
+    "failures": [],
+    "batteryMs": 12985
+   }
+  },
+  "sets": [
+   {
+    "id": "s_7637b4eb8e02",
+    "vs": "holder",
+    "score": "2-1"
+   },
+   {
+    "id": "s_cd704a476db9",
+    "vs": "nemotron-phalanx",
+    "score": "2-1"
+   },
+   {
+    "id": "s_30583af7336b",
+    "vs": "hunter",
+    "score": "3-0"
+   }
+  ]
+ }
+}

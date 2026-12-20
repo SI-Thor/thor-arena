@@ -1,0 +1,440 @@
+You are an expert JavaScript game-AI programmer writing a bot for Thor Arena, a deterministic tank-squad tactics game. Output ONLY the complete JavaScript file content — no markdown fences, no explanation, no commentary before or after the code.
+
+This is a SURVIVAL FIX-UP of your round-2 bot qwen-flanker (r2-v2, authored by qwen3.5:9b). It PASSED the competence floor but FAILED the Tier-0 upload smoke test on the live server: on the bridge smoke game it was ELIMINATED at tick 287, and the survival rule fails any bot eliminated before tick 300. Nature and city smoke games passed. Your job: apply the edits below to your r2-v2 code (full source at the end) so the squad SURVIVES the bridge smoke game with margin, without losing floor competence.
+
+## THE SMOKE GAME THAT KILLS YOU (reproduced exactly on the VM, recordStates autopsy)
+
+Bridge, seed 20261239, you are side 0 vs house-starter side 1. House-starter drafts ["mbt","mbt","scout","scout"] (84 pts, hp pool 350, volley 44) and simply rushes the hill centre, then chases the nearest visible enemy, firing when within 6 tiles. The bridge map: river at x=19-20 (water, impassable) except crossings at y=6-7, y=13-14 (the hill rows) and y=23-24; the hill zone x18-21, y12-15 sits ON the river. Result: you lose by elimination at tick 287, capture 176-35, damage 220 vs 374.
+
+Death timeline (your units are side 0):
+- t53: first shots. Your drone flies straight to (23.9,14.5) — PAST the hill, on the enemy bank — and your scout rushes straight to its front slot. Both arrive around t60-80.
+- t87: drone dies at (23.9,14.5), alone on the enemy bank.
+- t107: scout dies at (19.7,15.4) in the zone. At that moment your mbt is still at ~(15,11): your lane goal [slotX, centreY-6] = (21.5, 8) sent the mbt, engineer and aa NORTH to the y=6-7 crossing, a long detour. Your fast units fought the whole enemy squad alone for ~50 ticks and died piecemeal.
+- t120-140: mbt/engineer/aa finally arrive, kill both enemy scouts — but now face TWO fresh mbts (260 hp) with ONE mbt (130) + engineer + aa. Your volley vs heavy armour is ~33 (mbt 16 + aa 6 + engineer 3 + scout/drone already dead); theirs is 32 from the two mbts alone, and they have double your heavy hp.
+- t216: your mbt, retreating at <25% hp toward spawn edge x=5 WITHOUT firing (your retreat branch pushes only a move order), dies at (19.5,14).
+- t247: engineer dies. t287: aa, alone, dies. One enemy mbt ends at 6 hp; the other is at 127 hp — your per-unit lowest-hp focus concentrated on one mbt (good) but the squad DPS race was already lost by the piecemeal entry.
+
+Three root causes, all fixable:
+1. PIECEMEAL ENTRY: scout (speed 5.6) and drone (7.0) enter alone; the mbt (3.2) takes a northern lane detour. Fix: cohesion — fast units wait at the zone's own-side edge (contesting capture) until an mbt is near; mbts approach directly (lane goal on YOUR side of the river, not across it).
+2. SINGLE-MBT DPS DEFICIT vs two-mbt squads. Fix: draft two mbts.
+3. RETREAT WITHOUT FIRE + retreat to spawn abandons the squad. Fix: fire while falling back, fall back a short distance toward your own edge/mbt support, light units fall back earlier and when outnumbered.
+
+## A FOURTH BUG YOU MUST FIX: your BFS never returns a path
+
+Your BFSPathfinder.findPath tests `Math.abs(last.x - endX) < 0.1` where last.x is a tile CENTRE (n+0.5) and endX is an integer tile — the test can never pass, so BFS explores the whole 40x28 map on every re-path and returns []. Your fallback then orders move to [moveTarget[0]+0.5, moveTarget[1]+0.5] — adding 0.5 to an already-centred target. The sim's greedy steering has been carrying you, and the wasted full-map BFS (with path-array copying) is why your battery games show wall-clock timeouts. Replace the BFS class with the correct index-queue version in EDIT 6 and use its step properly.
+
+## HARD REQUIREMENTS (unchanged from round 2 — violating any one loses every game)
+
+1. tick(obs) ALWAYS returns an array of orders built from obs.me.units — every tick, even when obs.enemies is empty. Never early-return []. Never mutate obs or unit objects.
+2. Every order id is unit.id (the NUMBER from obs.me.units), copied verbatim. A string id matches nothing.
+3. draft(h) returns a FIXED array of 3-6 kind strings costing <= 100 total, identical at every seed. Never read h.seed. Costs: mbt 30, scout 12, artillery 28, engineer 18, drone 14, support 20, aa 22.
+4. Weapon range ONLY from obs.rules.kinds[unit.kind].range (and minRange). Fire only when distance <= range (and >= minRange for artillery). Out-of-range units keep moving.
+5. Hill zone ONLY from obs.hill.x/y/w/h (zone x..x+w, y..y+h; centre = [hill.x+hill.w/2, hill.y+hill.h/2]). Passability ONLY via obs.rules.terrainSpeed[obs.map.terrain[y][x]] > 0 (air ignores passability). Fields that DO NOT EXIST: hill.zone, unit.range, unit.sight, enemy.sight, terrainSpeed[y][x], obs.enemy. Unit fields are exactly { id, kind, x, y, hp, maxHp, air, cooldown, stun, minesLeft }; enemy fields exactly { id, kind, x, y, hp, maxHp, air }.
+6. tick must be fast (<50 ms; 60 ms VM limit). Re-path at most every ~15 ticks per unit.
+7. Orders: { id, move:[x,y] } (tile CENTRES x+0.5,y+0.5), { id, hold:true }, { id, fire: enemyId } (direct-fire kinds), { id, fireAt:[x,y] } (artillery ONLY), { id, mine:true } (engineer ONLY). Fields combine in one object: { id, move:[...], fire: id } moves and fires the same tick.
+8. Damage facts: vs heavy armour (mbt) damage is x0.6 except from mbt/artillery (x1.0); vs air x0.5 except aa x2.2; artillery cannot hit air. Direct fire is blocked by buildings; a friendly ground unit in the firing lane takes the hit — spread slots, never stack in a line.
+9. Capture: ground units in the zone score 1/tick each ONLY while no enemy ground unit is in the zone. Air never captures. Support heals automatically (6 hp, range 3, cooldown 24) — a support that fires delays its healing.
+10. State resets in hello(h) AND when obs.tick === 0. File defines const controller = { hello, draft, tick }; (module.exports also works). No imports, no Date, no setTimeout.
+
+## EDITS — apply all of these to your r2-v2 code
+
+EDIT 1 — DRAFT: two mbts for staying power. Return exactly:
+```js
+return ["mbt", "mbt", "scout", "aa"];
+```
+(30+30+12+22 = 94 pts; hp pool 385; volley vs heavy = 16+16+3.6+6 = 41.6; aa range 7 outranges mbt range 6.) Slots: first mbt -> [frontX, hz.y+1], second mbt -> [frontX, hz.y+2], aa -> [rearX, hz.y+1], scout -> [frontX, hz.y+3]. Distinguish the two mbts by their index among mbts in me.units (first mbt in array order gets hz.y+1, second hz.y+2). If you prefer a different roster it MUST still contain 2 mbts, cost <= 100, and keep a scout for vision — state the roster in a code comment with its cost arithmetic.
+
+EDIT 2 — COHESION: nobody enters the zone alone. Compute before the unit loop:
+```js
+const mbts = me.units.filter(u => u.kind === "mbt");
+const nearestMbtDist = (unit) => mbts.length ? Math.min(...mbts.map(m => Math.hypot(m.x - unit.x, m.y - unit.y))) : 0;
+```
+For ground non-mbt units (scout, aa): if the unit is NOT in the zone, its distance to its slot is > 3, nearestMbtDist(unit) > 7, and tick <= 700, its move goal is the RALLY tile [rearX + 0.5, centreY] (the zone's own-side edge — inside the zone, so it still contests capture and blocks the enemy's capture, but on YOUR bank where the mbts arrive first) instead of its slot. Once an mbt is within 7 tiles (or tick > 700, so solo survivors never wait forever), proceed to the slot. The scout no longer goes "straight in": it uses this same rally rule. Mbts themselves always proceed to their slots.
+
+EDIT 3 — APPROACH: kill the northern detour. Replace the lane goal computation:
+```js
+const approachX = side === 0 ? hz.x - 3.5 : hz.x + hz.w + 2.5;
+const laneGoal = [approachX, centreY + (side === 0 ? -3 : 3)];
+```
+(lane goal on YOUR side of the zone, 3 tiles off-centre — a flank flavour without crossing the river to reach it). Phase rule: moveTarget = (distSlot > 9 && distLane > 2) ? laneGoal : slotCentre. The rally rule (EDIT 2) overrides laneGoal for scout/aa when it applies.
+
+EDIT 4 — RETREAT AND FALLBACK: fire while falling back, fall back SHORT. Replace the retreat branch:
+- Retreat thresholds: mbt < 20% hp; scout/aa (light) < 40% hp. Never retreat the sole ground unit currently in the zone (it is the only capturer/contester): compute inZoneGround before the loop; if inZoneGround.length === 1 and it is this unit, skip retreat.
+- Retreat target: 4 tiles toward your own spawn edge from the unit's current position, clamped inside the map: [unit.x + (side === 0 ? -4 : 4), unit.y] — NOT the spawn edge. If a friendly mbt is alive and this unit is not an mbt, retreat toward that mbt's position instead (support, not abandonment).
+- The retreat order MUST include fire when a target is in range: push ONE combined order { id: unit.id, move: retreatTarget, fire: target.id } (or fireAt for artillery). Never push a bare move while retreating.
+- OUTNUMBERED FALLBACK (new): count enemies within 7 tiles of the unit. If >= 2 and no friendly mbt within 5 tiles of the unit and the unit is not an mbt, fall back 3 tiles toward your own edge (same combined move+fire order) even at full hp. This is the rule that saves the scout/drone screen from dying alone at t87-107.
+
+EDIT 5 — SQUAD FOCUS FIRE + RANGE-KEEPING:
+- Compute a squad focus target once per tick: among obs.enemies, prefer enemies inside the hill zone; among those (or all enemies if none in zone) pick lowest hp. Each unit fires the squad focus if it is in that unit's range; otherwise it fires the lowest-hp enemy in its own range (your current findFocusTarget as fallback). Concentrated fire kills one enemy mbt fast instead of spreading damage.
+- MBT range-keeping: if an mbt has a target, is NOT in the zone, and distance to target < 3.5, step back 2 tiles toward your own edge (moveTarget = [unit.x + (side===0?-2:2), unit.y]) while its fire order keeps shooting. Inside the zone, hold the slot and fire (your existing in-zone rule).
+- AA range-keeping: aa range is 7, mbt range is 6. If aa has a target in range and distance < 5 and aa is not in the zone, step back 2 tiles toward your own edge while firing. If aa is in the zone with a target in range, hold position and fire.
+
+EDIT 6 — REPLACE the BFSPathfinder class with this correct version, and fix the waypoint logic:
+```js
+class BFSPathfinder {
+  constructor(rules, map) { this.rules = rules; this.map = map; }
+  findPath(startX, startY, endX, endY, isAirUnit = false) {
+    if (startX === endX && startY === endY) return [[startX, startY]];
+    const W = this.map.w, H = this.map.h;
+    const prev = new Int32Array(W * H).fill(-2);
+    const q = [startY * W + startX];
+    prev[startY * W + startX] = -1;
+    let qi = 0;
+    const goal = endY * W + endX;
+    while (qi < q.length) {
+      const cur = q[qi++];
+      if (cur === goal) break;
+      const cx = cur % W, cy = (cur / W) | 0;
+      const nb = [cur - 1, cur + 1, cur - W, cur + W];
+      for (let i = 0; i < 4; i++) {
+        const nx = cx + (i === 0 ? -1 : i === 1 ? 1 : 0);
+        const ny = cy + (i === 2 ? -1 : i === 3 ? 1 : 0);
+        if (nx < 0 || nx >= W || ny < 0 || ny >= H) continue;
+        const n = nb[i];
+        if (prev[n] !== -2) continue;
+        if (!isAirUnit && this.rules.terrainSpeed[this.map.terrain[ny][nx]] <= 0) { prev[n] = -3; continue; }
+        prev[n] = cur;
+        q.push(n);
+      }
+    }
+    if (prev[goal] === -2 || prev[goal] === -3) return null;
+    const path = [];
+    let cur = goal;
+    while (cur !== -1) { path.push([cur % W, (cur / W) | 0]); cur = prev[cur]; }
+    path.reverse();
+    return path;
+  }
+}
+```
+Waypoint logic: when re-pathing, take step = path[Math.min(2, path.length - 1)], waypoint = [step[0] + 0.5, step[1] + 0.5]. If path is null or length <= 1, order move directly to moveTarget (already a tile centre — do NOT add 0.5 again). Re-path when waypoint reached (within 0.35) or every 15 ticks. Air units: skip BFS, order move directly to moveTarget.
+
+EDIT 7 — KEEP everything else from r2-v2 that works: numeric ids, hill read from obs.hill, range from obs.rules.kinds, in-zone hold-and-fire, state reset in hello. (Engineer mining code may be removed since the EDIT 1 roster has no engineer — or kept harmlessly behind the kind check.)
+
+## ACCEPTANCE (this is what your code will be tested against)
+
+- Bridge smoke (seed 20261239, side 0 vs house-starter): NOT eliminated before tick 600 (the rule is 300; we require 600 for margin). Winning or losing by hill lock after 600 ticks both pass.
+- Nature (20261225) and city (20261228) smoke: exceptions 0, timeouts <= max(5, 5% of ticks), not eliminated < 300.
+- Competence floor battery (30 games vs random + 30 vs house-starter, ladder seeds): avg damage >= 50, median damage vs random > 0, engaged rate >= 60%, damage share >= 0.15, wins+draws vs random >= 3, moveTicks > 0 every game, draft legal at all swept seeds. Your r2-v2 scored avg damage 277, engaged 60/60, share 0.575 — keep that engagement; survival must not come from hiding.
+
+## YOUR r2-v2 CODE (apply the edits to this)
+
+const controller = {
+  // State variables to persist between ticks
+  pathfinder: null,
+  lastPathTick: {}, // per-unit: id -> tick of last re-path
+  waypoint: {},     // per-unit: id -> [x, y] target centre (already centred)
+  hillZone: null,    // cached zone {x,y,w,h}
+
+  hello(h) {
+    // Reset state at start of match
+    this.pathfinder = null;
+    this.lastPathTick = {};
+    this.waypoint = {};
+    this.hillZone = null;
+  },
+
+  draft(h) {
+    // Draft a fixed legal roster: vision (scout, drone), muscle (mbt), utility (engineer, aa)
+    // Total cost: 30 + 12 + 14 + 18 + 22 = 96 (under 100)
+    return ["mbt", "scout", "drone", "engineer", "aa"];
+  },
+
+  tick(obs) {
+    const orders = [];
+    const { me, enemies, map, hill, side, tick } = obs;
+    
+    // Initialize hill zone if not already set (read directly from obs.hill)
+    if (!this.hillZone) {
+      this.hillZone = {
+        x: hill.x,
+        y: hill.y,
+        w: hill.w,
+        h: hill.h
+      };
+    }
+
+    // Create pathfinder if needed (BFS over passable tiles)
+    if (!this.pathfinder) {
+      this.pathfinder = new BFSPathfinder(obs.rules, map);
+    }
+
+    // For each of our units, issue orders
+    for (const unit of me.units) {
+      // Skip if unit is dead
+      if (unit.hp <= 0) continue;
+
+      // Determine target enemy (focus fire): lowest HP visible enemy in range
+      const target = this.findFocusTarget(unit, enemies, obs);
+      
+      // Check if unit should retreat (below 25% hp) - but not the sole capturer
+      let retreatCondition = false;
+      if (unit.hp / unit.maxHp < 0.25) {
+        retreatCondition = true;
+      }
+
+      if (retreatCondition) {
+        // Retreat toward own spawn edge
+        const retreatTarget = this.getRetreatTarget(unit, side, map);
+        orders.push({ id: unit.id, move: retreatTarget });
+        
+        // Engineer lays mine when retreating (if cooldown elapsed and minesLeft > 0)
+        if (unit.kind === "engineer" && unit.minesLeft > 0 && !unit.stun) {
+          orders.push({ id: unit.id, mine: true });
+        }
+        continue;
+      }
+
+      // If we have a target and can fire, do so
+      if (target && this.canFireAt(unit, target, obs)) {
+        // Artillery fires indirectly at a tile; everyone else direct-fires
+        if (unit.kind === "artillery") {
+          orders.push({ id: unit.id, fireAt: [target.x, target.y] });
+        } else {
+          // Direct fire at enemy unit (mbt, scout, engineer, aa)
+          orders.push({ id: unit.id, fire: target.id });
+        }
+      }
+
+      // Determine movement goal - Two-phase lane→slot design
+      const hz = this.hillZone;
+      const centreX = hz.x + hz.w / 2, centreY = hz.y + hz.h / 2;
+      const frontX = side === 0 ? hz.x + hz.w - 1 : hz.x;
+      const rearX = side === 0 ? hz.x : hz.x + hz.w - 1;
+      
+      // Slot inside the zone (tile coords)
+      let slot;
+      if (unit.kind === "mbt") slot = [frontX, hz.y + 1];
+      else if (unit.kind === "aa") slot = [rearX, hz.y + 2];
+      else if (unit.kind === "scout") slot = [frontX, hz.y + 2];
+      else if (unit.kind === "engineer") {
+        const entries = [[frontX, hz.y + 1], [frontX, hz.y + 2]];
+        const nextEntry = entries.find(([ex, ey]) => !obs.myMines.some(m => m.x === ex && m.y === ey));
+        slot = nextEntry || [rearX, hz.y + 1];
+      } else { // drone
+        slot = [frontX, hz.y + 1]; 
+      }
+      
+      const slotCentre = [slot[0] + 0.5, slot[1] + 0.5];
+      let moveTarget;
+      
+      if (unit.air) {
+        // Drone: vision screen over the zone's enemy edge
+        moveTarget = [frontX + (side === 0 ? 2.5 : -1.5), centreY];
+      } else if (unit.kind === "scout") {
+        moveTarget = slotCentre; // scout goes straight in (fast eyes)
+      } else {
+        const distSlot = Math.hypot(unit.x - slotCentre[0], unit.y - slotCentre[1]);
+        const laneGoal = [slotCentre[0], centreY + (side === 0 ? -6 : 6)];
+        const distLane = Math.hypot(unit.x - laneGoal[0], unit.y - laneGoal[1]);
+        // Phase 1: flank lane (offset in Y). Phase 2: converge to slot.
+        moveTarget = (distSlot > 10 && distLane > 2) ? laneGoal : slotCentre;
+      }
+      
+      // In zone + target in range: stay on slot and shoot (never chase target position)
+      if (this.isInHillZone(unit, hz) && target && this.canFireAt(unit, target, obs)) {
+        moveTarget = [unit.x, unit.y];
+      }
+
+      // If we have a move target, issue movement order.
+      // Waypoints are tile CENTRES (x+0.5, y+0.5). Re-path when reached (within 0.35) or every 15 ticks.
+      if (moveTarget) {
+        const wp = this.waypoint[unit.id];
+        const atWp = wp && Math.hypot(unit.x - wp[0], unit.y - wp[1]) < 0.35;
+        
+        // Re-compute path every 15 ticks, or if arrived, or if no waypoint set
+        if (tick - (this.lastPathTick[unit.id] ?? -100) > 15 || atWp || !wp) {
+          const startTileX = Math.floor(unit.x);
+          const startTileY = Math.floor(unit.y);
+          const targetTileX = Math.floor(moveTarget[0]);
+          const targetTileY = Math.floor(moveTarget[1]);
+          
+          // Air units ignore terrain passability
+          const path = this.pathfinder.findPath(
+            startTileX,
+            startTileY,
+            targetTileX,
+            targetTileY,
+            unit.air
+          );
+          
+          if (path && path.length > 1) {
+            // Use first step of the BFS path (skip start tile)
+            const step = path[1]; 
+            const centre = [step[0] + 0.5, step[1] + 0.5];
+            orders.push({ id: unit.id, move: centre });
+            this.waypoint[unit.id] = centre;
+            this.lastPathTick[unit.id] = tick;
+          } else if (path) {
+            // Fallback to direct target if path is short or null but we still want to move there
+            const centre = [moveTarget[0] + 0.5, moveTarget[1] + 0.5];
+            orders.push({ id: unit.id, move: centre });
+            this.waypoint[unit.id] = centre;
+            this.lastPathTick[unit.id] = tick;
+          } else {
+            // No path found (blocked or air), try direct movement order
+            const centre = [moveTarget[0] + 0.5, moveTarget[1] + 0.5];
+            orders.push({ id: unit.id, move: centre });
+            this.waypoint[unit.id] = centre;
+            this.lastPathTick[unit.id] = tick;
+          }
+        } else if (wp) {
+          // Use cached waypoint - wp is already a tile centre
+          orders.push({ id: unit.id, move: wp });
+        }
+
+        // Engineer lays mine when entering hill zone (if cooldown elapsed and minesLeft > 0)
+        if (unit.kind === "engineer" && unit.minesLeft > 0 && !unit.stun && this.isInHillZone(unit, hz)) {
+          const onEntry = [[frontX, hz.y + 1], [frontX, hz.y + 2]].some(([ex, ey]) => Math.floor(unit.x) === ex && Math.floor(unit.y) === ey && !obs.myMines.some(m => m.x === ex && m.y === ey));
+          if (onEntry) orders.push({ id: unit.id, mine: true });
+        }
+      }
+
+    }
+
+    return orders;
+  },
+
+  // Find the enemy unit with the lowest HP in range
+  findFocusTarget(unit, enemies, obs) {
+    let lowestHp = Infinity;
+    let target = null;
+
+    for (const enemy of enemies) {
+      // Check if enemy is in range
+      if (this.inRange(unit, enemy, obs)) {
+        if (enemy.hp < lowestHp) {
+          lowestHp = enemy.hp;
+          target = enemy;
+        }
+      }
+    }
+
+    return target;
+  },
+
+  // Check if a unit can fire at a target
+  canFireAt(unit, target, obs) {
+    // Calculate distance
+    const dx = unit.x - target.x;
+    const dy = unit.y - target.y;
+    const distance = Math.sqrt(dx*dx + dy*dy);
+    
+    // Get weapon range from rules (NOT from unit object)
+    const weaponRange = obs.rules.kinds[unit.kind]?.range || 0;
+    const minRange = obs.rules.kinds[unit.kind]?.minRange || 0;
+    
+    // Check if in range and not too close
+    return distance <= weaponRange && distance >= minRange;
+  },
+
+  // Check if unit is in hill zone
+  isInHillZone(unit, hillZone) {
+    const unitTileX = Math.floor(unit.x);
+    const unitTileY = Math.floor(unit.y);
+    return (
+      unitTileX >= hillZone.x && 
+      unitTileX < hillZone.x + hillZone.w &&
+      unitTileY >= hillZone.y && 
+      unitTileY < hillZone.y + hillZone.h
+    );
+  },
+
+  // Check if two units are in range of each other
+  inRange(unit, target, obs) {
+    const dx = unit.x - target.x;
+    const dy = unit.y - target.y;
+    const distance = Math.sqrt(dx*dx + dy*dy);
+    // Use weapon range from rules for all units (including scouts/drone if they have weapons)
+    const weaponRange = obs.rules.kinds[unit.kind]?.range || 0;
+    return distance <= weaponRange;
+  },
+
+  // Get retreat target (move toward own spawn edge)
+  getRetreatTarget(unit, side, map) {
+    // Move toward the edge of the map on the side of the unit
+    const targetX = side === 0 ? 5 : map.w - 5;
+    const targetY = unit.y;
+    return [targetX, targetY];
+  }
+};
+
+// BFS Pathfinding Class
+class BFSPathfinder {
+  constructor(rules, map) {
+    this.rules = rules;
+    this.map = map;
+  }
+
+  findPath(startX, startY, endX, endY, isAirUnit = false) {
+    // If start equals end, return empty path
+    if (startX === endX && startY === endY) {
+      return [];
+    }
+
+    // Queue for BFS
+    const queue = [[{x: startX + 0.5, y: startY + 0.5}]];
+    // Visited set to avoid cycles (use string keys for floats with precision)
+    const visited = new Set();
+    visited.add((startX + 0.5).toFixed(2) + "," + (startY + 0.5).toFixed(2));
+    
+    // Parent map to reconstruct path
+    const parent = new Map();
+    parent.set(`${startX},${startY}`, null);
+
+    // Directions: up, down, left, right
+    const directions = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+
+    while (queue.length > 0) {
+      const path = queue.shift();
+      const last = path[path.length - 1];
+
+      // Check if we reached the target (within small epsilon for float comparison)
+      if (Math.abs(last.x - endX) < 0.1 && Math.abs(last.y - endY) < 0.1) {
+        // Reconstruct path
+        const fullPath = [];
+        let current = `${last.x.toFixed(2)},${last.y.toFixed(2)}`;
+        while (current !== null) {
+          const [px, py] = current.split(',').map(Number);
+          fullPath.push([px, py]);
+          current = parent.get(current);
+        }
+        return fullPath;
+      }
+
+      // Explore neighbors
+      for (const [dx, dy] of directions) {
+        const nx = Math.floor(last.x + dx);
+        const ny = Math.floor(last.y + dy);
+        const key = `${nx},${ny}`;
+
+        // Check bounds
+        if (nx < 0 || nx >= this.map.w || ny < 0 || ny >= this.map.h) {
+          continue;
+        }
+
+        // Check if passable
+        if (!isAirUnit) {
+          const terrainClass = this.map.terrain[ny][nx];
+          const speed = this.rules.terrainSpeed[terrainClass];
+          if (speed <= 0) {
+            continue;
+          }
+        }
+
+        // Check if already visited
+        if (visited.has(key)) {
+          continue;
+        }
+
+        visited.add(key);
+        parent.set(key, `${last.x.toFixed(2)},${last.y.toFixed(2)}`);
+        queue.push([...path, {x: nx + 0.5, y: ny + 0.5}]);
+      }
+    }
+
+    // No path found
+    return [];
+  }
+};
+
+module.exports = controller;

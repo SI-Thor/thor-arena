@@ -1,0 +1,42 @@
+r2-v2 captures now (probe capture 11, movement continuous) and wins 44% overall (random 72%, hunter 100%, brawler 28%, holder 22%). The remaining failure is the DPS race + piecemeal arrival: vs house-starter 0% (0-18), and the brawler probe ends in elimination at tick 281 — your ground units converge at different times and get focus-fired one by one; your single mbt cannot trade with two-mbt squads. (The 1 exception in testing was a 60 ms VM tick timeout at tick 2135 under host load — harden BFS cost per Edit 5.)
+
+Apply these edits to r2-v2:
+
+EDIT 1 — draft: return ["mbt", "mbt", "scout", "drone"]; (86 pts). Two mbts = volley 45 with scout+drone; three capturing units; drone sight 11 is your screen. Update slot assignment: mbt index 0 → [frontX, hz.y+1], mbt index 1 → [frontX, hz.y+2], scout → [rearX, hz.y+1] (captures from the back row), drone → hover as now. Remove the engineer entry-mining code (no engineer in roster) and the aa slot.
+
+EDIT 2 — cohesion: nobody enters the zone alone. Compute before the unit loop:
+```
+    const mbtNear = me.units.some(u => u.kind === "mbt" && Math.hypot(u.x - centreX, u.y - centreY) < 8);
+```
+(centreX/centreY from hillZone; compute hillZone init first as now.) Scout: moveTarget = mbtNear ? slotCentre : laneGoal (scout waits at its lane goal until an mbt is close). Reduce lane offset from ±6 to ±4 and widen convergence: phase 2 when distSlot <= 12 or distLane <= 2. Mbts use lanes as now (idx parity), so the two mbts arrive from opposite flanks at similar times.
+
+EDIT 3 — focus fire prefers enemies in the zone (they block capture). Replace findFocusTarget body with:
+```
+    let target = null;
+    let bestScore = Infinity;
+    for (const enemy of enemies) {
+      if (!this.inRange(unit, enemy, obs)) continue;
+      const inZone = this.isInHillZone(enemy, obs.hill);
+      const score = enemy.hp - (inZone ? 1000 : 0);
+      if (score < bestScore) { bestScore = score; target = enemy; }
+    }
+    return target;
+```
+
+EDIT 4 — screen kiting: scout and drone fall back instead of dying alone. In the goal computation, after moveTarget is chosen:
+```
+      if ((unit.kind === "scout" || unit.kind === "drone") && target) {
+        const d = Math.hypot(target.x - unit.x, target.y - unit.y);
+        const mbtClose = me.units.some(u => u.kind === "mbt" && Math.hypot(u.x - unit.x, u.y - unit.y) < 6);
+        if (d < 3.5 && !mbtClose) {
+          moveTarget = [unit.x + (side === 0 ? -3 : 3), unit.y];
+        }
+      }
+```
+(target here is the focus target; also consider nearest visible enemy — use enemies array: nearest = min distance enemy. Use nearest enemy distance for d and its position not needed beyond distance.)
+
+EDIT 5 — BFS cost hardening (the tick-timeout): in BFSPathfinder.findPath, replace queue.shift() with an index pointer (`let qi = 0; while (qi < queue.length) { const [x, y] = queue[qi++]; ... }`), and change the repath interval from >15 to >20 ticks. Keep everything else.
+
+Also keep: numeric ids, retreat guard, waypoint cache fix, in-zone stop-to-shoot.
+
+Acceptance for r2-v3: vs house-starter > 0% (target ≥ 30%), overall > 55%, probe vs brawler capture > 50 or a win, exceptions 0, timeouts 0.

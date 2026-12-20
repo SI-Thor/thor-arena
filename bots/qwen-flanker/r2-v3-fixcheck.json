@@ -1,0 +1,45 @@
+{
+ "file": "bots/qwen-flanker/r2-v3.js",
+ "smoke": null,
+ "floor": {
+  "passed": true,
+  "tiers": {
+   "draft": true,
+   "alive": true,
+   "competent": true
+  },
+  "metrics": {
+   "games": 60,
+   "avgDamage": 269.543,
+   "medianDamageVsRandom": 301.5,
+   "engagedGames": 60,
+   "engagedRate": 1,
+   "damageShare": 0.576,
+   "avgCapture": 282.05,
+   "zeroMoveGames": 0,
+   "invalidDrafts": 0,
+   "errorGames": 0,
+   "totalTimeouts": 26,
+   "totalExceptions": 1,
+   "vsRandom": {
+    "wins": 20,
+    "draws": 0,
+    "losses": 10,
+    "winDraw": 20,
+    "avgDamage": 294.62,
+    "medianDamage": 301.5,
+    "avgCapture": 501.1
+   },
+   "vsHouseStarter": {
+    "wins": 5,
+    "draws": 0,
+    "losses": 25,
+    "winDraw": 5,
+    "avgDamage": 244.467,
+    "medianDamage": 260,
+    "avgCapture": 63
+   }
+  },
+  "failures": []
+ }
+}

@@ -618,6 +618,110 @@ async function main() {
       `neon bots=${jn?.bots} matches=${jn?.matches} replays=${jn?.replays} smoke_ids=${JSON.stringify(ids)} arena bots=${ja?.bots} matches=${ja?.matches}`
     );
   }
+
+  // --- Maintenance round 1: GET /api/<game>/matches list ---------------------
+
+  // (m1) arena matches list defaults to headline-only (smoke excluded)
+  {
+    const r = await http(base, "GET", "/api/arena/matches");
+    const j = tryJson(r.text);
+    assert(
+      "(m1) arena matches list default excludes smoke (count=0)",
+      r.status === 200 && j?.ok === true && j?.count === 0 && j?.include_smoke === false && j?.limit === 20,
+      `status=${r.status} count=${j?.count} include_smoke=${j?.include_smoke} limit=${j?.limit}`
+    );
+  }
+
+  // (m2) second arena smoke match (later played_at), then include_smoke list
+  // is newest-first with the full entry shape
+  const MATCH_ID_2 = "arena-smoke-0002";
+  const replayText2 = replayText.replace('"ticks":2', '"ticks":3');
+  const replaySha2 = sha256Hex(replayText2);
+  const matchPayload2 = {
+    ...matchPayload,
+    match_id: MATCH_ID_2,
+    played_at: "2026-12-19T13:00:00Z",
+    final_state_hash: sha256Hex(`${MATCH_ID_2}-final-state`),
+    replay_sha256: replaySha2,
+    participants: matchPayload.participants.map((p) => ({
+      ...p,
+      rating_before: p.rating_after,
+      rating_after: p.bot_id === "arena:smoke-brawler" ? 1540.0 : 1460.0,
+    })),
+  };
+  {
+    const r1 = await http(base, "POST", `/api/arena/ingest/replay/${MATCH_ID_2}`, {
+      auth: "good",
+      headers: { "x-replay-sha256": replaySha2, "content-type": "application/x-ndjson" },
+      body: replayText2,
+    });
+    const r2 = await http(base, "POST", "/api/arena/ingest/match", {
+      auth: "good",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(matchPayload2),
+    });
+    const r = await http(base, "GET", "/api/arena/matches?include_smoke=1");
+    const j = tryJson(r.text);
+    const first = j?.matches?.[0];
+    assert(
+      "(m2) arena matches list include_smoke=1 newest-first with entry shape",
+      r1.status === 200 && r2.status === 200 && r.status === 200 && j?.count === 2 &&
+        first?.match_id === MATCH_ID_2 && j?.matches?.[1]?.match_id === MATCH_ID &&
+        first?.season_id === "arena-s0-smoke" && first?.map_family === "smoke-arena" &&
+        first?.winner_bot_id === "arena:smoke-brawler" &&
+        first?.bot_a === "arena:smoke-brawler" && first?.bot_b === "arena:smoke-holder" &&
+        (first?.participants ?? []).length === 2 &&
+        first?.replay_sha256 === replaySha2 && first?.headline === false && first?.smoke === true &&
+        first?.replay_url === `/arena/replays/${MATCH_ID_2}.jsonl` && first?.replay_bytes === Buffer.byteLength(replayText2),
+      `ingest=${r1.status}/${r2.status} status=${r.status} count=${j?.count} first=${first?.match_id} bot_a=${first?.bot_a} bot_b=${first?.bot_b} headline=${first?.headline} bytes=${first?.replay_bytes}`
+    );
+  }
+
+  // (m3) limit clamping + season filter + unknown season 404
+  {
+    const rLimit = await http(base, "GET", "/api/arena/matches?include_smoke=1&limit=1");
+    const jLimit = tryJson(rLimit.text);
+    const rClamp = await http(base, "GET", "/api/arena/matches?include_smoke=1&limit=500");
+    const jClamp = tryJson(rClamp.text);
+    const rSeason = await http(base, "GET", "/api/arena/matches?include_smoke=1&season=arena-s0-smoke");
+    const jSeason = tryJson(rSeason.text);
+    const rEmpty = await http(base, "GET", "/api/arena/matches?season=arena-s1");
+    const jEmpty = tryJson(rEmpty.text);
+    const rUnknown = await http(base, "GET", "/api/arena/matches?season=no-such-season");
+    assert(
+      "(m3) matches list limit=1, limit clamps to 100, season filter, unknown season 404",
+      rLimit.status === 200 && jLimit?.count === 1 && jLimit?.matches?.[0]?.match_id === MATCH_ID_2 &&
+        rClamp.status === 200 && jClamp?.limit === 100 && jClamp?.count === 2 &&
+        rSeason.status === 200 && jSeason?.count === 2 && jSeason?.season === "arena-s0-smoke" &&
+        rEmpty.status === 200 && jEmpty?.count === 0 &&
+        rUnknown.status === 404,
+      `limit1=${jLimit?.count} clamp_limit=${jClamp?.limit} season=${jSeason?.count} empty=${jEmpty?.count} unknown_status=${rUnknown.status}`
+    );
+  }
+
+  // (m4) neon matches list: default empty, include_smoke shows the fixture,
+  // season filter works, POST -> 405
+  {
+    const rDef = await http(base, "GET", "/api/neon-brass/matches");
+    const jDef = tryJson(rDef.text);
+    const rInc = await http(base, "GET", "/api/neon-brass/matches?include_smoke=1");
+    const jInc = tryJson(rInc.text);
+    const entry = jInc?.matches?.[0];
+    const rSeason = await http(base, "GET", "/api/neon-brass/matches?season=neon-s1");
+    const jSeason = tryJson(rSeason.text);
+    const rPost = await http(base, "POST", "/api/neon-brass/matches", { body: "{}" });
+    assert(
+      "(m4) neon matches list default=0, include_smoke=1 fixture shape, season filter, POST 405",
+      rDef.status === 200 && jDef?.count === 0 &&
+        rInc.status === 200 && jInc?.count === 1 && entry?.match_id === NEON_MATCH_ID &&
+        entry?.map_family === "smoke-skirmish" && entry?.winner_bot_id === "neon:smoke-alpha" &&
+        entry?.bot_a === "neon:smoke-alpha" && entry?.bot_b === "neon:smoke-beta" &&
+        entry?.replay_sha256 === neonReplaySha && entry?.headline === false &&
+        rSeason.status === 200 && jSeason?.count === 0 &&
+        rPost.status === 405,
+      `default=${jDef?.count} include=${jInc?.count} entry=${entry?.match_id} map=${entry?.map_family} season_s1=${jSeason?.count} post=${rPost.status}`
+    );
+  }
 }
 
 async function cleanup() {

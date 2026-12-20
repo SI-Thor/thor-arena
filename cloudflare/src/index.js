@@ -647,6 +647,7 @@ async function ladderPage(env, tenant) {
 <nav>
   <a href="${tenant.htmlBase}/">Ladder</a>
   <a href="${tenant.apiBase}/ladder">Ladder JSON</a>
+  <a href="${tenant.apiBase}/matches">Matches JSON</a>
   <a href="${tenant.apiBase}/stats">Stats JSON</a>
   <a href="/api/health">Plane health</a>
 </nav>
@@ -842,6 +843,108 @@ async function ladderApi(env, tenant, url) {
     season: { season_id: season.season_id, name: season.name, ruleset_version: season.ruleset_version, smoke: includeSmoke },
     generated_at: nowIso(),
     standings,
+  });
+}
+
+// GET /api/<game>/matches — recent matches, newest first (maintenance
+// round 1, 2026-12-19). Tenant-generic: same shape for every game so
+// shells (e.g. the Neon Brass spectate PWA) can render a match browser
+// without a deploy-time data bundle. Smoke fixtures are excluded unless
+// ?include_smoke=1; ?season= filters to one season (404 if unknown);
+// ?limit= defaults to 20 and clamps to 1..100.
+async function matchesListApi(env, tenant, url) {
+  const db = dbFor(env, tenant);
+  const rawLimit = url.searchParams.get("limit");
+  let limit = rawLimit === null ? 20 : toInt(rawLimit);
+  if (limit === null) limit = 20;
+  limit = Math.min(100, Math.max(1, limit));
+  const includeSmoke = ["1", "true"].includes((url.searchParams.get("include_smoke") ?? "").toLowerCase());
+  const seasonFilter = url.searchParams.get("season");
+  if (seasonFilter) {
+    const season = await db
+      .prepare("SELECT season_id FROM seasons WHERE season_id = ? AND game = ?")
+      .bind(seasonFilter, tenant.game)
+      .first();
+    if (!season) return jsonResponse({ ok: false, error: "unknown season", season_id: seasonFilter }, 404);
+  }
+  const clauses = [];
+  const binds = [];
+  if (!includeSmoke) clauses.push("m.smoke = 0");
+  if (seasonFilter) {
+    clauses.push("m.season_id = ?");
+    binds.push(seasonFilter);
+  }
+  const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
+  const { results: matches } = await db
+    .prepare(
+      `SELECT m.match_id, m.season_id, m.played_at, m.created_at, m.map_or_scenario, m.seed,
+              m.sim_version, m.ruleset_version, m.winner_bot_id, m.replay_sha256,
+              m.final_state_hash, m.source, m.smoke, r.bytes AS replay_bytes
+       FROM matches m LEFT JOIN replays r ON r.match_id = m.match_id
+       ${where}
+       ORDER BY m.played_at DESC, m.created_at DESC, m.match_id DESC
+       LIMIT ?`
+    )
+    .bind(...binds, limit)
+    .all();
+  // Participants for the whole page in one query (placement order).
+  const byMatch = new Map();
+  if (matches.length) {
+    const placeholders = matches.map(() => "?").join(",");
+    const { results: parts } = await db
+      .prepare(
+        `SELECT mp.match_id, mp.bot_id, mp.version, mp.placement, mp.score, mp.rating_after, b.name
+         FROM match_participants mp JOIN bots b ON b.bot_id = mp.bot_id
+         WHERE mp.match_id IN (${placeholders})
+         ORDER BY mp.placement ASC`
+      )
+      .bind(...matches.map((m) => m.match_id))
+      .all();
+    for (const p of parts) {
+      if (!byMatch.has(p.match_id)) byMatch.set(p.match_id, []);
+      byMatch.get(p.match_id).push(p);
+    }
+  }
+  const out = matches.map((m) => {
+    const participants = (byMatch.get(m.match_id) ?? []).map((p) => ({
+      bot_id: p.bot_id,
+      name: p.name,
+      version: p.version,
+      placement: p.placement,
+      score: p.score,
+      rating_after: p.rating_after,
+    }));
+    return {
+      match_id: m.match_id,
+      season_id: m.season_id,
+      played_at: m.played_at,
+      created_at: m.created_at,
+      map_family: m.map_or_scenario,
+      seed: m.seed,
+      sim_version: m.sim_version,
+      ruleset_version: m.ruleset_version,
+      winner_bot_id: m.winner_bot_id,
+      bot_a: participants[0]?.bot_id ?? null,
+      bot_b: participants[1]?.bot_id ?? null,
+      participants,
+      replay_sha256: m.replay_sha256,
+      final_state_hash: m.final_state_hash,
+      replay_bytes: m.replay_bytes,
+      replay_url: `${tenant.htmlBase}/replays/${encodeURIComponent(m.match_id)}.jsonl`,
+      source: m.source,
+      smoke: m.smoke === 1,
+      headline: m.smoke !== 1,
+    };
+  });
+  return jsonResponse({
+    ok: true,
+    game: tenant.game,
+    count: out.length,
+    limit,
+    season: seasonFilter ?? null,
+    include_smoke: includeSmoke,
+    generated_at: nowIso(),
+    matches: out,
   });
 }
 
@@ -1054,6 +1157,10 @@ export default {
         if (rest[0] === "ladder" && rest.length === 1) {
           if (method !== "GET") return jsonResponse({ ok: false, error: "method not allowed" }, 405);
           return ladderApi(env, tenant, url);
+        }
+        if (rest[0] === "matches" && rest.length === 1) {
+          if (method !== "GET") return jsonResponse({ ok: false, error: "method not allowed" }, 405);
+          return matchesListApi(env, tenant, url);
         }
         if (rest[0] === "matches" && rest[1]) {
           if (method !== "GET") return jsonResponse({ ok: false, error: "method not allowed" }, 405);

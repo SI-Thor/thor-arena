@@ -101,6 +101,18 @@ leak or rotation cannot write or break the other's ladder.
 - `GET /arena/bots/:bot_id`, `GET /arena/matches/:match_id` — HTML pages.
 - `GET /api/arena/ladder?season=` — JSON standings.
 - `GET /api/arena/matches/:match_id` — JSON match record incl. hashes.
+- `GET /api/<game>/matches` — JSON recent-match list, newest first
+  (maintenance round 1, 2026-12-19; tenant-generic — same route + shape
+  for `arena` and `neon-brass`). Query: `?limit=` (default 20, clamps
+  1–100), `?season=<season_id>` (404 if unknown), `?include_smoke=1`
+  (smoke fixtures excluded by default). Response:
+  `{ ok, game, count, limit, season, include_smoke, generated_at, matches: [...] }`
+  where each entry is
+  `{ match_id, season_id, played_at, created_at, map_family, seed, sim_version, ruleset_version, winner_bot_id, bot_a, bot_b, participants: [{ bot_id, name, version, placement, score, rating_after }], replay_sha256, final_state_hash, replay_bytes, replay_url, source, smoke, headline }`
+  (`bot_a`/`bot_b` = placement 1/2 convenience fields; `headline` =
+  not smoke). Shells (e.g. the Neon Brass spectate PWA) should render
+  their match browser from this endpoint instead of a deploy-time data
+  bundle; replay bytes stay at `replay_url` with `x-replay-sha256`.
 - `GET /arena/replays/:match_id.jsonl` — streams R2 object,
   `content-type: application/x-ndjson`, `x-replay-sha256` header.
 - `GET /api/health` — `{ ok, tenants: [...] }`.
@@ -108,7 +120,9 @@ leak or rotation cannot write or break the other's ladder.
 
 Neon Brass slice 1b (**done plane-side 2026-12-19**, record
 docs/SLICE1B.md): `neon-brass-db` created from the migration template
-(`neon_pmar_traits` swapped in, seasons `neon-s0-smoke`/`neon-s1`), tenant
+(`neon_pmar_traits` swapped in; the template's placeholder season
+`neon-s1` was retired live 2026-12-19 in maintenance round 1 — live
+seasons are `neon-s0-smoke`/`neon-v1`/`neon-v2`), tenant
 enabled with its own ingest secret, ingest proven end-to-end with a
 segregated smoke fixture. The NB lane posts round results through
 `/api/neon-brass/ingest/...` (same shapes, `map_family` = scenario name,

@@ -105,7 +105,14 @@ async function main() {
   let pending = 0;
   let hardFails = 0;
   let expCode = 0;
-  const MAX_PASSES = 5;
+  // Round-4 evidence (2026-12-20): a 225-match round grew the db
+  // across all 5 passes (450->459->477->557->666); the cap exited
+  // at 560 posted with growth known, and the path unit did not
+  // re-fire for writes that landed during service activation.
+  // Passes shrink as posting catches up, so a high cap makes
+  // exit-with-growth practically unreachable; the 10-min timer
+  // remains the backstop.
+  const MAX_PASSES = 100;
   for (let pass = 1; pass <= MAX_PASSES; pass++) {
     const countBefore = await dbMatchCount(opts.dataDir);
     const exp = await runNode(exporterPath, exportArgs);

@@ -1,21 +1,26 @@
 {
   "pass": true,
-  "generated_at": "2026-12-19T21:13:18.993Z",
+  "generated_at": "2026-12-20T05:09:00.758Z",
   "assertions": [
     {
-      "name": "migrations apply cleanly",
+      "name": "arena migrations apply cleanly",
       "ok": true,
       "detail": "exit code 0"
     },
     {
-      "name": "health reports ok with neon-brass registered-but-disabled",
+      "name": "neon migrations apply cleanly",
       "ok": true,
-      "detail": "status=200 ok=true neon-brass enabled=false"
+      "detail": "exit code 0"
     },
     {
-      "name": "neon-brass route returns 501 with onboarding pointer",
+      "name": "(i) health reports ok, neon-brass enabled, both DBs ok, both secrets configured",
       "ok": true,
-      "detail": "status=501 error=tenant_not_onboarded"
+      "detail": "status=200 ok=true neon enabled=true neon db=ok arena db=ok"
+    },
+    {
+      "name": "(j) /neon-brass/ renders 200 empty state; ladder JSON is neon-s1 with no standings",
+      "ok": true,
+      "detail": "html status=200 json status=200 season=neon-s1 standings=0"
     },
     {
       "name": "(a) replay ingest with wrong secret -> 401",
@@ -86,6 +91,36 @@
       "name": "replay conflict (same match_id, different hash) -> 409",
       "ok": true,
       "detail": "status=409"
+    },
+    {
+      "name": "(n1) per-tenant secrets: wrong=401, arena secret on neon=401, neon secret on arena=401",
+      "ok": true,
+      "detail": "wrong=401 arena-on-neon=401 neon-on-arena=401"
+    },
+    {
+      "name": "(n2a) neon replay ingest -> 200 stored under neon-brass/ prefix",
+      "ok": true,
+      "detail": "status=200 dedup=false r2_key=neon-brass/replays/neon-smoke-0001.jsonl"
+    },
+    {
+      "name": "(n2b) neon match ingest -> 200 stored (smoke, traits carried)",
+      "ok": true,
+      "detail": "status=200 dedup=false smoke=true participants=2"
+    },
+    {
+      "name": "(n3) neon re-ingest replay+match -> dedup 200",
+      "ok": true,
+      "detail": "replay status=200 dedup=true; match status=200 dedup=true"
+    },
+    {
+      "name": "(n4) neon ladder/match/replay/bot pages render; smoke segregated from headline",
+      "ok": true,
+      "detail": "ladder=200 match=200 replay=200 replay_bytes_equal=true bot=200 headline_standings=0"
+    },
+    {
+      "name": "(n5) neon stats bots=2 matches=1 replays=1; smoke ladder alpha first; arena stats unchanged",
+      "ok": true,
+      "detail": "neon bots=2 matches=1 replays=1 smoke_ids=[\"neon:smoke-alpha\",\"neon:smoke-beta\"] arena bots=2 matches=1"
     }
   ]
 }

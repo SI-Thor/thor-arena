@@ -22,13 +22,19 @@ compatibility_date = "2026-10-26"
 ENVIRONMENT = "production"
 
 # Per-game D1 databases (contract: one DB per tenant, shared schema
-# conventions). Slice 1 wires only the Arena database; Neon Brass onboards
-# by adding a second [[d1_databases]] block (NEON_DB / neon-brass-db).
+# conventions). Slice 1 wired the Arena database; slice 1b added Neon
+# Brass (NEON_DB / neon-brass-db, migrations-neon/).
 [[d1_databases]]
 binding = "ARENA_DB"
 database_name = "thor-arena-db"
-database_id = "2ba377d0-dc02-4882-a207-c6e6b9b5c40b" # PLACEHOLDER — provision.mjs fills this in
+database_id = "2ba377d0-dc02-4882-a207-c6e6b9b5c40b"
 migrations_dir = "migrations"
+
+[[d1_databases]]
+binding = "NEON_DB"
+database_name = "neon-brass-db"
+database_id = "REPLACE_AT_PROVISION" # provision.mjs --live --write-config fills this in
+migrations_dir = "migrations-neon"
 
 # ONE R2 bucket for the whole plane, tenant prefixes inside
 # (arena/replays/, neon-brass/replays/, ...). Public reads go through the

@@ -1,16 +1,17 @@
 // Thor Plane provisioning — DRY-RUN BY DEFAULT.
 //
 //   node provision.mjs                          # print the plan, call nothing
-//   node provision.mjs --live                   # create D1/R2/KV, apply migrations, set secret
+//   node provision.mjs --live                   # create D1/R2/KV (both tenants), apply migrations, set secrets
 //   node provision.mjs --live --write-config    # ...and patch wrangler.toml placeholders
-//   node provision.mjs --live --only-secret     # only (re)set INGEST_SECRET (rotation / post-deploy)
+//   node provision.mjs --live --only-secret     # only (re)set ingest secrets (rotation / post-deploy)
 //
 // Live mode refuses to run without BOTH the --live flag AND a working token
 // check (env CF_API_TOKEN, or the winnings OAuth pair — see cf-lib.mjs).
-// INGEST_SECRET comes from the environment and is never printed. As of
-// 2026-12-19 Cloudflare auth is dead, so live mode is expected to stop at
-// the token check until auth is restored; the dry-run plan is the deliverable
-// until then.
+// Ingest secrets come from the environment and are never printed:
+// INGEST_SECRET (arena) and INGEST_SECRET_NEON_BRASS (neon-brass) —
+// per-tenant secrets since slice 1b, so one tenant's leak cannot write the
+// other's ladder. Everything is idempotent: existing resources are reused,
+// applied migrations are skipped.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -24,6 +25,7 @@ const WRITE_CONFIG = args.has("--write-config");
 const ONLY_SECRET = args.has("--only-secret");
 
 const DB_NAME = "thor-arena-db";
+const NEON_DB_NAME = "neon-brass-db";
 const BUCKET = "si-thor-plane";
 const KV_TITLE = "THOR_PLANE_KV";
 const WORKER = "thor-plane";
@@ -38,11 +40,11 @@ Live mode would, in order (all idempotent — existing resources are reused):
        (~/workspace/winnings/.oauth-tokens.json, refreshed like cf_oauth.py).
        Verify: GET /accounts (or GET /accounts/{CF_ACCOUNT_ID}).
        Refuses to proceed if the token check fails.
-       Also requires env INGEST_SECRET (value never printed).
+       Also requires env INGEST_SECRET + INGEST_SECRET_NEON_BRASS (values never printed).
 
-  1. D1 database "${DB_NAME}"
-       GET  /accounts/{account_id}/d1/database?name=${DB_NAME}
-       POST /accounts/{account_id}/d1/database   { "name": "${DB_NAME}" }   (if absent)
+  1. D1 databases "${DB_NAME}" (arena) and "${NEON_DB_NAME}" (neon-brass)
+       GET  /accounts/{account_id}/d1/database?name=<name>
+       POST /accounts/{account_id}/d1/database   { "name": "<name>" }   (if absent)
 
   2. R2 bucket "${BUCKET}" (one bucket, tenant prefixes inside)
        GET  /accounts/{account_id}/r2/buckets
@@ -52,45 +54,48 @@ Live mode would, in order (all idempotent — existing resources are reused):
        GET  /accounts/{account_id}/storage/kv/namespaces?per_page=100
        POST /accounts/{account_id}/storage/kv/namespaces { "title": "${KV_TITLE}" } (if absent)
 
-  4. Migrations via the D1 query API
+  4. Migrations via the D1 query API (per tenant)
        POST /accounts/{account_id}/d1/database/{database_id}/query  { "sql": "...", "params": [] }
-       Applies migrations/*.sql statement-by-statement (idempotent DDL) and
-       records each file in d1_migrations so a later
-       \`wrangler d1 migrations apply ARENA_DB --remote\` stays consistent.
+       Applies migrations/*.sql to ${DB_NAME} and migrations-neon/*.sql to
+       ${NEON_DB_NAME}, statement-by-statement (idempotent DDL), recording
+       each file in d1_migrations so a later
+       \`wrangler d1 migrations apply <BINDING> --remote\` stays consistent.
 
-  5. Worker secret INGEST_SECRET (value from env INGEST_SECRET, never printed)
+  5. Worker secrets (per-tenant; values from env, never printed)
        PUT  /accounts/{account_id}/workers/scripts/${WORKER}/secrets
-            { "name": "INGEST_SECRET", "text": "<env>", "type": "secret_text" }
+            { "name": "INGEST_SECRET", "text": "<env INGEST_SECRET>", "type": "secret_text" }
+            { "name": "INGEST_SECRET_NEON_BRASS", "text": "<env INGEST_SECRET_NEON_BRASS>", "type": "secret_text" }
        The secrets API needs the Worker to exist. On first provision the
        Worker does not exist yet, so this step warns and points at:
-         node deploy.mjs --live --with-secret      # bootstrap deploy incl. secret
-       Rotation afterwards:
-         INGEST_SECRET=... node provision.mjs --live --only-secret
+         node deploy.mjs --live --with-secret      # bootstrap deploy incl. secrets
+       Rotation afterwards (either secret):
+         INGEST_SECRET=... INGEST_SECRET_NEON_BRASS=... node provision.mjs --live --only-secret
 
   6. Report ids. With --write-config, patch wrangler.toml:
-       database_id "${PLACEHOLDER}" -> created D1 id
+       ARENA_DB database_id "${PLACEHOLDER}" -> created D1 id
+       NEON_DB  database_id "${PLACEHOLDER}" -> created D1 id
        kv id       "${PLACEHOLDER}" -> created KV namespace id
 
 Then deploy:
   node deploy.mjs            # dry-run: prints exact upload metadata
   node deploy.mjs --live     # multipart PUT with complete bindings
 
-Run for real (once Cloudflare auth is restored):
-  INGEST_SECRET='<choose-a-long-random-secret>' node provision.mjs --live --write-config
+Run for real:
+  INGEST_SECRET='<arena-secret>' INGEST_SECRET_NEON_BRASS='<neon-secret>' node provision.mjs --live --write-config
 `);
 }
 
-async function ensureD1(token, accountId) {
-  const list = await cfRequest(token, "GET", `/accounts/${accountId}/d1/database?name=${DB_NAME}`);
+async function ensureD1(token, accountId, name) {
+  const list = await cfRequest(token, "GET", `/accounts/${accountId}/d1/database?name=${name}`);
   if (!list.ok) throw new Error(`D1 list failed: ${cfErrorSummary(list)}`);
-  const found = (list.json.result ?? []).find((d) => d.name === DB_NAME);
+  const found = (list.json.result ?? []).find((d) => d.name === name);
   if (found) {
-    console.log(`D1 ${DB_NAME}: exists (${found.uuid})`);
+    console.log(`D1 ${name}: exists (${found.uuid})`);
     return found.uuid;
   }
-  const created = await cfRequest(token, "POST", `/accounts/${accountId}/d1/database`, { body: { name: DB_NAME } });
+  const created = await cfRequest(token, "POST", `/accounts/${accountId}/d1/database`, { body: { name } });
   if (!created.ok) throw new Error(`D1 create failed: ${cfErrorSummary(created)}`);
-  console.log(`D1 ${DB_NAME}: created (${created.json.result.uuid})`);
+  console.log(`D1 ${name}: created (${created.json.result.uuid})`);
   return created.json.result.uuid;
 }
 
@@ -137,7 +142,7 @@ function splitStatements(sql) {
     .filter((s) => s.replace(/--.*$/gm, "").trim().length > 0);
 }
 
-async function applyMigrations(token, accountId, dbId) {
+async function applyMigrations(token, accountId, dbId, migDirName, label) {
   await d1Query(
     token,
     accountId,
@@ -146,11 +151,11 @@ async function applyMigrations(token, accountId, dbId) {
   );
   const appliedRes = await d1Query(token, accountId, dbId, "SELECT name FROM d1_migrations");
   const applied = new Set((appliedRes?.[0]?.results ?? []).map((r) => r.name));
-  const migDir = path.join(cfDir, "migrations");
+  const migDir = path.join(cfDir, migDirName);
   const files = fs.readdirSync(migDir).filter((f) => f.endsWith(".sql")).sort();
   for (const file of files) {
     if (applied.has(file)) {
-      console.log(`migration ${file}: already applied, skipping`);
+      console.log(`${label} migration ${file}: already applied, skipping`);
       continue;
     }
     const statements = splitStatements(fs.readFileSync(path.join(migDir, file), "utf8"));
@@ -158,34 +163,50 @@ async function applyMigrations(token, accountId, dbId) {
       await d1Query(token, accountId, dbId, stmt);
     }
     await d1Query(token, accountId, dbId, `INSERT INTO d1_migrations (name) VALUES ('${file.replaceAll("'", "''")}')`);
-    console.log(`migration ${file}: applied (${statements.length} statements)`);
+    console.log(`${label} migration ${file}: applied (${statements.length} statements)`);
   }
 }
 
-async function setSecret(token, accountId) {
-  const secret = process.env.INGEST_SECRET;
+async function setSecret(token, accountId, name, envVar) {
+  const secret = process.env[envVar];
+  if (!secret) {
+    console.log(`${name}: skipped (env ${envVar} not set)`);
+    return false;
+  }
   const r = await cfRequest(token, "PUT", `/accounts/${accountId}/workers/scripts/${WORKER}/secrets`, {
-    body: { name: "INGEST_SECRET", text: secret, type: "secret_text" },
+    body: { name, text: secret, type: "secret_text" },
   });
   if (r.ok) {
-    console.log("INGEST_SECRET: set on Worker (value not printed)");
+    console.log(`${name}: set on Worker (value not printed)`);
     return true;
   }
-  console.log(`INGEST_SECRET: not set — ${cfErrorSummary(r)}`);
+  console.log(`${name}: not set — ${cfErrorSummary(r)}`);
   console.log("  The Worker probably does not exist yet. Bootstrap with:");
-  console.log("    INGEST_SECRET=... node deploy.mjs --live --with-secret");
+  console.log("    INGEST_SECRET=... INGEST_SECRET_NEON_BRASS=... node deploy.mjs --live --with-secret");
   console.log("  then rotate any time with:");
-  console.log("    INGEST_SECRET=... node provision.mjs --live --only-secret");
+  console.log("    INGEST_SECRET=... INGEST_SECRET_NEON_BRASS=... node provision.mjs --live --only-secret");
   return false;
 }
 
-function writeConfig(dbId, kvId) {
+async function setSecrets(token, accountId) {
+  const arena = await setSecret(token, accountId, "INGEST_SECRET", "INGEST_SECRET");
+  const neon = await setSecret(token, accountId, "INGEST_SECRET_NEON_BRASS", "INGEST_SECRET_NEON_BRASS");
+  return arena && neon;
+}
+
+function writeConfig(dbId, kvId, neonDbId) {
   const tomlPath = path.join(cfDir, "wrangler.toml");
   let toml = fs.readFileSync(tomlPath, "utf8");
-  toml = toml.replace(`database_id = "${PLACEHOLDER}"`, `database_id = "${dbId}"`);
+  // Patch each placeholder inside its own [[d1_databases]] block.
+  const patchBlock = (binding, id) => {
+    const re = new RegExp(`(\\[\\[d1_databases\\]\\][\\s\\S]*?binding\\s*=\\s*"${binding}"[\\s\\S]*?database_id\\s*=\\s*)"${PLACEHOLDER}"`);
+    toml = toml.replace(re, `$1"${id}"`);
+  };
+  patchBlock("ARENA_DB", dbId);
+  patchBlock("NEON_DB", neonDbId);
   toml = toml.replace(`id = "${PLACEHOLDER}"`, `id = "${kvId}"`);
   fs.writeFileSync(tomlPath, toml);
-  console.log(`wrangler.toml: placeholders patched (database_id=${dbId}, kv id=${kvId})`);
+  console.log(`wrangler.toml: placeholders patched (ARENA_DB=${dbId}, NEON_DB=${neonDbId}, kv id=${kvId})`);
 }
 
 async function main() {
@@ -194,9 +215,9 @@ async function main() {
     return;
   }
 
-  if (!process.env.INGEST_SECRET) {
-    console.error("Refusing --live: env INGEST_SECRET is not set (needed for the secret step; value is never printed).");
-    console.error("  INGEST_SECRET='<choose-a-long-random-secret>' node provision.mjs --live --write-config");
+  if (!process.env.INGEST_SECRET || !process.env.INGEST_SECRET_NEON_BRASS) {
+    console.error("Refusing --live: env INGEST_SECRET and INGEST_SECRET_NEON_BRASS must both be set (per-tenant secrets; values are never printed).");
+    console.error("  INGEST_SECRET='<arena-secret>' INGEST_SECRET_NEON_BRASS='<neon-secret>' node provision.mjs --live --write-config");
     process.exit(2);
   }
 
@@ -206,25 +227,28 @@ async function main() {
   console.log(`token check: OK (account ${accountId}${accountName ? ` "${accountName}"` : ""})`);
 
   if (ONLY_SECRET) {
-    const ok = await setSecret(token, accountId);
+    const ok = await setSecrets(token, accountId);
     process.exit(ok ? 0 : 1);
   }
 
-  const dbId = await ensureD1(token, accountId);
+  const dbId = await ensureD1(token, accountId, DB_NAME);
+  const neonDbId = await ensureD1(token, accountId, NEON_DB_NAME);
   await ensureR2(token, accountId);
   const kvId = await ensureKv(token, accountId);
-  await applyMigrations(token, accountId, dbId);
-  await setSecret(token, accountId);
+  await applyMigrations(token, accountId, dbId, "migrations", "arena");
+  await applyMigrations(token, accountId, neonDbId, "migrations-neon", "neon-brass");
+  await setSecrets(token, accountId);
 
   console.log("\nProvisioned ids:");
   console.log(`  D1 ${DB_NAME}: ${dbId}`);
+  console.log(`  D1 ${NEON_DB_NAME}: ${neonDbId}`);
   console.log(`  KV ${KV_TITLE}: ${kvId}`);
   console.log(`  R2 ${BUCKET}: (bucket name is the id)`);
   if (WRITE_CONFIG) {
-    writeConfig(dbId, kvId);
+    writeConfig(dbId, kvId, neonDbId);
   } else {
     const cfg = readWranglerConfig(cfDir);
-    if (cfg.databaseId === PLACEHOLDER || cfg.kvId === PLACEHOLDER) {
+    if (cfg.databaseId === PLACEHOLDER || cfg.neonDatabaseId === PLACEHOLDER || cfg.kvId === PLACEHOLDER) {
       console.log("wrangler.toml still has placeholders — re-run with --write-config or patch by hand.");
     }
   }

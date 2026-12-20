@@ -1,15 +1,15 @@
-// Thor Plane — slice 1 Worker.
+// Thor Plane — Worker (slices 1 + 1b).
 //
 // One Worker (`thor-plane`), two tenants routed by path prefix:
 //   /arena/...          Thor Arena tank ladder (enabled, slice 1)
-//   /neon-brass/...     Neon Brass fleet league (registered, disabled -> 501)
+//   /neon-brass/...     Neon Brass fleet league (enabled, slice 1b)
 //   /api/<game>/...     JSON APIs + Thor-posted ingest
 //
-// Implements CONTRACT.md exactly: shared ingest auth + SHA-256 verification,
-// per-game D1 (shared schema conventions), one R2 bucket with tenant
-// prefixes, ratings computed by the Thor and only stored/published here.
-// Every match publishes replay_sha256 + final_state_hash so standings are
-// verifiable by re-simulation, not merely asserted.
+// Implements PLANE-CONTRACT.md: PER-TENANT ingest secrets + SHA-256
+// verification, per-game D1 (shared schema conventions), one R2 bucket with
+// tenant prefixes, ratings computed by the Thor and only stored/published
+// here. Every match publishes replay_sha256 + final_state_hash so standings
+// are verifiable by re-simulation, not merely asserted.
 //
 // Zero runtime dependencies. Never logs the Authorization header.
 
@@ -17,8 +17,14 @@ const TENANTS = {
   arena: {
     game: "arena",
     displayName: "Thor Arena",
+    ladderLabel: "tank ladder",
     enabled: true,
     dbBinding: "ARENA_DB",
+    // Per-tenant ingest secret (slice 1b decision): each tenant's poster
+    // holds only its own secret, so one tenant's leak cannot write the
+    // other's ladder. Arena keeps the original INGEST_SECRET binding name
+    // so its poster/env needed no change.
+    secretBinding: "INGEST_SECRET",
     r2ReplayPrefix: "arena/replays/",
     htmlBase: "/arena",
     apiBase: "/api/arena",
@@ -26,21 +32,22 @@ const TENANTS = {
   "neon-brass": {
     game: "neon-brass",
     displayName: "Neon Brass",
-    enabled: false, // slice 1b onboards this tenant; no fake data until then
+    ladderLabel: "fleet league ladder",
+    enabled: true, // slice 1b (2026-12-19): neon-brass-db + NEON_DB live
     dbBinding: "NEON_DB",
+    secretBinding: "INGEST_SECRET_NEON_BRASS",
     r2ReplayPrefix: "neon-brass/replays/",
     htmlBase: "/neon-brass",
     apiBase: "/api/neon-brass",
   },
 };
 
-const NEON_ONBOARDING =
-  "Slice 1b onboarding: create neon-brass-db from the migrations/0001_init.sql " +
-  "template (swap arena_bot_meta for neon_pmar_traits), add the NEON_DB D1 " +
-  "binding, flip this tenant's registry entry to enabled, then POST round " +
-  "results to /api/neon-brass/ingest/replay/:match_id and " +
-  "/api/neon-brass/ingest/match with the same shapes as Arena " +
-  "(map_or_scenario = scenario name). No Worker rewrite needed. See CONTRACT.md.";
+const TENANT_ONBOARDING =
+  "Tenant onboarding: create the tenant D1 from the migration template " +
+  "(core tables + the tenant's extension table), add its D1 binding, set " +
+  "its per-tenant ingest secret, flip its registry entry to enabled, then " +
+  "POST results to /api/<game>/ingest/replay/:match_id and " +
+  "/api/<game>/ingest/match. See docs/PLANE-CONTRACT.md and docs/SLICE1B.md.";
 
 // ---------------------------------------------------------------------------
 // Small helpers
@@ -109,9 +116,9 @@ async function sha256Hex(buffer) {
     .join("");
 }
 
-function checkIngestAuth(request, env) {
-  const expected = env.INGEST_SECRET;
-  if (!expected) return { ok: false, status: 500, error: "INGEST_SECRET not configured" };
+function checkIngestAuth(request, env, tenant) {
+  const expected = env[tenant.secretBinding];
+  if (!expected) return { ok: false, status: 500, error: `${tenant.secretBinding} not configured` };
   const header = request.headers.get("authorization") ?? "";
   const m = /^Bearer\s+(.+)$/i.exec(header.trim());
   if (!m || !timingSafeEqual(m[1], expected)) {
@@ -139,24 +146,27 @@ function dbFor(env, tenant) {
 // Standings / seasons
 // ---------------------------------------------------------------------------
 
-async function headlineSeason(db) {
+async function headlineSeason(db, tenant) {
   const row = await db
     .prepare(
-      "SELECT * FROM seasons WHERE game = 'arena' AND season_id NOT LIKE '%smoke%' AND ended_at IS NULL ORDER BY started_at DESC LIMIT 1"
+      "SELECT * FROM seasons WHERE game = ? AND season_id NOT LIKE '%smoke%' AND ended_at IS NULL ORDER BY started_at DESC LIMIT 1"
     )
+    .bind(tenant.game)
     .first();
   if (row) return row;
   const any = await db
-    .prepare("SELECT * FROM seasons WHERE game = 'arena' AND season_id NOT LIKE '%smoke%' ORDER BY started_at DESC LIMIT 1")
+    .prepare("SELECT * FROM seasons WHERE game = ? AND season_id NOT LIKE '%smoke%' ORDER BY started_at DESC LIMIT 1")
+    .bind(tenant.game)
     .first();
-  return any ?? { season_id: "arena-s1", name: "Season 1", ruleset_version: "arena-rules-1" };
+  return any ?? { season_id: `${tenant.game}-s1`, name: "Season 1", ruleset_version: `${tenant.game}-rules-1` };
 }
 
-async function smokeSeason(db) {
+async function smokeSeason(db, tenant) {
   const row = await db
-    .prepare("SELECT * FROM seasons WHERE game = 'arena' AND season_id LIKE '%smoke%' ORDER BY started_at DESC LIMIT 1")
+    .prepare("SELECT * FROM seasons WHERE game = ? AND season_id LIKE '%smoke%' ORDER BY started_at DESC LIMIT 1")
+    .bind(tenant.game)
     .first();
-  return row ?? { season_id: "arena-s0-smoke", name: "Smoke fixtures (test data)", ruleset_version: "arena-rules-0" };
+  return row ?? { season_id: `${tenant.game}-s0-smoke`, name: "Smoke fixtures (test data)", ruleset_version: `${tenant.game}-rules-0` };
 }
 
 // Fold participant rows (oldest first) into per-bot standings. Ratings come
@@ -260,7 +270,7 @@ async function getMatch(db, matchId) {
 
 async function ingestReplay(request, env, tenant, matchId) {
   const db = dbFor(env, tenant);
-  const auth = checkIngestAuth(request, env);
+  const auth = checkIngestAuth(request, env, tenant);
   if (!auth.ok) {
     await logIngest(db, tenant.game, matchId, false, `replay: auth failed (${auth.status})`);
     return jsonResponse({ ok: false, error: auth.error }, auth.status);
@@ -329,7 +339,7 @@ async function ingestReplay(request, env, tenant, matchId) {
 
 async function ingestMatch(request, env, tenant) {
   const db = dbFor(env, tenant);
-  const auth = checkIngestAuth(request, env);
+  const auth = checkIngestAuth(request, env, tenant);
   if (!auth.ok) {
     await logIngest(db, tenant.game, null, false, `match: auth failed (${auth.status})`);
     return jsonResponse({ ok: false, error: auth.error }, auth.status);
@@ -444,6 +454,30 @@ async function ingestMatch(request, env, tenant) {
                 : JSON.stringify(p.smoke_seeds)
           )
       );
+    }
+    // Neon Brass extension (PLANE-CONTRACT "Bot identity"): PM-AR trait
+    // state per bot version. D1 is the cross-device source of truth; the
+    // Thor syncs its local store against it. Participants may carry
+    // trait_hypotheses_json / mixture_weights_json as JSON strings, or
+    // trait_hypotheses / mixture_weights as objects (stringified here).
+    if (tenant.game === "neon-brass") {
+      const asJson = (v) => (v === undefined || v === null ? null : typeof v === "string" ? v : JSON.stringify(v));
+      const traitHypotheses = asJson(p.trait_hypotheses_json ?? p.trait_hypotheses);
+      const mixtureWeights = asJson(p.mixture_weights_json ?? p.mixture_weights);
+      if (traitHypotheses !== null || mixtureWeights !== null) {
+        statements.push(
+          db
+            .prepare(
+              `INSERT INTO neon_pmar_traits (bot_id, version, trait_hypotheses_json, mixture_weights_json, updated_at)
+               VALUES (?, ?, ?, ?, ?)
+               ON CONFLICT(bot_id, version) DO UPDATE SET
+                 trait_hypotheses_json = COALESCE(excluded.trait_hypotheses_json, neon_pmar_traits.trait_hypotheses_json),
+                 mixture_weights_json = COALESCE(excluded.mixture_weights_json, neon_pmar_traits.mixture_weights_json),
+                 updated_at = excluded.updated_at`
+            )
+            .bind(p.bot_id, version, traitHypotheses, mixtureWeights, createdAt)
+        );
+      }
     }
   }
 
@@ -598,8 +632,8 @@ function matchCard(m, tenant) {
 
 async function ladderPage(env, tenant) {
   const db = dbFor(env, tenant);
-  const season = await headlineSeason(db);
-  const sSeason = await smokeSeason(db);
+  const season = await headlineSeason(db, tenant);
+  const sSeason = await smokeSeason(db, tenant);
   const standings = await getStandings(db, season.season_id, false);
   const smokeStandings = await getStandings(db, sSeason.season_id, true);
   const headlineMatches = await recentMatches(db, { smoke: false, limit: 20 });
@@ -607,7 +641,7 @@ async function ladderPage(env, tenant) {
 
   const body = `
 <header>
-  <h1>${esc(tenant.displayName)} — tank ladder</h1>
+  <h1>${esc(tenant.displayName)} — ${esc(tenant.ladderLabel)}</h1>
   <p class="sub">Thor-posted results, published on the Thor Plane. Season: <strong>${esc(season.name)}</strong> (<span class="mono">${esc(season.season_id)}</span>, ruleset ${esc(season.ruleset_version)}).</p>
 </header>
 <nav>
@@ -649,11 +683,19 @@ async function botPage(env, tenant, botId) {
       404
     );
   }
+  // Per-tenant extension table: Arena joins arena_bot_meta, Neon Brass
+  // joins neon_pmar_traits. (Joining the other tenant's table would fail:
+  // each DB carries only its own extension.)
+  const isNeon = tenant.game === "neon-brass";
   const { results: versions } = await db
     .prepare(
-      `SELECT bv.*, m.draft_style, m.smoke_status, m.smoke_seeds
-       FROM bot_versions bv LEFT JOIN arena_bot_meta m ON m.bot_id = bv.bot_id AND m.version = bv.version
-       WHERE bv.bot_id = ? ORDER BY bv.created_at ASC`
+      isNeon
+        ? `SELECT bv.*, t.trait_hypotheses_json, t.mixture_weights_json, t.updated_at AS traits_updated_at
+           FROM bot_versions bv LEFT JOIN neon_pmar_traits t ON t.bot_id = bv.bot_id AND t.version = bv.version
+           WHERE bv.bot_id = ? ORDER BY bv.created_at ASC`
+        : `SELECT bv.*, m.draft_style, m.smoke_status, m.smoke_seeds
+           FROM bot_versions bv LEFT JOIN arena_bot_meta m ON m.bot_id = bv.bot_id AND m.version = bv.version
+           WHERE bv.bot_id = ? ORDER BY bv.created_at ASC`
     )
     .bind(botId)
     .all();
@@ -671,9 +713,19 @@ async function botPage(env, tenant, botId) {
     .all();
   const latest = history[0];
 
+  const truncJson = (v) => {
+    if (v === null || v === undefined || v === "") return "—";
+    const s = String(v);
+    return s.length > 140 ? `${s.slice(0, 140)}…` : s;
+  };
   const versionRows = versions
     .map(
-      (v) => `<tr><td>${esc(v.version)}</td><td class="mono">${esc(v.artifact_ref ?? "—")}</td>
+      (v) =>
+        isNeon
+          ? `<tr><td>${esc(v.version)}</td><td class="mono">${esc(v.artifact_ref ?? "—")}</td>
+        <td class="mono small">${esc(truncJson(v.trait_hypotheses_json))}</td><td class="mono small">${esc(truncJson(v.mixture_weights_json))}</td>
+        <td class="small">${esc(v.traits_updated_at ?? v.created_at)}</td></tr>`
+          : `<tr><td>${esc(v.version)}</td><td class="mono">${esc(v.artifact_ref ?? "—")}</td>
         <td>${esc(v.draft_style ?? "—")}</td><td>${esc(v.smoke_status ?? "—")}</td>
         <td class="small">${esc(v.created_at)}</td></tr>`
     )
@@ -707,7 +759,7 @@ async function botPage(env, tenant, botId) {
 ${latest ? ` · current rating <strong>${esc(Math.round(latest.rating))}</strong> (RD ${esc(Math.round(latest.rd))})` : ""}</p>
 
 <h2>Versions</h2>
-<div class="tablewrap"><table><thead><tr><th>Version</th><th>Artifact</th><th>Draft style</th><th>Smoke status</th><th>Created</th></tr></thead>
+<div class="tablewrap"><table><thead><tr><th>Version</th><th>Artifact</th><th>${isNeon ? "PM-AR trait hypotheses" : "Draft style"}</th><th>${isNeon ? "Mixture weights" : "Smoke status"}</th><th>${isNeon ? "Traits updated" : "Created"}</th></tr></thead>
 <tbody>${versionRows || '<tr><td colspan="5" class="small">No versions recorded.</td></tr>'}</tbody></table></div>
 
 <h2>Rating history</h2>
@@ -780,7 +832,7 @@ async function ladderApi(env, tenant, url) {
     season = await db.prepare("SELECT * FROM seasons WHERE season_id = ? AND game = ?").bind(requested, tenant.game).first();
     if (!season) return jsonResponse({ ok: false, error: "unknown season", season_id: requested }, 404);
   } else {
-    season = await headlineSeason(db);
+    season = await headlineSeason(db, tenant);
   }
   const includeSmoke = season.season_id.includes("smoke");
   const standings = await getStandings(db, season.season_id, includeSmoke);
@@ -871,29 +923,42 @@ async function statsApi(env, tenant) {
 }
 
 async function healthApi(env) {
-  let dbOk = false;
-  try {
-    await env.ARENA_DB.prepare("SELECT 1 AS n").first();
-    dbOk = true;
-  } catch {
-    dbOk = false;
+  const tenants = [];
+  let allOk = true;
+  for (const t of Object.values(TENANTS)) {
+    let dbStatus = "unbound";
+    const db = env[t.dbBinding];
+    if (db) {
+      try {
+        await db.prepare("SELECT 1 AS n").first();
+        dbStatus = "ok";
+      } catch {
+        dbStatus = "unreachable";
+      }
+    }
+    if (t.enabled && dbStatus !== "ok") allOk = false;
+    tenants.push({
+      game: t.game,
+      display_name: t.displayName,
+      enabled: t.enabled,
+      html_base: t.htmlBase,
+      api_base: t.apiBase,
+      db: dbStatus,
+      ingest_secret_configured: Boolean(env[t.secretBinding]),
+    });
   }
+  const byGame = Object.fromEntries(tenants.map((t) => [t.game, t.db]));
   return jsonResponse(
     {
-      ok: dbOk,
+      ok: allOk,
       service: "thor-plane",
       environment: env.ENVIRONMENT ?? "production",
-      tenants: Object.values(TENANTS).map((t) => ({
-        game: t.game,
-        display_name: t.displayName,
-        enabled: t.enabled,
-        html_base: t.htmlBase,
-        api_base: t.apiBase,
-      })),
-      arena_db: dbOk ? "ok" : "unreachable",
+      tenants,
+      arena_db: byGame["arena"] ?? "unbound",
+      neon_db: byGame["neon-brass"] ?? "unbound",
       time: nowIso(),
     },
-    dbOk ? 200 : 503
+    allOk ? 200 : 503
   );
 }
 
@@ -924,7 +989,7 @@ function tenantDisabledResponse(tenant) {
       error: "tenant_not_onboarded",
       tenant: tenant.game,
       display_name: tenant.displayName,
-      onboarding: NEON_ONBOARDING,
+      onboarding: TENANT_ONBOARDING,
     },
     501
   );

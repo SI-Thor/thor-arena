@@ -1,10 +1,11 @@
-// Thor Plane slice-1 local smoke proof.
+// Thor Plane local smoke proof (slices 1 + 1b).
 //
-// Self-contained: generates a random test secret into a temporary .dev.vars
-// (deleted afterwards), applies D1 migrations to a throwaway local persist
-// dir under /tmp, starts `wrangler dev --local` (miniflare D1/R2/KV — no
-// Cloudflare auth, no live calls), runs the ingest → publish assertions,
-// then kills the dev server and cleans up.
+// Self-contained: generates random per-tenant test secrets into a temporary
+// .dev.vars (deleted afterwards), applies both tenants' D1 migrations to a
+// throwaway local persist dir under /tmp, starts `wrangler dev --local`
+// (miniflare D1/R2/KV — no Cloudflare auth, no live calls), runs the
+// ingest → publish assertions for both tenants (including per-tenant
+// secret isolation), then kills the dev server and cleans up.
 //
 // Evidence: ../../evidence/worker-local-test.log (full transcript) and
 // ../../evidence/worker-local-test-summary.json ({pass, assertions:[...]}).
@@ -134,19 +135,83 @@ const matchPayload = {
   ],
 };
 
+// --- Neon Brass fixture (slice 1b) -------------------------------------------
+
+const NEON_MATCH_ID = "neon-smoke-0001";
+const neonReplayText =
+  [
+    JSON.stringify({ type: "hello", sim_version: "neon-brass-sim-0.1.0", ruleset_version: "neon-rules-0", seed: 7, scenario: "smoke-skirmish" }),
+    JSON.stringify({ type: "tick", tick: 1, events: [{ bot: "neon:smoke-alpha", action: "advance" }] }),
+    JSON.stringify({ type: "tick", tick: 2, events: [{ bot: "neon:smoke-beta", action: "hold" }] }),
+    JSON.stringify({ type: "end", winner: "neon:smoke-alpha", ticks: 2 }),
+  ].join("\n") + "\n";
+const neonReplaySha = sha256Hex(neonReplayText);
+const neonFinalStateHash = sha256Hex(`${NEON_MATCH_ID}-final-state`);
+
+const neonMatchPayload = {
+  match_id: NEON_MATCH_ID,
+  season_id: "neon-s0-smoke",
+  played_at: "2026-12-19T20:00:00Z",
+  map_family: "smoke-skirmish",
+  seed: 7,
+  sim_version: "neon-brass-sim-0.1.0",
+  ruleset_version: "neon-rules-0",
+  winner_bot_id: "neon:smoke-alpha",
+  final_state_hash: neonFinalStateHash,
+  replay_sha256: neonReplaySha,
+  source: "smoke-fixture",
+  smoke: true,
+  participants: [
+    {
+      bot_id: "neon:smoke-alpha",
+      name: "Smoke Alpha",
+      version: "pmar-fixture-1",
+      author_seat: "smoke-fixture",
+      author_model: "fixture",
+      placement: 1,
+      score: 120,
+      rating_before: 1500,
+      rating_after: 1524.0,
+      rd_after: 290,
+      vol_after: 0.06,
+      trait_hypotheses: { aggression: 0.7, expansion: 0.4 },
+      mixture_weights: { rush: 0.6, turtle: 0.4 },
+    },
+    {
+      bot_id: "neon:smoke-beta",
+      name: "Smoke Beta",
+      version: "pmar-fixture-1",
+      author_seat: "smoke-fixture",
+      author_model: "fixture",
+      placement: 2,
+      score: 55,
+      rating_before: 1500,
+      rating_after: 1476.0,
+      rd_after: 290,
+      vol_after: 0.06,
+      trait_hypotheses_json: JSON.stringify({ aggression: 0.3 }),
+      mixture_weights_json: JSON.stringify({ rush: 0.2, turtle: 0.8 }),
+    },
+  ],
+};
+
 // --- Harness ----------------------------------------------------------------
 
 let server = null;
 let persistDir = null;
 let hadDevVars = false;
-const secret = randomBytes(24).toString("hex"); // temp only; deleted with .dev.vars
+const secret = randomBytes(24).toString("hex"); // arena temp secret; deleted with .dev.vars
+const neonSecret = randomBytes(24).toString("hex"); // neon-brass temp secret (per-tenant)
 
 async function http(base, method, p, { auth, headers = {}, body } = {}) {
   const h = { ...headers };
   let authNote = "auth: none";
-  if (auth === "good") {
+  if (auth === "good" || auth === "arena") {
     h.authorization = `Bearer ${secret}`;
-    authNote = "auth: bearer (redacted)";
+    authNote = "auth: arena bearer (redacted)";
+  } else if (auth === "neon") {
+    h.authorization = `Bearer ${neonSecret}`;
+    authNote = "auth: neon bearer (redacted)";
   } else if (auth === "wrong") {
     h.authorization = "Bearer wrong-secret-value";
     authNote = "auth: wrong bearer (redacted)";
@@ -189,7 +254,7 @@ async function waitReady(base, timeoutMs = 120_000) {
 
 async function main() {
   fs.mkdirSync(evidenceDir, { recursive: true });
-  log("Thor Plane slice-1 local smoke test");
+  log("Thor Plane local smoke test (slices 1 + 1b)");
   log(`cloudflare dir: ${cfDir}`);
   log(`evidence dir:   ${evidenceDir}`);
 
@@ -202,18 +267,23 @@ async function main() {
   // Temp secret in .dev.vars (back up any pre-existing file, restore after).
   hadDevVars = fs.existsSync(devVarsPath);
   if (hadDevVars) fs.renameSync(devVarsPath, devVarsBackup);
-  fs.writeFileSync(devVarsPath, `INGEST_SECRET=${secret}\n`, { mode: 0o600 });
-  log("wrote temp .dev.vars with a random test secret (value not logged; file deleted at cleanup)");
+  fs.writeFileSync(devVarsPath, `INGEST_SECRET=${secret}\nINGEST_SECRET_NEON_BRASS=${neonSecret}\n`, { mode: 0o600 });
+  log("wrote temp .dev.vars with random per-tenant test secrets (values not logged; file deleted at cleanup)");
 
-  // Apply migrations to the local D1.
-  log("applying D1 migrations (local)...");
+  // Apply migrations to both local D1s.
+  log("applying D1 migrations (local, ARENA_DB + NEON_DB)...");
   // No -y flag: wrangler 4.152 rejects it as unknown; CI=true (set in env
   // above) makes migrations apply non-interactively.
   const mig = await run(wranglerBin, ["d1", "migrations", "apply", "ARENA_DB", "--local", "--persist-to", persistDir], { env });
   logRaw(mig.stdout);
   logRaw(mig.stderr);
-  assert("migrations apply cleanly", mig.code === 0, `exit code ${mig.code}`);
-  if (mig.code !== 0) throw new Error("migrations failed; aborting");
+  assert("arena migrations apply cleanly", mig.code === 0, `exit code ${mig.code}`);
+  if (mig.code !== 0) throw new Error("arena migrations failed; aborting");
+  const migNeon = await run(wranglerBin, ["d1", "migrations", "apply", "NEON_DB", "--local", "--persist-to", persistDir], { env });
+  logRaw(migNeon.stdout);
+  logRaw(migNeon.stderr);
+  assert("neon migrations apply cleanly", migNeon.code === 0, `exit code ${migNeon.code}`);
+  if (migNeon.code !== 0) throw new Error("neon migrations failed; aborting");
 
   // Start the dev server.
   const port = await freePort();
@@ -228,26 +298,30 @@ async function main() {
   server.stderr.on("data", (d) => logRaw(d));
   await waitReady(base);
 
-  // (i) health + tenant registry
+  // (i) health + tenant registry (slice 1b: neon-brass enabled, both DBs ok)
   {
     const r = await http(base, "GET", "/api/health");
     const j = tryJson(r.text);
     const neon = j?.tenants?.find((t) => t.game === "neon-brass");
+    const arena = j?.tenants?.find((t) => t.game === "arena");
     assert(
-      "health reports ok with neon-brass registered-but-disabled",
-      r.status === 200 && j?.ok === true && neon && neon.enabled === false,
-      `status=${r.status} ok=${j?.ok} neon-brass enabled=${neon?.enabled}`
+      "(i) health reports ok, neon-brass enabled, both DBs ok, both secrets configured",
+      r.status === 200 && j?.ok === true && neon?.enabled === true && neon?.db === "ok" && arena?.db === "ok" &&
+        j?.neon_db === "ok" && neon?.ingest_secret_configured === true && arena?.ingest_secret_configured === true,
+      `status=${r.status} ok=${j?.ok} neon enabled=${neon?.enabled} neon db=${neon?.db} arena db=${arena?.db}`
     );
   }
 
-  // (j) neon-brass routes return 501 JSON with onboarding pointer
+  // (j) neon-brass empty-ladder state renders before any ingest
   {
-    const r = await http(base, "GET", "/api/neon-brass/ladder");
-    const j = tryJson(r.text);
+    const r = await http(base, "GET", "/neon-brass/");
+    const rj = await http(base, "GET", "/api/neon-brass/ladder");
+    const j = tryJson(rj.text);
     assert(
-      "neon-brass route returns 501 with onboarding pointer",
-      r.status === 501 && j?.error === "tenant_not_onboarded" && typeof j?.onboarding === "string" && j.onboarding.length > 20,
-      `status=${r.status} error=${j?.error}`
+      "(j) /neon-brass/ renders 200 empty state; ladder JSON is neon-s1 with no standings",
+      r.status === 200 && r.text.includes("Neon Brass") && /no matches yet/i.test(r.text) &&
+        rj.status === 200 && j?.season?.season_id === "neon-s1" && (j?.standings ?? []).length === 0,
+      `html status=${r.status} json status=${rj.status} season=${j?.season?.season_id} standings=${(j?.standings ?? []).length}`
     );
   }
 
@@ -430,6 +504,119 @@ async function main() {
       body: other,
     });
     assert("replay conflict (same match_id, different hash) -> 409", r.status === 409, `status=${r.status}`);
+  }
+
+  // --- Slice 1b: Neon Brass tenant -------------------------------------------
+
+  // (n1) per-tenant secret isolation: wrong secret, arena secret on neon,
+  // and neon secret on arena all -> 401
+  {
+    const rWrong = await http(base, "POST", `/api/neon-brass/ingest/replay/${NEON_MATCH_ID}`, {
+      auth: "wrong",
+      headers: { "x-replay-sha256": neonReplaySha, "content-type": "application/x-ndjson" },
+      body: neonReplayText,
+    });
+    const rArenaOnNeon = await http(base, "POST", `/api/neon-brass/ingest/replay/${NEON_MATCH_ID}`, {
+      auth: "arena",
+      headers: { "x-replay-sha256": neonReplaySha, "content-type": "application/x-ndjson" },
+      body: neonReplayText,
+    });
+    const rNeonOnArena = await http(base, "POST", `/api/arena/ingest/replay/${MATCH_ID}`, {
+      auth: "neon",
+      headers: { "x-replay-sha256": replaySha, "content-type": "application/x-ndjson" },
+      body: replayText,
+    });
+    assert(
+      "(n1) per-tenant secrets: wrong=401, arena secret on neon=401, neon secret on arena=401",
+      rWrong.status === 401 && rArenaOnNeon.status === 401 && rNeonOnArena.status === 401,
+      `wrong=${rWrong.status} arena-on-neon=${rArenaOnNeon.status} neon-on-arena=${rNeonOnArena.status}`
+    );
+  }
+
+  // (n2) neon replay + match ingest with the neon secret -> 200 stored
+  {
+    const r1 = await http(base, "POST", `/api/neon-brass/ingest/replay/${NEON_MATCH_ID}`, {
+      auth: "neon",
+      headers: { "x-replay-sha256": neonReplaySha, "content-type": "application/x-ndjson" },
+      body: neonReplayText,
+    });
+    const j1 = tryJson(r1.text);
+    assert(
+      "(n2a) neon replay ingest -> 200 stored under neon-brass/ prefix",
+      r1.status === 200 && j1?.ok === true && j1?.dedup === false && j1?.sha256 === neonReplaySha && j1?.r2_key === `neon-brass/replays/${NEON_MATCH_ID}.jsonl`,
+      `status=${r1.status} dedup=${j1?.dedup} r2_key=${j1?.r2_key}`
+    );
+
+    const r2 = await http(base, "POST", "/api/neon-brass/ingest/match", {
+      auth: "neon",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(neonMatchPayload),
+    });
+    const j2 = tryJson(r2.text);
+    assert(
+      "(n2b) neon match ingest -> 200 stored (smoke, traits carried)",
+      r2.status === 200 && j2?.ok === true && j2?.dedup === false && j2?.smoke === true && j2?.participants === 2,
+      `status=${r2.status} dedup=${j2?.dedup} smoke=${j2?.smoke} participants=${j2?.participants}`
+    );
+  }
+
+  // (n3) neon re-ingest -> dedup
+  {
+    const r1 = await http(base, "POST", `/api/neon-brass/ingest/replay/${NEON_MATCH_ID}`, {
+      auth: "neon",
+      headers: { "x-replay-sha256": neonReplaySha, "content-type": "application/x-ndjson" },
+      body: neonReplayText,
+    });
+    const j1 = tryJson(r1.text);
+    const r2 = await http(base, "POST", "/api/neon-brass/ingest/match", {
+      auth: "neon",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(neonMatchPayload),
+    });
+    const j2 = tryJson(r2.text);
+    assert(
+      "(n3) neon re-ingest replay+match -> dedup 200",
+      r1.status === 200 && j1?.dedup === true && r2.status === 200 && j2?.dedup === true,
+      `replay status=${r1.status} dedup=${j1?.dedup}; match status=${r2.status} dedup=${j2?.dedup}`
+    );
+  }
+
+  // (n4) neon pages: ladder smoke section, match page hashes, replay bytes,
+  // bot page shows PM-AR traits; headline stays empty (smoke segregated)
+  {
+    const rl = await http(base, "GET", "/neon-brass/");
+    const rm = await http(base, "GET", `/neon-brass/matches/${NEON_MATCH_ID}`);
+    const rd = await http(base, "GET", `/neon-brass/replays/${NEON_MATCH_ID}.jsonl`);
+    const rb = await http(base, "GET", `/neon-brass/bots/${encodeURIComponent("neon:smoke-alpha")}`);
+    const rj = await http(base, "GET", "/api/neon-brass/ladder");
+    const j = tryJson(rj.text);
+    assert(
+      "(n4) neon ladder/match/replay/bot pages render; smoke segregated from headline",
+      rl.status === 200 && rl.text.includes("Smoke Alpha") && rl.text.includes(neonReplaySha) &&
+        rm.status === 200 && rm.text.includes(neonFinalStateHash) && rm.text.includes(neonReplaySha) &&
+        rd.status === 200 && rd.text === neonReplayText && rd.headers.get("x-replay-sha256") === neonReplaySha &&
+        rb.status === 200 && rb.text.includes("PM-AR trait hypotheses") && rb.text.includes("aggression") &&
+        rj.status === 200 && (j?.standings ?? []).length === 0,
+      `ladder=${rl.status} match=${rm.status} replay=${rd.status} replay_bytes_equal=${rd.text === neonReplayText} bot=${rb.status} headline_standings=${(j?.standings ?? []).length}`
+    );
+  }
+
+  // (n5) neon stats + smoke-season ladder; arena stats untouched by neon data
+  {
+    const rn = await http(base, "GET", "/api/neon-brass/stats");
+    const jn = tryJson(rn.text);
+    const rs = await http(base, "GET", "/api/neon-brass/ladder?season=neon-s0-smoke");
+    const js = tryJson(rs.text);
+    const ids = (js?.standings ?? []).map((s) => s.bot_id);
+    const ra = await http(base, "GET", "/api/arena/stats");
+    const ja = tryJson(ra.text);
+    assert(
+      "(n5) neon stats bots=2 matches=1 replays=1; smoke ladder alpha first; arena stats unchanged",
+      rn.status === 200 && jn?.bots === 2 && jn?.matches === 1 && jn?.replays === 1 &&
+        rs.status === 200 && ids[0] === "neon:smoke-alpha" && ids.includes("neon:smoke-beta") &&
+        ra.status === 200 && ja?.bots === 2 && ja?.matches === 1,
+      `neon bots=${jn?.bots} matches=${jn?.matches} replays=${jn?.replays} smoke_ids=${JSON.stringify(ids)} arena bots=${ja?.bots} matches=${ja?.matches}`
+    );
   }
 }
 

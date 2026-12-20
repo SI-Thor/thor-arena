@@ -120,12 +120,16 @@ export function readWranglerConfig(cfDir) {
     const m = re.exec(toml);
     return m ? m[1] : null;
   };
+  // Per-binding D1 ids: find each [[d1_databases]] block by its binding.
+  const d1Id = (binding) =>
+    grab(new RegExp(`\\[\\[d1_databases\\]\\][\\s\\S]*?binding\\s*=\\s*"${binding}"[\\s\\S]*?database_id\\s*=\\s*"([^"]+)"`));
   return {
     raw: toml,
     name: grab(/^name\s*=\s*"([^"]+)"/m),
     compatibilityDate: grab(/^compatibility_date\s*=\s*"([^"]+)"/m),
     databaseName: grab(/database_name\s*=\s*"([^"]+)"/),
-    databaseId: grab(/database_id\s*=\s*"([^"]+)"/),
+    databaseId: d1Id("ARENA_DB"),
+    neonDatabaseId: d1Id("NEON_DB"),
     bucketName: grab(/bucket_name\s*=\s*"([^"]+)"/),
     kvId: grab(/\[\[kv_namespaces\]\][\s\S]*?\bid\s*=\s*"([^"]+)"/),
     environment: grab(/ENVIRONMENT\s*=\s*"([^"]+)"/) ?? "production",

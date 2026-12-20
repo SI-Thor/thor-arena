@@ -78,9 +78,12 @@ in headline standings (separate smoke season).
 
 ## HTTP contract (slice 1)
 
-Auth: `Authorization: Bearer <INGEST_SECRET>` on all ingest routes
-(Worker secret binding `INGEST_SECRET`; constant-time compare; 401 on
-mismatch; never log the header).
+Auth: `Authorization: Bearer <tenant secret>` on all ingest routes —
+**per-tenant secrets** (decided slice 1b, 2026-12-19): Worker secret
+bindings `INGEST_SECRET` (arena) and `INGEST_SECRET_NEON_BRASS`
+(neon-brass); constant-time compare against the tenant's own binding, so
+the other tenant's secret also 401s; never log the header. One tenant's
+leak or rotation cannot write or break the other's ladder.
 
 - `POST /api/arena/ingest/replay/:match_id` — raw JSONL body,
   header `x-replay-sha256`. Worker hashes body, 422 on mismatch, stores to
@@ -103,10 +106,17 @@ mismatch; never log the header).
 - `GET /api/health` — `{ ok, tenants: [...] }`.
 - `GET /api/arena/stats` — row counts (bots, matches, replays, ingest ok/fail).
 
-Neon Brass slice 1b onboards by: creating `neon-brass-db` from the same
-migration template, adding the tenant-registry entry, and posting round
-results through `/api/neon-brass/ingest/...` (same shapes, `map_or_scenario`
-= scenario name, participants carry PM-AR version refs). No Worker rewrite.
+Neon Brass slice 1b (**done plane-side 2026-12-19**, record
+docs/SLICE1B.md): `neon-brass-db` created from the migration template
+(`neon_pmar_traits` swapped in, seasons `neon-s0-smoke`/`neon-s1`), tenant
+enabled with its own ingest secret, ingest proven end-to-end with a
+segregated smoke fixture. The NB lane posts round results through
+`/api/neon-brass/ingest/...` (same shapes, `map_family` = scenario name,
+participants carry PM-AR version refs + optional
+`trait_hypotheses(_json)` / `mixture_weights(_json)`, upserted into
+`neon_pmar_traits`). No Worker rewrite was needed — four arena-hardcodings
+(season queries, bot-page extension join, shared secret, health) became
+tenant-aware.
 
 ## Thor poster contract
 
@@ -115,13 +125,16 @@ replay JSONL path, computes SHA-256, POSTs replay then match, retries with
 backoff (3 tries), spools failures to a local dir for later retry. Env from
 `~/.config/thor-arena/poster.env` (chmod 600): `ARENA_CF_URL`,
 `ARENA_INGEST_SECRET`. Never prints the secret. Exit codes: 0 ok, 2 spooled,
-1 hard fail.
+1 hard fail. The Neon Brass poster (NB lane, slice 1b) follows the same
+pattern with `ARENA_GAME=neon-brass` and its bearer read from
+`~/.config/thor-plane/neon-brass-ingest-secret` (chmod 600).
 
 ## Sequencing (both games)
 
-1. **Slice 1 (this round)**: Arena ladder read plane (above), local-verified,
-   then live once CF auth is restored.
-1b. Neon Brass spectate: tenant onboarding + Pages spectate reading D1/R2.
+1. **Slice 1 (done, live 2026-12-19)**: Arena ladder read plane.
+1b. **Neon Brass spectate (plane-side done 2026-12-19)**: tenant onboarded,
+   ingest proven; NB exporter/poster + Pages spectate are the NB lane's
+   remaining work (docs/SLICE1B.md handoff).
 2. DO MatchRoom: Thor-vs-Thor relay + iPad spectate fan-out (both games).
 3. Queues dispatch: web UI enqueues league rounds/evals; Thor puller runs
    and posts back. Arena: on-demand ladder rounds. Neon Brass: round 2+.

@@ -121,8 +121,11 @@ export function readWranglerConfig(cfDir) {
     return m ? m[1] : null;
   };
   // Per-binding D1 ids: find each [[d1_databases]] block by its binding.
-  const d1Id = (binding) =>
-    grab(new RegExp(`\\[\\[d1_databases\\]\\][\\s\\S]*?binding\\s*=\\s*"${binding}"[\\s\\S]*?database_id\\s*=\\s*"([^"]+)"`));
+  // Tempered spans keep the match inside one block.
+  const d1Id = (binding) => {
+    const within = `(?:(?!\\[\\[)[\\s\\S])*?`;
+    return grab(new RegExp(`\\[\\[d1_databases\\]\\]${within}binding\\s*=\\s*"${binding}"${within}database_id\\s*=\\s*"([^"]+)"`));
+  };
   return {
     raw: toml,
     name: grab(/^name\s*=\s*"([^"]+)"/m),

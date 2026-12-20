@@ -207,9 +207,14 @@ async function setSecrets(token, accountId) {
 function writeConfig(dbId, kvId, neonDbId) {
   const tomlPath = path.join(cfDir, "wrangler.toml");
   let toml = fs.readFileSync(tomlPath, "utf8");
-  // Patch each placeholder inside its own [[d1_databases]] block.
+  // Patch each placeholder inside its own [[d1_databases]] block. The
+  // tempered spans ((?!\[\[)...) may not cross into the next block —
+  // without that, patching ARENA_DB (already filled) would scan forward
+  // and stamp the arena id over NEON_DB's placeholder. (Bit us 2026-12-20;
+  // caught in the commit diff before deploy.)
   const patchBlock = (binding, id) => {
-    const re = new RegExp(`(\\[\\[d1_databases\\]\\][\\s\\S]*?binding\\s*=\\s*"${binding}"[\\s\\S]*?database_id\\s*=\\s*)"${PLACEHOLDER}"`);
+    const within = `(?:(?!\\[\\[)[\\s\\S])*?`;
+    const re = new RegExp(`(\\[\\[d1_databases\\]\\]${within}binding\\s*=\\s*"${binding}"${within}database_id\\s*=\\s*)"${PLACEHOLDER}"`);
     toml = toml.replace(re, `$1"${id}"`);
   };
   patchBlock("ARENA_DB", dbId);

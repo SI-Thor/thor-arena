@@ -207,7 +207,9 @@ async function main() {
 
   // Apply migrations to the local D1.
   log("applying D1 migrations (local)...");
-  const mig = await run(wranglerBin, ["d1", "migrations", "apply", "ARENA_DB", "--local", "--persist-to", persistDir, "-y"], { env });
+  // No -y flag: wrangler 4.152 rejects it as unknown; CI=true (set in env
+  // above) makes migrations apply non-interactively.
+  const mig = await run(wranglerBin, ["d1", "migrations", "apply", "ARENA_DB", "--local", "--persist-to", persistDir], { env });
   logRaw(mig.stdout);
   logRaw(mig.stderr);
   assert("migrations apply cleanly", mig.code === 0, `exit code ${mig.code}`);

@@ -116,6 +116,21 @@ Paid ($5/mo, 30 s CPU) remains the escape hatch if the tail grows.
   device act); LAN dashboard proof remains separate.
 - Free-tier CPU tail (above) — monitor `ingest_log` fail counts.
 
+## Post-go-live fixes (2026-12-20 ~01:58 UTC)
+
+- `compatibility_date` pinned 2026-12-01 → **2026-10-26**: the Thor's
+  local workerd binary rejects newer dates, so `wrangler dev --local`
+  smoke could not run on the Thor. Worker uses no post-2026-10
+  features; live redeploy verified (health/ladder/401 unchanged).
+- `deploy.mjs`: scripts PUT rejects name-only `secret_text` bindings
+  (HTTP 400, error 10021) — every `--live` deploy now sends the secret
+  text from env (idempotent). Name-only preservation works only on
+  the settings PATCH.
+- `test/smoke.mjs`: dropped `-y` from `d1 migrations apply`
+  (wrangler 4.152 rejects it; `CI=true` already set). Thor local
+  smoke after fixes: **17/17 PASS** (migrations + dev + ingest +
+  dedup + 401/409 paths against miniflare).
+
 ## URLs
 
 - Ladder: https://thor-plane.casey-digennaro.workers.dev/arena/

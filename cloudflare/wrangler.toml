@@ -10,7 +10,11 @@
 
 name = "thor-plane"
 main = "src/index.js"
-compatibility_date = "2026-12-01"
+# Pinned to the newest date the Thor's local workerd binary supports
+# (2026-10-26) so `wrangler dev --local` smoke runs on the Thor as well
+# as the VM. The Worker uses no post-2026-10 runtime features; the live
+# edge accepts the older date unchanged.
+compatibility_date = "2026-10-26"
 
 # Local development defaults. `wrangler dev --local` uses miniflare-backed
 # D1/R2/KV under the --persist-to directory; no Cloudflare auth needed.

@@ -108,7 +108,12 @@ async function main() {
     console.error("  INGEST_SECRET=... node provision.mjs --live --write-config");
     process.exit(2);
   }
-  if (WITH_SECRET && !process.env.INGEST_SECRET) {
+  // Live-verified 2026-12-20: the scripts PUT rejects a secret_text
+  // binding declared by name only (HTTP 400, error 10021 "invalid or
+  // missing text property"). Name-only preservation works on the
+  // settings PATCH, not on script upload. So every --live deploy sends
+  // the secret text from env (idempotent; rotation = new env value).
+  if (!process.env.INGEST_SECRET) {
     console.error("Refusing --with-secret: env INGEST_SECRET is not set (value is never printed).");
     process.exit(2);
   }
@@ -118,12 +123,12 @@ async function main() {
   const { accountId, accountName } = await verifyTokenAndAccount(token);
   console.log(`token check: OK (account ${accountId}${accountName ? ` "${accountName}"` : ""})`);
 
-  const metadata = buildMetadata(cfg, { includeSecretText: WITH_SECRET });
+  const metadata = buildMetadata(cfg, { includeSecretText: true });
   const { body, contentType } = buildMultipart(metadata, {
     "index.js": { filename: "index.js", content: workerSource, contentType: "application/javascript+module" },
   });
 
-  console.log(`uploading Worker ${cfg.name} (${workerSource.length} bytes, complete bindings${WITH_SECRET ? ", bootstrap secret included" : ", secret by name"})...`);
+  console.log(`uploading Worker ${cfg.name} (${workerSource.length} bytes, complete bindings, secret text from env)...`);
   const put = await cfRequest(token, "PUT", `/accounts/${accountId}/workers/scripts/${cfg.name}`, { body, contentType });
   if (!put.ok) {
     console.error(`Worker upload failed: ${cfErrorSummary(put)}`);
